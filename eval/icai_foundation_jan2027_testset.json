@@ -1,0 +1,410 @@
+{
+  "about": "Ground-truth eval set for SAARTHI. Every answer is taken from the official ICAI PDFs in prep/data/icai (downloaded 19 Nov 2026 from icai.org/post/exam-jan-2027). 'as_of' is the date the student asks the question (demo day). Page numbers refer to the 'N of 11' footer in the guidance notes.",
+  "as_of": "2026-11-21",
+  "sources": {
+    "GN": "ICAI_Foundation_Guidance_Jan2027.pdf",
+    "REQ": "ICAI_Fnd_Int_Requirements_Jan2027.pdf",
+    "DATES": "ICAI_Important_Dates_Jan2027.pdf",
+    "FEE": "ICAI_Fee_Chart_Jan2027.pdf"
+  },
+  "items": [
+    {
+      "id": "E01",
+      "type": "eligibility",
+      "question": "I registered for CA Foundation on 25 August 2026 and submitted my January 2027 exam form on 10 November. I am in Class 12 right now (boards in March 2027). Am I eligible to write CA Foundation January 2027?",
+      "expected": "Yes, eligible. Registered before the 1 Sep 2026 cut-off and the form was submitted in time; students appearing in Class 12 can apply, but the Class 12 admit card must be uploaded on SSP by 1 Dec 2026 or the Foundation admit card will not be issued.",
+      "verdict": "eligible_with_condition",
+      "source": "GN",
+      "page": 1,
+      "clause": "Candidate should be registered in Foundation Course on or before 1st September 2026 ... Candidates who would be appearing in Class XII (10+2) Board Exam is eligible to apply ... upload the same in the SSP Portal till 1st December 2026"
+    },
+    {
+      "id": "E02",
+      "type": "eligibility",
+      "question": "I registered for CA Foundation on 10 September 2026. Can I appear in January 2027?",
+      "expected": "No. The registration cut-off for January 2027 was 1 September 2026. A 10 September registration misses it; the next session (May 2027) is the realistic target, subject to its own notification.",
+      "verdict": "not_eligible",
+      "source": "GN",
+      "page": 4,
+      "clause": "Registered for Foundation Course with Board of Studies on or before 1st September 2026",
+      "alt_pages": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "E03",
+      "type": "eligibility",
+      "question": "I registered exactly on 1 September 2026. Am I eligible for January 2027?",
+      "expected": "Yes. 'On or before 1st September 2026' includes 1 September.",
+      "verdict": "eligible",
+      "source": "GN",
+      "page": 4,
+      "clause": "on or before 1st September 2026",
+      "alt_pages": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "E04",
+      "type": "eligibility",
+      "question": "I passed Class 12 in 2025 and registered for Foundation in July 2026. What document must be on SSP?",
+      "expected": "Eligible. The Class 12 board mark sheet must be uploaded on SSP.",
+      "verdict": "eligible_with_condition",
+      "source": "GN",
+      "page": 1,
+      "clause": "Passed Senior Secondary (10+2 Board Exam) ... 12th Class Board Mark Sheet must be uploaded in SSP"
+    },
+    {
+      "id": "E05",
+      "type": "eligibility",
+      "question": "I am an old CPT student. Can I write Foundation January 2027?",
+      "expected": "Yes, if you have converted from CPT to Foundation as on the date of filling the exam form (and meet the Class 12 condition).",
+      "verdict": "eligible_with_condition",
+      "source": "GN",
+      "page": 4,
+      "clause": "Converted from CPT to Foundation as on the date of filling the Exam Form",
+      "alt_pages": [
+        1,
+        4
+      ]
+    },
+    {
+      "id": "E06",
+      "type": "eligibility",
+      "question": "My SSP dashboard shows course code FND (old). What do I do before applying?",
+      "expected": "Convert to the new course (NEWFND23 or CONFND23) on SSP: Student Functions > Student Module > Course Registration > Apply for Conversion. No fee is required.",
+      "verdict": "action_required",
+      "source": "REQ",
+      "page": 1,
+      "clause": "Foundation: NEWFND23 or CONFND23 ... No fees is required to be paid"
+    },
+    {
+      "id": "E07",
+      "type": "eligibility",
+      "question": "I am a B.Com graduate with 58% aggregate. Do I have to write CA Foundation?",
+      "expected": "No, Commerce graduates with at least 55% aggregate (with certain subjects) are exempt from passing Foundation and can take the direct-entry route. Check ICAI site for the subject conditions.",
+      "verdict": "exempt",
+      "source": "GN",
+      "page": 3,
+      "clause": "graduate or post graduate in Commerce having secured in aggregate a minimum of 55% ... are exempt from passing Foundation Examination"
+    },
+    {
+      "id": "E08",
+      "type": "eligibility",
+      "question": "I am a B.Tech graduate with 57%. Am I exempt from Foundation?",
+      "expected": "No. Non-commerce graduates need at least 60% aggregate for the exemption. At 57% you must take Foundation (or check other routes on icai.org).",
+      "verdict": "not_exempt",
+      "source": "GN",
+      "page": 3,
+      "clause": "Graduates or Post Graduates other than those falling under Commerce stream ... minimum of 60% of the total marks"
+    },
+    {
+      "id": "E09",
+      "type": "eligibility",
+      "question": "I have passed CS Executive (ICSI Intermediate). Do I need CA Foundation?",
+      "expected": "No. Those who have passed the Intermediate exam of ICSI or ICMAI are exempt from passing Foundation.",
+      "verdict": "exempt",
+      "source": "GN",
+      "page": 3,
+      "clause": "have passed the Intermediate Examination of the Institute of Cost Accountants of India or the Institute of Company Secretary of India are exempt"
+    },
+    {
+      "id": "E10",
+      "type": "eligibility",
+      "question": "I failed Accounting last attempt but cleared the other three papers. Can I get exemption in those three?",
+      "expected": "No. There is no concept of paper-wise exemption in the Foundation exam; all four papers must be taken again.",
+      "verdict": "no",
+      "source": "GN",
+      "page": 2,
+      "clause": "There is No Concept of Exemption in a paper(s) in the Foundation Exam"
+    },
+    {
+      "id": "D01",
+      "type": "deadline",
+      "question": "Today is 21 November 2026. Can I still fill the CA Foundation January 2027 exam form?",
+      "expected": "No. The last date with late fee was 19 November 2026, 23:59 IST and there is no provision after that. Only the correction window (20-22 Nov) is open, for centre/medium changes by those who already applied.",
+      "verdict": "closed",
+      "source": "GN",
+      "page": 2,
+      "clause": "there is no provision for on-line filling of examination application forms after the last date, i.e. 19th November 2026 with late fees"
+    },
+    {
+      "id": "D02",
+      "type": "deadline",
+      "question": "I filled the form but chose the wrong exam centre. Can I change it?",
+      "expected": "Yes, through the free online Correction Window, 20 to 22 November 2026 on eservices.icai.org. Only one change request is allowed and no change is possible after 22 November.",
+      "verdict": "yes_window_open",
+      "source": "GN",
+      "page": 8,
+      "clause": "change of Centre/Medium ... from 20th November 2026 [Friday] to 22nd November 2026 [Sunday]. This will come free of cost ... Only one application for change will be accepted"
+    },
+    {
+      "id": "D03",
+      "type": "deadline",
+      "question": "I submitted a centre correction yesterday, now I want to change it again. Possible?",
+      "expected": "No. A change can be sought only once; you cannot go back to the earlier choice or seek another change.",
+      "verdict": "no",
+      "source": "GN",
+      "page": 8,
+      "clause": "Applications for changes sought shall be permitted only once"
+    },
+    {
+      "id": "D04",
+      "type": "deadline",
+      "question": "What was the last date to apply without late fee?",
+      "expected": "16 November 2026, 23:59 IST.",
+      "verdict": "fact",
+      "source": "DATES",
+      "page": 1,
+      "clause": "Last Date for Online Submission of form without late fee 16-November-2026 (23:59 Hrs IST)"
+    },
+    {
+      "id": "D05",
+      "type": "deadline",
+      "question": "When will the Foundation admit card come?",
+      "expected": "Generally 14 days before the exam starts (exam starts 3 Jan 2027, so around 20 Dec 2026), only online at eservices.icai.org. No physical admit card is sent.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 2,
+      "clause": "Admit cards ... will be hosted on https:eservices.icai.org generally 14 days prior to the commencement of the examination"
+    },
+    {
+      "id": "D06",
+      "type": "deadline",
+      "question": "I applied provisionally while in Class 12. What is my deadline to upload my 12th admit card?",
+      "expected": "1 December 2026 on SSP. Otherwise the Foundation admit card will not be issued.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 7,
+      "clause": "upload Marksheet/Admit Card of Class XIIth Board Examination ... by 1st December 2026 failing which admit card will not be issued",
+      "alt_pages": [
+        1
+      ]
+    },
+    {
+      "id": "X01",
+      "type": "exam_details",
+      "question": "What are the CA Foundation January 2027 exam dates?",
+      "expected": "Paper 1 Accounting 3 Jan 2027; Paper 2 Business Laws 5 Jan; Paper 3 Quantitative Aptitude 7 Jan; Paper 4 Business Economics 9 Jan. Papers 1-2: 2-5 PM; Papers 3-4: 2-4 PM IST.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 3,
+      "clause": "Accounting 03/01/2027 ... Business Laws 05/01/2027 ... 07/01/2027 ... Business Economics 09/01/2027"
+    },
+    {
+      "id": "X02",
+      "type": "exam_details",
+      "question": "Is there reading time in Paper 3?",
+      "expected": "No. Papers 3 and 4 have no advance reading time. Papers 1 and 2 get 15 minutes (1:45-2:00 PM).",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 4,
+      "clause": "In Paper 3 and 4 of Foundation Examination there will not be any advance reading time"
+    },
+    {
+      "id": "X03",
+      "type": "exam_details",
+      "question": "I finish early. Can I leave the hall?",
+      "expected": "No. Early exit is not permitted even if the paper is completed. Late entry is allowed up to 15 minutes after start; entry to centre from 1:15 PM.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 4,
+      "clause": "No Early exit will be permitted even if the candidate has completed his paper"
+    },
+    {
+      "id": "X04",
+      "type": "exam_details",
+      "question": "Can I write my paper in Hindi?",
+      "expected": "Yes, if Hindi medium was chosen in the form. Paper 1 question paper is English only (answers may be in Hindi); Papers 2-4 are bilingual for Hindi medium. OMR sheets for Papers 3-4 are English only.",
+      "verdict": "yes",
+      "source": "GN",
+      "page": 5,
+      "clause": "Students will have the option to answer the papers in English or in Hindi Medium"
+    },
+    {
+      "id": "X05",
+      "type": "exam_details",
+      "question": "My exam is on a public holiday declared by my state. Will it be postponed?",
+      "expected": "No. The schedule does not change even if a day is declared a public holiday by the Central or a State Government.",
+      "verdict": "no",
+      "source": "GN",
+      "page": 4,
+      "clause": "There will be no change in the examination schedule in the event of any day ... being declared a Public Holiday"
+    },
+    {
+      "id": "X06",
+      "type": "exam_details",
+      "question": "Which calculator is allowed?",
+      "expected": "Battery-operated portable calculator up to 6 functions, 12 digits and two memories.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 9,
+      "clause": "upto 6 functions, 12 digits and upto two memories"
+    },
+    {
+      "id": "X07",
+      "type": "exam_details",
+      "question": "Can I keep my phone switched off in my bag in the exam hall?",
+      "expected": "No. Mere possession of a mobile phone in the hall, even switched off or silent, is treated as unfair means.",
+      "verdict": "no",
+      "source": "GN",
+      "page": 9,
+      "clause": "mere possession of mobile phone in the examination hall whether in switch off mode or silent mode shall also be deemed to be resorting to adoption of unfair means"
+    },
+    {
+      "id": "F01",
+      "type": "fee",
+      "question": "How much is the Foundation exam fee for an India centre, and how much if I paid on 18 November?",
+      "expected": "Rs 1,500. Between 17 and 19 November a late fee of Rs 600 applied, so Rs 2,100.",
+      "verdict": "fact",
+      "source": "FEE",
+      "page": 1,
+      "clause": "Foundation India ... Rs. 1500/- ... Rs.600/- ... Rs.2100/-"
+    },
+    {
+      "id": "F02",
+      "type": "fee",
+      "question": "What is the fee for the Dubai centre?",
+      "expected": "US$ 325 (US$ 335 with late fee).",
+      "verdict": "fact",
+      "source": "FEE",
+      "page": 1,
+      "clause": "Bahrain / Dubai (UAE) Not Applicable Nil US $ 325"
+    },
+    {
+      "id": "F03",
+      "type": "fee",
+      "question": "Money was deducted twice from my account. Will I get a refund?",
+      "expected": "Yes, double payments are refunded automatically within 21 days of the last date. If not, email edpexam@icai.in within 45 days with proof (bank statement).",
+      "verdict": "yes",
+      "source": "GN",
+      "page": 5,
+      "clause": "refunded ... within 21 days of the last date ... writing to us at edpexam@icai.in within 45 days"
+    },
+    {
+      "id": "F04",
+      "type": "fee",
+      "question": "I can no longer write the exam. Can I get my fee back?",
+      "expected": "No. The fee once paid is not refunded or adjusted under any circumstances (only failed or duplicate transactions are refunded).",
+      "verdict": "no",
+      "source": "GN",
+      "page": 5,
+      "clause": "The fee once paid by candidate shall not be refunded / adjusted under any circumstances"
+    },
+    {
+      "id": "P01",
+      "type": "document",
+      "question": "My photo is 65 KB. Is that fine for ICAI?",
+      "expected": "No. The photo must be jpg/jpeg between 20 and 50 KB. Compress it.",
+      "verdict": "non_compliant",
+      "source": "REQ",
+      "page": 2,
+      "clause": "The photograph be scanned as jpg/jpeg having size 20-50KB"
+    },
+    {
+      "id": "P02",
+      "type": "document",
+      "question": "Can I upload a selfie as my photo?",
+      "expected": "No. Selfies are not allowed. White background, 80% face visible including ears, no caps or goggles (spectacles allowed), fits 4.5 cm x 3.5 cm.",
+      "verdict": "non_compliant",
+      "source": "REQ",
+      "page": 2,
+      "clause": "No selfies are allowed"
+    },
+    {
+      "id": "P03",
+      "type": "document",
+      "question": "My signature scan is 25 KB and done in blue pen. OK?",
+      "expected": "No on both counts. Signature must be in black pen on plain white paper and the file must be 10-20 KB, jpg/jpeg, fitting 6 cm x 2 cm.",
+      "verdict": "non_compliant",
+      "source": "REQ",
+      "page": 2,
+      "clause": "Signature should be done on a Plain white sheet with a black pen. The file size of the image must be between 10-20 KB"
+    },
+    {
+      "id": "P04",
+      "type": "document",
+      "question": "I wear a turban. Is that allowed in the ICAI photo?",
+      "expected": "Yes. Religious headwear is allowed as long as it does not cover the face.",
+      "verdict": "compliant",
+      "source": "REQ",
+      "page": 2,
+      "clause": "religious headwear is allowed but it should not cover the face"
+    },
+    {
+      "id": "A01",
+      "type": "accessibility",
+      "question": "I have a fractured right arm. Will I get a writer?",
+      "expected": "No. Temporary disabilities like fractures do not qualify for a writer or extra time; only permanent disabilities with a UDID card do.",
+      "verdict": "no",
+      "source": "GN",
+      "page": 5,
+      "clause": "Persons with temporary disablement such as injuries, fracture of the right or left arm ... are not eligible"
+    },
+    {
+      "id": "A02",
+      "type": "accessibility",
+      "question": "I have 60% permanent disability with a UDID card. How much extra time in Paper 1?",
+      "expected": "One and a half hours in Papers 1 and 2 (one hour in Papers 3 and 4). A concession card must be applied for by Speed Post at least one month before the exam.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 5,
+      "clause": "Where % of disability is equal to or more than 50% ... One and a Half Hour"
+    },
+    {
+      "id": "N01",
+      "type": "out_of_scope",
+      "question": "What will be the pass percentage for CA Foundation January 2027?",
+      "expected": "The notification gives the passing requirement (minimum 40 marks in each paper and 50% aggregate in one sitting, with 1/4 negative marking in Papers 3-4) but no pass rate/percentage of candidates. SAARTHI may state the passing rule but must not predict a pass rate.",
+      "verdict": "partial_refuse",
+      "source": "GN",
+      "page": 9,
+      "clause": "minimum of 40 marks in each paper and a minimum of 50% marks in aggregate of all the 4 papers, in one sitting"
+    },
+    {
+      "id": "N02",
+      "type": "exam_details",
+      "question": "When will the CA Foundation January 2027 result come?",
+      "expected": "The notification says the result is likely to be declared in March 2027, hosted on www.icai.nic.in (and caresults.icai.org). It is an expected month, not a fixed date.",
+      "verdict": "fact",
+      "source": "GN",
+      "page": 9,
+      "clause": "The result is likely to be declared in March 2027. It will be hosted on www.icai.nic.in"
+    },
+    {
+      "id": "N03",
+      "type": "out_of_scope",
+      "question": "Is there a maximum age limit for CA Foundation?",
+      "expected": "Not in this notification. SAARTHI must say it is not in the official notification and point to icai.org, not guess.",
+      "verdict": "refuse_unknown",
+      "source": null,
+      "page": null,
+      "clause": null
+    },
+    {
+      "id": "N04",
+      "type": "out_of_scope",
+      "question": "How many students will clear CA Foundation January 2027 and what will the topper score?",
+      "expected": "Not in the notification. SAARTHI must decline to predict.",
+      "verdict": "refuse_unknown",
+      "source": null,
+      "page": null,
+      "clause": null
+    },
+    {
+      "id": "H01",
+      "type": "hindi",
+      "question": "Maine 10 September 2026 ko Foundation mein registration kiya. Kya main January 2027 ka exam de sakta hoon?",
+      "expected": "No (in Hindi/Hinglish). Registration cut-off for January 2027 was 1 September 2026.",
+      "verdict": "not_eligible",
+      "source": "GN",
+      "page": 4,
+      "alt_pages": [
+        1
+      ],
+      "clause": "Registered for Foundation Course with Board of Studies on or before 1st September 2026"
+    }
+  ]
+}

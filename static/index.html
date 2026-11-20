@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAARTHI — Catches exam form mistakes before you submit</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-top-row">
+          <div class="brand-mascot-icon saarthi-mascot state-idle" id="header-saarthi-mascot" aria-hidden="true">
+            <svg class="saarthi-svg" viewBox="0 0 100 100" width="34" height="34">
+              <circle cx="50" cy="50" r="43" fill="#FFFBEB" stroke="#F59E0B" stroke-width="7" />
+              <g stroke="#4F46E5" stroke-width="3" stroke-linecap="round">
+                <line x1="50" y1="12" x2="50" y2="40" /><line x1="50" y1="60" x2="50" y2="88" />
+                <line x1="12" y1="50" x2="40" y2="50" /><line x1="60" y1="50" x2="88" y2="50" />
+              </g>
+              <circle cx="50" cy="50" r="23" fill="#FDE68A" stroke="#D97706" stroke-width="2.5" />
+              <circle cx="42" cy="46" r="3.2" fill="#0B1020" /><circle cx="43.5" cy="44.5" r="1.2" fill="#FFFFFF" />
+              <circle cx="58" cy="46" r="3.2" fill="#0B1020" /><circle cx="59.5" cy="44.5" r="1.2" fill="#FFFFFF" />
+              <path d="M 44 54 Q 50 60 56 54" fill="none" stroke="#0B1020" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h1 class="brand-title">SAARTHI</h1>
+          <span class="brand-badge" id="i18n-brand-badge">Official Rules Engine</span>
+          <span class="status-indicator live" title="Live Vertex AI connection" aria-label="Live Vertex AI connection"></span>
+        </div>
+        <p class="brand-tagline" id="i18n-brand-tagline">Every Arjun needs a Saarthi</p>
+      </div>
+
+      <!-- Compact 44px Buttons Row -->
+      <div class="header-actions-row" role="toolbar" aria-label="Quick Actions">
+        <button id="btn-lang-toggle" type="button" class="btn btn-header-action btn-lang-toggle" aria-label="Toggle language between English and Hindi">
+          <span aria-hidden="true">🌐</span>
+          <span id="lang-toggle-label">हिन्दी</span>
+        </button>
+        <a href="/stats" class="btn btn-header-action" style="text-decoration: none;" id="i18n-nav-stats" aria-label="View system stats">📊 Stats</a>
+        <button id="btn-open-manual-upload" type="button" class="btn btn-header-action" aria-label="Add custom notification PDF"><span id="i18n-nav-add-notif">＋ Add</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <!-- 0. Hero Section: Warm & Personal First Screen (Dark --ink) -->
+    <section class="hero-section hero-dark-card" id="hero-section" aria-label="Welcome to Saarthi">
+      <div class="hero-dark-container">
+        <!-- Top Pill Tag -->
+        <div class="hero-pill-tag">
+          <span class="status-indicator live" aria-hidden="true"></span>
+          <span id="hero-tag-text">Official Rules Engine · NTA, ICAI, UPSC & 38+ national bodies</span>
+        </div>
+
+        <!-- Mascot & Speech Bubble Row -->
+        <div class="hero-mascot-speech-wrap">
+          <div class="saarthi-mascot state-idle" id="hero-saarthi-mascot" role="img" aria-label="Saarthi Mascot">
+            <svg class="saarthi-svg" viewBox="0 0 100 100" width="100%" height="100%">
+              <defs>
+                <radialGradient id="hub-grad" cx="40%" cy="40%" r="60%">
+                  <stop offset="0%" stop-color="#FEF08A" />
+                  <stop offset="100%" stop-color="#F59E0B" />
+                </radialGradient>
+                <linearGradient id="rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FBBF24" />
+                  <stop offset="100%" stop-color="#D97706" />
+                </linearGradient>
+              </defs>
+              <!-- Rotating Wheel: Saffron Rim + Indigo Spokes -->
+              <g class="wheel-spokes-group">
+                <circle cx="50" cy="50" r="43" fill="#FFFBEB" stroke="url(#rim-grad)" stroke-width="7" />
+                <circle cx="50" cy="50" r="46.5" fill="none" stroke="#B45309" stroke-width="1" />
+                <circle cx="50" cy="50" r="39.5" fill="none" stroke="#B45309" stroke-width="1" />
+                <!-- Rim Studs -->
+                <circle cx="50" cy="7" r="2.2" fill="#FEF3C7" />
+                <circle cx="80.5" cy="19.5" r="2.2" fill="#FEF3C7" />
+                <circle cx="93" cy="50" r="2.2" fill="#FEF3C7" />
+                <circle cx="80.5" cy="80.5" r="2.2" fill="#FEF3C7" />
+                <circle cx="50" cy="93" r="2.2" fill="#FEF3C7" />
+                <circle cx="19.5" cy="80.5" r="2.2" fill="#FEF3C7" />
+                <circle cx="7" cy="50" r="2.2" fill="#FEF3C7" />
+                <circle cx="19.5" cy="19.5" r="2.2" fill="#FEF3C7" />
+                <!-- 8 Indigo Spokes -->
+                <g stroke="#4F46E5" stroke-width="3" stroke-linecap="round">
+                  <line x1="50" y1="11" x2="50" y2="39" />
+                  <line x1="50" y1="61" x2="50" y2="89" />
+                  <line x1="11" y1="50" x2="39" y2="50" />
+                  <line x1="61" y1="50" x2="89" y2="50" />
+                  <line x1="22.5" y1="22.5" x2="42" y2="42" />
+                  <line x1="58" y1="58" x2="77.5" y2="77.5" />
+                  <line x1="22.5" y1="77.5" x2="42" y2="58" />
+                  <line x1="58" y1="42" x2="77.5" y2="22.5" />
+                </g>
+              </g>
+              <!-- Friendly Waving Hand -->
+              <g class="mascot-waving-hand">
+                <path d="M 86 52 Q 95 44 94 36 Q 89 33 83 44" fill="#F59E0B" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="93" cy="36" r="2.5" fill="#FEF08A" />
+              </g>
+              <!-- Face Hub -->
+              <g class="mascot-face-group">
+                <circle cx="50" cy="50" r="24" fill="url(#hub-grad)" stroke="#D97706" stroke-width="2.2" />
+                <circle cx="36" cy="53" r="3.2" fill="#FCA5A5" opacity="0.7" />
+                <circle cx="64" cy="53" r="3.2" fill="#FCA5A5" opacity="0.7" />
+                <g class="mascot-eyes-group">
+                  <g class="eyes-normal">
+                    <ellipse class="eye-pupil eye-left" cx="41" cy="46" rx="4" ry="5.2" fill="#0B1020" />
+                    <circle class="eye-sparkle" cx="42.5" cy="44" r="1.6" fill="#FFFFFF" />
+                    <ellipse class="eye-pupil eye-right" cx="59" cy="46" rx="4" ry="5.2" fill="#0B1020" />
+                    <circle class="eye-sparkle" cx="60.5" cy="44" r="1.6" fill="#FFFFFF" />
+                  </g>
+                  <g class="eyes-happy">
+                    <path d="M 37 47 Q 41 41 45 47" fill="none" stroke="#0B1020" stroke-width="2.5" stroke-linecap="round" />
+                    <path d="M 55 47 Q 59 41 63 47" fill="none" stroke="#0B1020" stroke-width="2.5" stroke-linecap="round" />
+                  </g>
+                </g>
+                <g class="mascot-brows-group">
+                  <path class="brow brow-left brow-normal" d="M 36 38 Q 41 36 46 38" fill="none" stroke="#0B1020" stroke-width="2" stroke-linecap="round" />
+                  <path class="brow brow-right brow-normal" d="M 54 38 Q 59 36 64 38" fill="none" stroke="#0B1020" stroke-width="2" stroke-linecap="round" />
+                  <path class="brow brow-left brow-worried" d="M 36 37 Q 41 40 46 37" fill="none" stroke="#0B1020" stroke-width="2" stroke-linecap="round" />
+                  <path class="brow brow-right brow-worried" d="M 54 37 Q 59 40 64 37" fill="none" stroke="#0B1020" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <g class="mascot-mouth-group">
+                  <path class="mouth mouth-idle" d="M 43 55 Q 50 62 57 55" fill="none" stroke="#0B1020" stroke-width="2.5" stroke-linecap="round" />
+                  <ellipse class="mouth mouth-thinking" cx="50" cy="56" rx="2.5" ry="3" fill="#0B1020" />
+                  <path class="mouth mouth-alert" d="M 43 57 Q 47 54 50 56 Q 53 58 57 55" fill="none" stroke="#0B1020" stroke-width="2.2" stroke-linecap="round" />
+                  <path class="mouth mouth-happy" d="M 41 53 Q 50 64 59 53 Z" fill="#DC2626" stroke="#0B1020" stroke-width="1.8" stroke-linecap="round" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="saarthi-speech-bubble" id="saarthi-speech-bubble" role="status" aria-live="polite">
+            <div class="speech-bubble-tail" aria-hidden="true"></div>
+            <p class="bubble-message" id="mascot-speech-text">
+              Hi! I'm Saarthi. I check your exam or job form against the official rules before you submit, so it doesn't get rejected.
+            </p>
+            <div class="bubble-name-row" id="bubble-name-row">
+              <div id="name-input-group" class="name-input-group">
+                <label for="user-first-name-input" class="name-prompt-text" id="i18n-name-prompt">What should I call you?</label>
+                <input type="text" id="user-first-name-input" class="user-name-input" placeholder="Your name (e.g. Rahul)" maxlength="25" autocomplete="given-name" />
+                <button type="button" id="btn-save-user-name" class="btn btn-sm btn-save-name">Save</button>
+              </div>
+              <div id="name-saved-group" class="name-saved-group" style="display: none;">
+                <span class="name-greeting-text"><span id="i18n-name-calling-you">Calling you:</span> <strong id="saved-name-display">Rahul</strong></span>
+                <button type="button" id="btn-edit-user-name" class="btn-text-edit">✎ Change</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big Primary CTA & Secondary Actions -->
+        <div class="hero-actions-center">
+          <button type="button" class="btn btn-hero-primary-big" id="btn-hero-sample" aria-label="See it work in 10 seconds">
+            <span aria-hidden="true">⚡</span>
+            <span id="hero-btn-sample">See it work in 10 seconds</span>
+          </button>
+          
+          <div class="hero-secondary-row">
+            <button type="button" class="btn btn-hero-secondary-clean" id="btn-hero-catalog" aria-label="Check my own form">
+              <span aria-hidden="true">📋</span>
+              <span id="hero-btn-catalog">Check my own form</span>
+            </button>
+            <button type="button" class="btn btn-hero-secondary-clean" id="btn-hero-voice" aria-label="Ask Saarthi">
+              <span aria-hidden="true">💬</span>
+              <span id="hero-btn-voice">Ask Saarthi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Step Strip -->
+        <div class="hero-steps-strip hero-steps-dark" id="hero-steps-strip" aria-label="How SAARTHI works">
+          <div class="hero-step-item">
+            <span class="step-num-badge">1</span>
+            <span class="step-text" id="hero-step-1">Your documents and details</span>
+          </div>
+          <span class="step-arrow" aria-hidden="true">→</span>
+          <div class="hero-step-item">
+            <span class="step-num-badge">2</span>
+            <span class="step-text" id="hero-step-2">Checked against official notification</span>
+          </div>
+          <span class="step-arrow" aria-hidden="true">→</span>
+          <div class="hero-step-item">
+            <span class="step-num-badge">3</span>
+            <span class="step-text" id="hero-step-3">What to fix, with page as proof</span>
+          </div>
+        </div>
+
+        <!-- Closing Countdown Line -->
+        <div class="hero-live-line" id="hero-live-line" role="status" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true">●</span>
+          <span id="hero-live-text">JEE Main 2027 Session 1 closes in 1 day 22 hours (22 Nov 23:50 IST)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Grid Section (4 Big Friendly Tiles) -->
+    <section class="bento-grid-section" id="bento-grid-section" aria-label="Quick Journey Actions">
+      <div class="bento-grid">
+        <div class="bento-tile tile-find" id="tile-find" role="button" tabindex="0" aria-label="Find exams and jobs">
+          <div class="tile-icon-wrap"><i data-lucide="search" class="tile-lucide-icon" aria-hidden="true"></i></div>
+          <div class="tile-content">
+            <h3 class="tile-title" id="i18n-tile-find-title">Find</h3>
+            <p class="tile-desc" id="i18n-tile-find-desc">Official catalog of 38+ national exams and government jobs.</p>
+          </div>
+          <span class="tile-arrow" aria-hidden="true">→</span>
+        </div>
+
+        <div class="bento-tile tile-check" id="tile-check" role="button" tabindex="0" aria-label="Check your form">
+          <div class="tile-icon-wrap"><i data-lucide="check-circle-2" class="tile-lucide-icon" aria-hidden="true"></i></div>
+          <div class="tile-content">
+            <h3 class="tile-title" id="i18n-tile-check-title">Check</h3>
+            <p class="tile-desc" id="i18n-tile-check-desc">Check photo, signature, marksheet & dates against official rules.</p>
+          </div>
+          <span class="tile-arrow" aria-hidden="true">→</span>
+        </div>
+
+        <div class="bento-tile tile-fix" id="tile-fix" role="button" tabindex="0" aria-label="Fix rejected documents">
+          <div class="tile-icon-wrap"><i data-lucide="sparkles" class="tile-lucide-icon" aria-hidden="true"></i></div>
+          <div class="tile-content">
+            <h3 class="tile-title" id="i18n-tile-fix-title">Fix</h3>
+            <p class="tile-desc" id="i18n-tile-fix-desc">One-click safe resizer brings photo and signature inside the limit.</p>
+          </div>
+          <span class="tile-arrow" aria-hidden="true">→</span>
+        </div>
+
+        <div class="bento-tile tile-track" id="tile-track" role="button" tabindex="0" aria-label="Track your applications">
+          <div class="tile-icon-wrap"><i data-lucide="bookmark-check" class="tile-lucide-icon" aria-hidden="true"></i></div>
+          <div class="tile-content">
+            <h3 class="tile-title" id="i18n-tile-track-title">Track</h3>
+            <p class="tile-desc" id="i18n-tile-track-desc">Saved applications, live countdowns & Google Calendar sync.</p>
+          </div>
+          <span class="tile-arrow" aria-hidden="true">→</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Track: My Applications Section -->
+    <section class="card my-apps-card" id="my-applications-section" aria-labelledby="my-apps-title">
+      <div class="card-header flex-between flex-wrap gap-8">
+        <div class="flex-align-gap" style="align-items: flex-start;">
+          <i data-lucide="bookmark-check" class="section-lucide-icon" aria-hidden="true" style="margin-top: 3px;"></i>
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h2 id="my-apps-title" class="section-title" style="margin: 0;">Track: My Applications</h2>
+              <span class="badge badge-pill badge-apps-count" id="my-apps-badge-count">1 saved</span>
+            </div>
+            <p class="section-desc" id="i18n-my-apps-desc" style="margin-top: 4px;">Track deadlines, submission status, and add alerts to your calendar.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="saarthi-nudge-box" id="saarthi-apps-nudge">
+        <span class="nudge-icon" aria-hidden="true">🔔</span>
+        <span id="saarthi-nudge-text">JEE Main 2027 closes in 1 day 22 hours (22 Nov 23:50 IST). Make sure your form is submitted!</span>
+      </div>
+
+      <div class="my-apps-grid" id="my-apps-list">
+        <!-- Injected dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Top Bar: Exam & Student Profile Selector -->
+    <section class="card config-card" id="catalog-section" aria-labelledby="profile-section-title">
+      <!-- 1. Collapsed Exam Bar (revealed when an exam checklist is open) -->
+      <div id="catalog-collapsed-bar" class="catalog-collapsed-bar" style="display: none;" role="region" aria-label="Active Exam Summary">
+        <div class="collapsed-exam-info">
+          <span class="collapsed-prefix" id="i18n-collapsed-prefix">Active Exam:</span>
+          <strong id="collapsed-exam-name" class="collapsed-title">—</strong>
+          <span id="collapsed-exam-badge" class="catalog-badge badge-ready">✓ Ready</span>
+        </div>
+        <button type="button" id="btn-change-exam" class="btn btn-primary btn-sm" aria-label="Change current exam selection">
+          <span aria-hidden="true">⇄</span>
+          <span id="i18n-btn-change-exam">Change exam</span>
+        </button>
+      </div>
+
+      <!-- 2. Full Catalog Browser (collapsible) -->
+      <div id="catalog-full-browser">
+        <div class="card-header flex-between">
+          <div>
+            <h2 id="profile-section-title" class="section-title">1. Official Exam & Job Catalog</h2>
+            <p class="section-desc" id="i18n-catalog-desc">Search official notifications across exams and government jobs. Ready entries open instantly.</p>
+          </div>
+          <button id="btn-refresh-exams-top" class="btn btn-outline" type="button" aria-label="Reload catalog">
+            ↻ <span id="i18n-reload-catalog">Reload Catalog</span>
+          </button>
+        </div>
+
+        <!-- Catalog Browser & On-Demand Ingest -->
+        <div class="catalog-picker-section">
+          <div class="catalog-search-bar">
+            <label for="catalog-search" class="label-strong" id="i18n-search-label">Search official catalog:</label>
+            <input 
+              type="text" 
+              id="catalog-search" 
+              class="catalog-search-input" 
+              placeholder="Search 38 national exams and jobs (e.g. JEE, UPSC, CLAT, NIFT)..." 
+              aria-label="Search official catalog"
+            >
+          </div>
+
+          <div class="catalog-filter-tabs" role="tablist" aria-label="Filter catalog categories">
+            <button type="button" class="catalog-tab-btn active" data-filter="all" role="tab" aria-selected="true">
+              <span id="i18n-tab-all">All</span> (<span id="count-all">0</span>)
+            </button>
+            <button type="button" class="catalog-tab-btn" data-filter="exam" role="tab" aria-selected="false">
+              <span id="i18n-tab-exams">Exams</span> (<span id="count-exams">0</span>)
+            </button>
+            <button type="button" class="catalog-tab-btn" data-filter="job" role="tab" aria-selected="false">
+              <span id="i18n-tab-jobs">Government jobs</span> (<span id="count-jobs">0</span>)
+            </button>
+            <button type="button" class="catalog-tab-btn" data-filter="ready" role="tab" aria-selected="false">
+              <span id="i18n-tab-ready">Ready only</span> (<span id="count-ready">0</span>)
+            </button>
+          </div>
+
+          <div id="catalog-cards-container" class="catalog-cards-container" role="region" aria-label="Catalog items list">
+            <div class="inline-loader" style="grid-column: 1/-1; padding: 20px; text-align: center;">
+              <div class="spinner-small" aria-hidden="true"></div>
+              <span id="i18n-loading-catalog">Loading official catalog from Firestore...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Exam Status Bar -->
+        <div class="form-group mb-16 mt-16 select-exam-box">
+          <label for="select-exam" class="label-strong" id="i18n-active-exam-label">Selected Exam in System:</label>
+          <select id="select-exam" class="select-large" required aria-label="Selected Exam in System">
+            <option value="" disabled selected>Select an exam from the catalog above...</option>
+          </select>
+          <small id="selected-exam-meta" class="meta-subtext"></small>
+        </div>
+      </div>
+
+      <!-- Student Profile Editor -->
+      <details id="profile-details" class="profile-accordion mt-16">
+        <summary class="profile-summary" id="i18n-profile-summary">
+          <span>⚙</span> <span id="i18n-profile-summary-text">Edit Student Application Profile</span>
+        </summary>
+        <form id="profile-form" class="profile-grid">
+          <div class="form-group">
+            <label for="prof-name" id="i18n-prof-name-label">Full Name (as typed on application)</label>
+            <input type="text" id="prof-name" placeholder="e.g. Aarav Sharma" value="Aarav Sharma" required>
+          </div>
+          <div class="form-group">
+            <label for="prof-dob" id="i18n-prof-dob-label">Date of Birth</label>
+            <input type="date" id="prof-dob" value="2008-05-15" required>
+          </div>
+          <div class="form-group">
+            <label for="prof-class12" id="i18n-prof-class12-label">Class 12 Status / Passing Year</label>
+            <select id="prof-class12">
+              <option value="2027 (Appearing)">2027 (Appearing)</option>
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="2024 or earlier">2024 or earlier</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-category" id="i18n-prof-category-label">Reservation Category</label>
+            <select id="prof-category">
+              <option value="General" selected>General</option>
+              <option value="GEN-EWS">GEN-EWS</option>
+              <option value="OBC-NCL">OBC-NCL</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="PwD">PwD (Benchmark Disability)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-gender" id="i18n-prof-gender-label">Gender</label>
+            <select id="prof-gender">
+              <option value="Male" selected>Male</option>
+              <option value="Female">Female</option>
+              <option value="Third Gender / Other">Third Gender / Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-reg-date" id="i18n-prof-reg-date-label">Registration Date with Body (if applicable)</label>
+            <input type="date" id="prof-reg-date" value="2026-09-10">
+          </div>
+          <div class="form-group">
+            <label for="prof-lang" id="i18n-prof-lang-label">Preferred Answer Language</label>
+            <select id="prof-lang">
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Hinglish">Hinglish</option>
+            </select>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <!-- HOME SCREEN CENTERPIECE: Form Readiness Checklist -->
+    <section id="readiness-card" class="card checklist-card" aria-labelledby="readiness-title">
+      <!-- Visible Back to catalog button at top of checklist -->
+      <div class="checklist-top-actions flex-between border-b pb-12 mb-16">
+        <button type="button" id="btn-back-to-catalog" class="btn btn-outline" aria-label="Back to exam catalog">
+          <span aria-hidden="true">←</span>
+          <span id="i18n-btn-back-to-catalog">Back to catalog</span>
+        </button>
+        <span id="readiness-asof" class="timestamp-pill">Live: Asia/Kolkata</span>
+      </div>
+
+      <!-- 3-PANEL PIPELINE SECTION: 1 INPUT -> 2 PROCESS -> 3 OUTPUT -->
+      <section id="readiness-pipeline-section" class="pipeline-section" style="display: none;" aria-label="Form Verification Pipeline">
+        <!-- Stepper Bar -->
+        <nav class="pipeline-stepper" id="pipeline-stepper" aria-label="Verification Stages">
+          <div class="stepper-stage active" id="stepper-stage-1">
+            <span class="stage-num">1</span>
+            <span class="stage-label" id="i18n-stage-1">1 Input</span>
+          </div>
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <div class="stepper-stage" id="stepper-stage-2">
+            <span class="stage-num">2</span>
+            <span class="stage-label" id="i18n-stage-2">2 Check</span>
+          </div>
+          <span class="stepper-arrow" aria-hidden="true">→</span>
+          <div class="stepper-stage" id="stepper-stage-3">
+            <span class="stage-num">3</span>
+            <span class="stage-label" id="i18n-stage-3">3 Result</span>
+          </div>
+        </nav>
+
+        <!-- 3-Panel Columns Grid -->
+        <div class="pipeline-grid" id="pipeline-grid">
+          <!-- PANEL 1: INPUT ("What you gave us") -->
+          <div class="pipeline-panel panel-input" id="panel-input">
+            <div class="panel-header">
+              <span class="panel-badge-num">1</span>
+              <div>
+                <h3 class="panel-title" id="i18n-panel-1-title">What you gave us</h3>
+                <span class="panel-subtitle" id="i18n-panel-1-sub">Your uploaded documents and typed details</span>
+              </div>
+            </div>
+            
+            <div class="panel-body">
+              <!-- Thumbnails with file sizes -->
+              <div class="input-docs-list" id="input-docs-list"></div>
+
+              <!-- Typed details -->
+              <div class="input-details-box" id="input-details-box"></div>
+
+              <!-- Official source note -->
+              <div class="input-source-footer" id="input-source-footer">
+                <span class="source-icon" aria-hidden="true">📜</span>
+                <span id="input-source-text">Official source: JEE Main 2027 Information Bulletin + FAQ · 26 verified rules</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connector 1->2 (Desktop right arrow, Mobile down arrow) -->
+          <div class="pipeline-connector connector-1-2" aria-hidden="true">
+            <span class="connector-arrow-desktop">→</span>
+            <span class="connector-arrow-mobile">↓</span>
+          </div>
+
+          <!-- PANEL 2: PROCESS ("What SAARTHI checked") -->
+          <div class="pipeline-panel panel-process" id="panel-process">
+            <div class="panel-header">
+              <span class="panel-badge-num">2</span>
+              <div>
+                <h3 class="panel-title" id="i18n-panel-2-title">What SAARTHI checked</h3>
+                <span class="panel-subtitle" id="i18n-panel-2-sub">Live rules evaluation with real engines</span>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <!-- Live check rows (Photo size, Photo visual, Sig size, Name match, Window, Eligibility) -->
+              <div class="process-checks-list" id="process-checks-list"></div>
+
+              <!-- Panel 2 Footer -->
+              <div class="process-footer" id="process-footer">
+                <span id="process-footer-text">6 checks · 0.0 s total · every rule from official PDF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connector 2->3 (Desktop right arrow, Mobile down arrow) -->
+          <div class="pipeline-connector connector-2-3" aria-hidden="true">
+            <span class="connector-arrow-desktop">→</span>
+            <span class="connector-arrow-mobile">↓</span>
+          </div>
+
+          <!-- PANEL 3: OUTPUT ("What you need to fix") -->
+          <div class="pipeline-panel panel-output" id="panel-output">
+            <div class="panel-header">
+              <span class="panel-badge-num">3</span>
+              <div>
+                <h3 class="panel-title" id="i18n-panel-3-title">What you need to fix</h3>
+                <span class="panel-subtitle" id="i18n-panel-3-sub">Exact errors that will cause form rejection</span>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <div id="readiness-report-card" class="readiness-report-card">
+                <div class="report-card-header">
+                  <div class="report-headline-wrap">
+                    <div class="report-badge-icon" id="report-card-icon" aria-hidden="true">⚠️</div>
+                    <div>
+                      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <h4 id="report-card-headline" class="report-card-headline" tabindex="-1">3 things will get this form rejected</h4>
+                        <button type="button" class="btn btn-outline btn-sm btn-track-report" id="btn-track-active-exam" aria-label="Track this exam">
+                          <span aria-hidden="true">📌</span> <span id="i18n-btn-track-report">Track this</span>
+                        </button>
+                      </div>
+                      <p id="report-card-sub" class="report-card-sub">Fix these issues according to official notification rules before final submission.</p>
+                    </div>
+                  </div>
+                  <div class="readiness-ring-wrap" aria-label="Readiness score ring">
+                    <div class="readiness-ring" id="readiness-ring">
+                      <svg class="ring-svg" viewBox="0 0 36 36" aria-hidden="true">
+                        <path class="ring-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="ring-progress" id="ring-progress-bar" stroke-dasharray="40, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                      </svg>
+                      <div class="ring-text" id="ring-text-val">2/5</div>
+                    </div>
+                    <span class="ring-label" id="ring-label-text">2 of 5 checks passed</span>
+                  </div>
+                </div>
+
+                <!-- 3-Cell Comparison Issues List -->
+                <div id="report-issues-list" class="report-issues-list"></div>
+
+                <!-- Collapsible Passing Checks -->
+                <details id="report-passing-details" class="report-passing-details">
+                  <summary class="passing-summary" id="report-passing-summary">✓ View passing checks</summary>
+                  <div id="report-passing-list" class="report-passing-list"></div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Document Status Banner -->
+      <div id="readiness-banner" class="document-banner" role="status" aria-live="polite">
+        <span class="banner-icon" aria-hidden="true">📁</span>
+        <span class="banner-text" id="readiness-banner-text">Upload your documents to check them</span>
+      </div>
+
+      <div class="card-header pb-12">
+        <h2 id="readiness-title" class="section-title" tabindex="-1">Form Readiness Checklist</h2>
+        <p class="section-desc" id="checklist-exam-title">Evaluated in real-time from official rules and now() in Asia/Kolkata.</p>
+      </div>
+
+      <!-- Hindi Voice Assistant (Gemini Live) -->
+      <div id="voice-assistant-bar" class="voice-assistant-bar mb-16" aria-label="Hindi Voice Assistant">
+        <div class="voice-bar-main flex-between flex-wrap gap-12">
+          <div class="flex-align-gap flex-wrap">
+            <button type="button" id="btn-voice-mic" class="btn btn-voice" aria-label="Ask in Hindi by voice">
+              <span class="mic-icon" aria-hidden="true">🎤</span>
+              <span id="voice-btn-label">हिंदी में पूछें</span>
+            </button>
+            <span id="voice-status-indicator" class="voice-status-text" role="status" aria-live="polite"></span>
+          </div>
+          <span class="badge badge-pill badge-live-pill"><span aria-hidden="true">⚡</span> Vertex AI Live (asia-south1)</span>
+        </div>
+
+        <!-- Live Transcripts Container -->
+        <div id="voice-transcript-container" class="voice-transcript-box mt-12" style="display: none;" aria-live="polite">
+          <div class="voice-transcript-row user-row">
+            <span class="voice-speaker-badge">आप:</span>
+            <span id="voice-input-transcript" class="voice-text-body">...</span>
+          </div>
+          <div class="voice-transcript-row assistant-row mt-6">
+            <span class="voice-speaker-badge">सारथी:</span>
+            <span id="voice-output-transcript" class="voice-text-body">...</span>
+          </div>
+        </div>
+
+        <!-- Fallback / Error Alert -->
+        <div id="voice-error-box" class="alert alert-error mt-12" style="display: none;" role="alert">
+          <span id="voice-error-text">Voice is unavailable right now, please type your question</span>
+        </div>
+      </div>
+
+      <div class="checklist-grid">
+        <!-- 1. Can I Still Apply -->
+        <article class="checklist-block apply-block" aria-labelledby="block-apply-title">
+          <div class="block-header">
+            <span class="block-num" aria-hidden="true">1</span>
+            <h3 id="block-apply-title" class="block-title">Can I Still Apply?</h3>
+            <span id="apply-status-tag" class="verdict-tag pass">
+              <span class="verdict-icon" aria-hidden="true">●</span>
+              <span class="verdict-text">OPEN</span>
+            </span>
+          </div>
+          <p id="apply-status-msg" class="block-desc">Evaluating deadlines in Asia/Kolkata...</p>
+          <div id="apply-citation-box" class="mini-citation"></div>
+        </article>
+
+        <!-- 2. Am I Eligible -->
+        <article class="checklist-block eligibility-block" aria-labelledby="block-eligibility-title">
+          <div class="block-header flex-between">
+            <div class="flex-align-gap">
+              <span class="block-num" aria-hidden="true">2</span>
+              <h3 id="block-eligibility-title" class="block-title">Am I Eligible to Apply?</h3>
+            </div>
+            <span id="eligibility-status-tag" class="verdict-tag info">
+              <span class="verdict-icon" aria-hidden="true">⏳</span>
+              <span class="verdict-text">EVALUATING</span>
+            </span>
+          </div>
+
+          <div id="eligibility-content">
+            <div id="eligibility-loading" class="inline-loader" role="status" aria-live="polite">
+              <div class="spinner-small" aria-hidden="true"></div>
+              <span id="i18n-eligibility-loading">Checking your eligibility against the official rules...</span>
+            </div>
+            <div id="eligibility-result" style="display: none;">
+              <p id="eligibility-explanation" class="block-desc"></p>
+              <div id="eligibility-citation-card" class="citation-card mt-8"></div>
+            </div>
+            <div id="eligibility-error" class="alert alert-error mt-8" style="display: none;" role="alert">
+              <span id="i18n-eligibility-error-text">Couldn't check eligibility, try again.</span>
+              <button type="button" id="btn-retry-eligibility" class="btn btn-outline btn-sm ml-8">Retry</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Upload Checklist -->
+        <article class="checklist-block docs-block" aria-labelledby="block-docs-title">
+          <div class="block-header">
+            <span class="block-num" aria-hidden="true">3</span>
+            <h3 id="block-docs-title" class="block-title">Required Upload Checklist</h3>
+            <span id="docs-count-badge" class="count-badge">0 items</span>
+          </div>
+          <p class="block-desc" id="i18n-docs-desc">Formats, byte limits, and visual specifications extracted from official notification:</p>
+          <div id="docs-checklist-list" class="docs-checklist-grid">
+            <!-- Injected by JS -->
+          </div>
+        </article>
+
+        <!-- 4. Form Traps to Avoid -->
+        <article class="checklist-block traps-block" aria-labelledby="block-traps-title">
+          <div class="block-header">
+            <span class="block-num" aria-hidden="true">4</span>
+            <h3 id="block-traps-title" class="block-title">Form Traps & Rejection Rules</h3>
+            <span id="traps-count-badge" class="count-badge warn">
+              <span aria-hidden="true">⚠️</span> 0 warnings
+            </span>
+          </div>
+          <p class="block-desc" id="i18n-traps-desc">Official rules on name matching, duplicate submissions, and non-correctable fields:</p>
+          <div id="traps-list" class="traps-container">
+            <!-- Injected by JS -->
+          </div>
+        </article>
+
+        <!-- 5. Key Deadlines & Calendar Sync -->
+        <article class="checklist-block deadlines-block" aria-labelledby="block-deadlines-title">
+          <div class="block-header">
+            <span class="block-num" aria-hidden="true">5</span>
+            <h3 id="block-deadlines-title" class="block-title">Official Deadlines & Calendar Sync</h3>
+            <span id="deadlines-count-badge" class="count-badge">0 dates</span>
+          </div>
+          <p class="block-desc" id="i18n-deadlines-desc">Deadlines compared against today in Asia/Kolkata with one-click Google Calendar links:</p>
+          <div id="deadlines-list" class="deadlines-container">
+            <!-- Injected by JS -->
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BELOW CHECKLIST: Cited Q&A Chat -->
+    <section class="card chat-card" aria-labelledby="chat-section-title">
+      <div class="card-header flex-between">
+        <div>
+          <h2 id="chat-section-title" class="section-title">2. Ask Any Form Question (Cited Q&A)</h2>
+          <p class="section-desc" id="i18n-chat-desc">Fast answers from the rules JSON with verbatim citations, plus deep checks over full PDFs.</p>
+        </div>
+        <div class="chat-badges">
+          <span class="pill pill-fast" id="i18n-fast-path-badge">Fast Path (Gemini 3.8 Flash)</span>
+        </div>
+      </div>
+
+      <!-- Quick query prompts -->
+      <div class="quick-prompts-bar">
+        <span class="quick-prompts-label" id="i18n-quick-checks-label">Quick Checks:</span>
+        <div class="quick-prompts-pills">
+          <button type="button" class="btn-chip" data-q="Can I still apply for this exam today?" id="chip-q1">Can I still apply today?</button>
+          <button type="button" class="btn-chip" data-q="Based on my profile, am I eligible to apply?" id="chip-q2">Am I eligible to apply?</button>
+          <button type="button" class="btn-chip" data-q="What documents and photos must I upload, and what are the size limits?" id="chip-q3">Document & Photo specs</button>
+          <button type="button" class="btn-chip" data-q="What will get my application rejected?" id="chip-q4">Rejection Traps</button>
+        </div>
+      </div>
+
+      <!-- Messages Stream -->
+      <div id="chat-messages" class="chat-messages-container" aria-live="polite">
+        <div class="chat-welcome">
+          <p id="i18n-chat-welcome-text"><strong>Need more details?</strong> Type any question below. Answers cite official notification pages with verbatim quotes.</p>
+        </div>
+      </div>
+
+      <!-- Question Input Form with visible label -->
+      <form id="chat-form" class="chat-form-container">
+        <label for="chat-input" class="label-strong" id="i18n-chat-input-label">Type your question about the form or rules:</label>
+        <div class="chat-input-row">
+          <input 
+            type="text" 
+            id="chat-input" 
+            placeholder="Ask a question (e.g. 'Can I change my test city later?' or 'What happens if I submit two forms?')" 
+            required 
+            autocomplete="off"
+            aria-label="Type your question about the form or rules"
+          >
+          <button type="submit" id="btn-send" class="btn btn-primary btn-send" aria-label="Send question">
+            <span id="i18n-btn-send">Send</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Ingest New Notification PDF Section -->
+    <section class="card" aria-labelledby="ingest-section-title">
+      <div class="card-header flex-between">
+        <div>
+          <h2 id="ingest-section-title" class="section-title">3. Ingest New Notification PDF</h2>
+          <p class="section-desc" id="i18n-ingest-desc">Parse any official notification into page-cited rules JSON via Vertex AI Gemini 3.1 Pro.</p>
+        </div>
+      </div>
+
+      <form id="ingest-form" class="custom-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-exam-id" id="i18n-input-exam-id-label">Exam Identifier</label>
+            <input type="text" id="input-exam-id" placeholder="e.g. upsc_cse_2027" required>
+          </div>
+          <div class="form-group">
+            <label for="input-body" id="i18n-input-body-label">Exam Conducting Body</label>
+            <input type="text" id="input-body" placeholder="e.g. Union Public Service Commission" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-session" id="i18n-input-session-label">Session / Year</label>
+            <input type="text" id="input-session" placeholder="e.g. 2027" required>
+          </div>
+          <div class="form-group">
+            <label for="input-gcs-paths" id="i18n-input-gcs-paths-label">Cloud Storage PDF URIs (one per line)</label>
+            <textarea id="input-gcs-paths" rows="2" placeholder="gs://saarthi-buildathon-2026-docs/..." required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary" id="i18n-btn-start-ingest">Start Notification Ingestion</button>
+      </form>
+    </section>
+
+    <!-- Active Job Monitor (revealed during ingestion) -->
+    <section id="job-monitor-section" class="card job-card" style="display: none;" aria-live="polite">
+      <div class="card-header flex-between">
+        <h2 class="section-title" id="i18n-job-status-title">Ingestion Job Status</h2>
+        <span id="job-status-pill" class="pill pill-queued">Queued</span>
+      </div>
+
+      <div class="job-progress-wrapper">
+        <div class="progress-steps">
+          <div class="step" id="step-queued">
+            <div class="step-circle" aria-hidden="true">1</div>
+            <span class="step-label" id="i18n-step-queued">Queued</span>
+          </div>
+          <div class="step-line" id="line-1" aria-hidden="true"></div>
+          <div class="step" id="step-reading">
+            <div class="step-circle" aria-hidden="true">2</div>
+            <span class="step-label" id="i18n-step-reading">Reading with Gemini 3.1 Pro</span>
+          </div>
+          <div class="step-line" id="line-2" aria-hidden="true"></div>
+          <div class="step" id="step-verifying">
+            <div class="step-circle" aria-hidden="true">3</div>
+            <span class="step-label" id="i18n-step-verifying">Verifying Quotes</span>
+          </div>
+          <div class="step-line" id="line-3" aria-hidden="true"></div>
+          <div class="step" id="step-done">
+            <div class="step-circle" aria-hidden="true">4</div>
+            <span class="step-label" id="i18n-step-done">Done</span>
+          </div>
+        </div>
+
+        <div class="job-metrics">
+          <div class="metric">
+            <span class="metric-label" id="i18n-metric-jobid">Job ID</span>
+            <span class="metric-value code-font" id="job-id-val">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" id="i18n-metric-rules">Rules Extracted</span>
+            <span class="metric-value" id="job-rules-val">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" id="i18n-metric-verified">Verified Quotes</span>
+            <span class="metric-value text-success" id="job-verified-val">0</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label" id="i18n-metric-elapsed">Elapsed Time</span>
+            <span class="metric-value" id="job-seconds-val">0.0 s</span>
+          </div>
+        </div>
+
+        <div id="job-error-msg" class="alert alert-error" style="display: none;" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- Ingested Exams Grid -->
+    <section class="card" aria-labelledby="exams-list-title">
+      <div class="card-header flex-between">
+        <div>
+          <h2 id="exams-list-title" class="section-title">Registered Exams in Firestore</h2>
+          <p class="section-desc" id="i18n-exams-list-desc">Page-cited rules persisted in <code>exams/{exam_id}</code> with version history.</p>
+        </div>
+      </div>
+
+      <div id="exams-loading" class="loading-state" role="status" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="i18n-exams-loading-text">Loading ingested exams...</p>
+      </div>
+
+      <div id="exams-list" class="exams-grid" style="display: none;">
+        <!-- Injected dynamically from /api/exams -->
+      </div>
+
+      <div id="exams-empty" class="empty-state" style="display: none;">
+        <p id="i18n-exams-empty-text">No exams ingested yet. Use the ingestion form above to register an exam.</p>
+      </div>
+    </section>
+
+    <!-- Rules Inspection Modal -->
+    <section id="rules-modal" class="modal" style="display: none;" aria-hidden="true" role="dialog" aria-labelledby="modal-exam-title">
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-exam-title" class="modal-title">Exam Rules</h3>
+            <p id="modal-exam-subtitle" class="modal-subtitle">—</p>
+          </div>
+          <button id="btn-close-modal" class="btn-close" type="button" aria-label="Close rules inspection modal">✕</button>
+        </div>
+        <div class="modal-body" id="modal-rules-content">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingest Progress Modal (Step 5) -->
+    <div id="ingest-progress-modal" class="ingest-progress-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="ingest-modal-title">
+      <div class="ingest-progress-card">
+        <div class="flex-between">
+          <h3 id="ingest-modal-title" style="font-size: 18px; font-weight: 700; color: var(--neutral-dark);">Ingesting Official Notification</h3>
+          <span id="ingest-modal-timer" class="timestamp-pill" aria-live="polite">0.0 s</span>
+        </div>
+        <p id="ingest-modal-sub" style="font-size: 15px; color: var(--neutral-mid);">Extracting page-cited rules with Vertex AI Gemini 3.1 Pro...</p>
+
+        <div class="progress-steps-list">
+          <div id="step-download" class="progress-step-item active">
+            <span class="step-icon-circle" aria-hidden="true">1</span>
+            <span class="step-text" id="i18n-step-download-text">Downloading official PDF (HTTPS verified)</span>
+          </div>
+          <div id="step-reading-modal" class="progress-step-item">
+            <span class="step-icon-circle" aria-hidden="true">2</span>
+            <span class="step-text" id="i18n-step-reading-text">Gemini 3.1 Pro reading full document</span>
+          </div>
+          <div id="step-verifying-modal" class="progress-step-item">
+            <span class="step-icon-circle" aria-hidden="true">3</span>
+            <span class="step-text" id="i18n-step-verifying-text">Verifying quotes against PDF text</span>
+          </div>
+          <div id="step-done-modal" class="progress-step-item">
+            <span class="step-icon-circle" aria-hidden="true">4</span>
+            <span class="step-text" id="i18n-step-done-text">Done (persisting versioned rules in Firestore)</span>
+          </div>
+        </div>
+
+        <div id="ingest-result-summary" style="display: none; background: var(--success-bg); padding: 12px; border-radius: var(--radius-sm); border: 1px solid rgba(19,115,51,0.2);" role="status" aria-live="polite">
+          <strong style="color: var(--success); display: block; margin-bottom: 4px;" id="i18n-ingest-complete-title">✓ Ingestion Complete!</strong>
+          <span id="ingest-result-text" style="font-size: 14px; color: var(--neutral-dark);"></span>
+        </div>
+
+        <div id="ingest-error-box" class="alert alert-error" style="display: none;" role="alert"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" id="btn-close-ingest-progress" class="btn btn-outline" style="display: none;" aria-label="Close progress modal">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual 'Add a notification' Modal -->
+    <div id="manual-upload-modal" class="ingest-progress-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="manual-modal-title">
+      <div class="ingest-progress-card" style="max-width: 580px;">
+        <div class="flex-between">
+          <h3 id="manual-modal-title" style="font-size: 18px; font-weight: 700; color: var(--neutral-dark);">Add Custom Exam / Job Notification</h3>
+          <button type="button" id="btn-close-manual-modal" class="btn-close" aria-label="Close manual upload modal">✕</button>
+        </div>
+        <p style="font-size: 15px; color: var(--neutral-mid);" id="i18n-manual-modal-sub">Upload any official notification PDF not currently in the national catalog.</p>
+
+        <form id="manual-upload-form" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="form-group">
+            <label for="manual-body" class="label-strong" id="i18n-manual-body-label">Conducting Body</label>
+            <input type="text" id="manual-body" placeholder="e.g. Staff Selection Commission" required class="catalog-search-input">
+          </div>
+          <div class="form-group">
+            <label for="manual-exam" class="label-strong" id="i18n-manual-exam-label">Exam / Post Name</label>
+            <input type="text" id="manual-exam" placeholder="e.g. Combined Graduate Level (CGL)" required class="catalog-search-input">
+          </div>
+          <div class="form-group">
+            <label for="manual-session" class="label-strong" id="i18n-manual-session-label">Session / Year</label>
+            <input type="text" id="manual-session" placeholder="e.g. 2026-27" required class="catalog-search-input">
+          </div>
+          <div class="form-group">
+            <label for="manual-pdf" class="label-strong" id="i18n-manual-pdf-label">Official Notification PDF</label>
+            <input type="file" id="manual-pdf" accept="application/pdf" required style="padding: 8px; border: 1px dashed var(--border); border-radius: var(--radius-sm); width: 100%;">
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+            <button type="button" id="btn-cancel-manual-modal" class="btn btn-outline" id="i18n-btn-cancel-manual">Cancel</button>
+            <button type="submit" id="btn-submit-manual-upload" class="btn btn-primary" id="i18n-btn-submit-manual">Upload & Ingest</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Scan Overlay Modal for Parallel Sample Student Evaluation -->
+    <div id="scan-overlay-modal" class="ingest-progress-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title">
+      <div class="ingest-progress-card scan-modal-card">
+        <div class="flex-between">
+          <div class="flex-align-gap">
+            <div class="spinner-small" aria-hidden="true"></div>
+            <h3 id="scan-modal-title" style="font-size: 18px; font-weight: 700; color: var(--neutral-dark);">Scanning Form Readiness...</h3>
+          </div>
+        </div>
+        <p style="font-size: 15px; color: var(--neutral-mid); margin: 6px 0 16px 0;" id="scan-modal-sub">
+          Running live checks against official JEE Main 2027 notification rules and AI models in parallel:
+        </p>
+
+        <div class="scan-items-list">
+          <div class="scan-item-row" id="scan-item-status">
+            <span class="scan-icon spinner-tiny" aria-hidden="true"></span>
+            <span class="scan-label" id="scan-lbl-status">Application Window & Deadlines</span>
+            <span class="scan-result" id="scan-res-status">Checking...</span>
+          </div>
+          <div class="scan-item-row" id="scan-item-eligibility">
+            <span class="scan-icon spinner-tiny" aria-hidden="true"></span>
+            <span class="scan-label" id="scan-lbl-eligibility">Candidate Eligibility & Category</span>
+            <span class="scan-result" id="scan-res-eligibility">Evaluating...</span>
+          </div>
+          <div class="scan-item-row" id="scan-item-photo">
+            <span class="scan-icon spinner-tiny" aria-hidden="true"></span>
+            <span class="scan-label" id="scan-lbl-photo">Photograph Specification (KB & Visual)</span>
+            <span class="scan-result" id="scan-res-photo">Analyzing...</span>
+          </div>
+          <div class="scan-item-row" id="scan-item-signature">
+            <span class="scan-icon spinner-tiny" aria-hidden="true"></span>
+            <span class="scan-label" id="scan-lbl-signature">Signature Specification (10–100 KB & Format)</span>
+            <span class="scan-result" id="scan-res-signature">Analyzing...</span>
+          </div>
+          <div class="scan-item-row" id="scan-item-marksheet">
+            <span class="scan-icon spinner-tiny" aria-hidden="true"></span>
+            <span class="scan-label" id="scan-lbl-marksheet">Marksheet Name & DOB Consistency</span>
+            <span class="scan-result" id="scan-res-marksheet">Reading...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Page Proof Viewer Modal (Step 7) -->
+    <div id="proof-viewer-modal" class="ingest-progress-overlay proof-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="proof-modal-title">
+      <div class="ingest-progress-card proof-modal-card">
+        <div class="proof-modal-header">
+          <div>
+            <div class="proof-modal-eyebrow">
+              <span id="proof-modal-badge" class="badge-proof">OFFICIAL PROOF</span>
+              <span id="proof-modal-file" class="proof-file-name">Notification.pdf</span>
+              <span id="proof-modal-page" class="proof-page-pill">Page —</span>
+            </div>
+            <h3 id="proof-modal-title" class="proof-modal-title">Official Notification Proof</h3>
+          </div>
+          <button type="button" id="btn-close-proof-modal" class="btn-close" aria-label="Close proof viewer">✕</button>
+        </div>
+        
+        <div id="proof-quote-callout" class="proof-quote-callout">
+          <strong id="proof-quote-label">Highlighted Quote:</strong>
+          <span id="proof-quote-text" class="proof-quote-body">"..."</span>
+        </div>
+
+        <div id="proof-image-container" class="proof-image-container">
+          <div id="proof-loading-spinner" class="proof-loading">
+            <span class="scan-icon spinner-tiny" style="width: 28px; height: 28px; display: inline-block;"></span>
+            <span id="proof-loading-text">Rendering official page with highlighted citation...</span>
+          </div>
+          <img id="proof-page-img" class="proof-page-img" alt="Official notification page proof" style="display: none;">
+        </div>
+
+        <div class="proof-modal-footer">
+          <span class="text-neutral-mid" id="proof-hint-text" style="font-size: 14px;">🔍 Pinch or scroll to inspect full official page. Highlight shows cited text.</span>
+          <button type="button" id="btn-done-proof-modal" class="btn btn-outline">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Global Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  </main>
+
+  <!-- Floating Round Mascot Button (Bottom Right) -->
+  <button type="button" class="btn-floating-saarthi" id="btn-floating-saarthi" aria-label="Ask Saarthi" title="Ask Saarthi">
+    <div class="floating-mascot-icon">
+      <svg viewBox="0 0 100 100" class="mini-mascot-svg" aria-hidden="true">
+        <circle cx="50" cy="50" r="43" fill="#FFFBEB" stroke="#F59E0B" stroke-width="7" />
+        <g stroke="#4F46E5" stroke-width="3" stroke-linecap="round">
+          <line x1="50" y1="12" x2="50" y2="40" /><line x1="50" y1="60" x2="50" y2="88" />
+          <line x1="12" y1="50" x2="40" y2="50" /><line x1="60" y1="50" x2="88" y2="50" />
+        </g>
+        <circle cx="50" cy="50" r="23" fill="#FDE68A" stroke="#D97706" stroke-width="2.5" />
+        <circle cx="42" cy="46" r="3.2" fill="#0B1020" /><circle cx="43.5" cy="44.5" r="1.2" fill="#FFFFFF" />
+        <circle cx="58" cy="46" r="3.2" fill="#0B1020" /><circle cx="59.5" cy="44.5" r="1.2" fill="#FFFFFF" />
+        <path d="M 44 54 Q 50 60 56 54" fill="none" stroke="#0B1020" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+    </div>
+  </button>
+
+  <!-- Ask Saarthi Chat Drawer (Slide-over on desktop / bottom-sheet on mobile) -->
+  <aside class="saarthi-drawer-overlay" id="saarthi-drawer-overlay" style="display: none;" aria-hidden="true">
+    <div class="saarthi-drawer-backdrop" id="saarthi-drawer-backdrop"></div>
+    <div class="saarthi-drawer-card" id="saarthi-drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-header">
+        <div class="flex-align-gap">
+          <div class="drawer-mascot-wrap saarthi-mascot state-idle" id="drawer-mascot" aria-hidden="true">
+            <svg class="saarthi-svg" viewBox="0 0 100 100" width="36" height="36">
+              <circle cx="50" cy="50" r="43" fill="#FFFBEB" stroke="#F59E0B" stroke-width="7" />
+              <g stroke="#4F46E5" stroke-width="3" stroke-linecap="round">
+                <line x1="50" y1="12" x2="50" y2="40" /><line x1="50" y1="60" x2="50" y2="88" />
+                <line x1="12" y1="50" x2="40" y2="50" /><line x1="60" y1="50" x2="88" y2="50" />
+              </g>
+              <circle cx="50" cy="50" r="23" fill="#FDE68A" stroke="#D97706" stroke-width="2.5" />
+              <circle cx="42" cy="46" r="3.2" fill="#0B1020" /><circle cx="43.5" cy="44.5" r="1.2" fill="#FFFFFF" />
+              <circle cx="58" cy="46" r="3.2" fill="#0B1020" /><circle cx="59.5" cy="44.5" r="1.2" fill="#FFFFFF" />
+              <path d="M 44 54 Q 50 60 56 54" fill="none" stroke="#0B1020" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="drawer-title" class="drawer-title">Ask Saarthi</h3>
+            <span class="drawer-subtitle" id="drawer-context-label">JEE Main 2027 · Page-cited Q&A</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-drawer" id="btn-close-drawer" aria-label="Close Ask Saarthi drawer">✕</button>
+      </div>
+
+      <!-- Quick Suggested Chips -->
+      <div class="drawer-quick-chips" id="drawer-quick-chips">
+        <button type="button" class="drawer-chip btn-drawer-chip" id="drawer-chip-1" data-q="What photo size is allowed?">What photo size is allowed?</button>
+        <button type="button" class="drawer-chip btn-drawer-chip" id="drawer-chip-2" data-q="Till when can I apply?">Till when can I apply?</button>
+        <button type="button" class="drawer-chip btn-drawer-chip" id="drawer-chip-3" data-q="Can I change my exam city later?">Can I change my exam city later?</button>
+      </div>
+
+      <!-- Messages Stream -->
+      <div class="drawer-messages" id="drawer-messages" aria-live="polite">
+        <div class="chat-bubble assistant">
+          <p id="drawer-welcome-msg">👋 Hi! Ask me anything about this exam's form, photos, or deadlines. I check the official notification and cite the exact page!</p>
+        </div>
+      </div>
+
+      <!-- Input Form -->
+      <form class="drawer-input-row" id="drawer-chat-form">
+        <input type="text" id="drawer-chat-input" class="drawer-chat-input" placeholder="Ask about deadlines, specs, rules..." required autocomplete="off" aria-label="Type your question" />
+        <button type="button" id="btn-drawer-mic" class="btn-drawer-mic" aria-label="Voice question (Hindi)" title="Speak in Hindi">🎤</button>
+        <button type="submit" id="btn-drawer-send" class="btn btn-primary btn-drawer-send" aria-label="Send question">
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p class="official-disclaimer" id="i18n-footer-disclaimer">Not an official service of any exam body. Always confirm on the official site.</p>
+      <p class="stack-note" id="i18n-footer-stack">Powered by Gemini 3.8 Flash &middot; Gemini 3.1 Pro &middot; Gemini 4 Hydrogen &middot; Google Cloud</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

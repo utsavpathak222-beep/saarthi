@@ -1,0 +1,63 @@
+{
+ "body": "ICAI",
+ "exam": "Foundation, Intermediate",
+ "session": "January 2027",
+ "official_site": "eservices.icai.org",
+ "key_dates": [
+  {
+   "event": "Start Date for Online Submission",
+   "start": "2026-11-03",
+   "end": null,
+   "time": "10:00",
+   "kind": "apply",
+   "page": 1,
+   "quote": "Start Date 03-November-2026 (10:00 Hrs IST)",
+   "verified": true
+  },
+  {
+   "event": "Last Date for Online Submission of form without late fee",
+   "start": null,
+   "end": "2026-11-16",
+   "time": "23:59",
+   "kind": "apply",
+   "page": 1,
+   "quote": "Last Date for Online Submission of form without late fee 16-November-2026 (23:59 Hrs IST)",
+   "verified": true
+  },
+  {
+   "event": "Last Date for Online Submission of form with late fee",
+   "start": null,
+   "end": "2026-11-19",
+   "time": "23:59",
+   "kind": "late_fee",
+   "page": 1,
+   "quote": "Last Date for Online Submission of form with late fee 19-November-2026 (23:59 Hrs IST)",
+   "verified": true
+  },
+  {
+   "event": "Correction Window Start",
+   "start": "2026-11-20",
+   "end": null,
+   "time": "10:00",
+   "kind": "correction",
+   "page": 1,
+   "quote": "Start Date 20-November-2026 (10:00 Hrs IST)",
+   "verified": true
+  },
+  {
+   "event": "Correction Window End",
+   "start": null,
+   "end": "2026-11-22",
+   "time": "23:59",
+   "kind": "correction",
+   "page": 1,
+   "quote": "End Date 22-November-2026 (23:59 Hrs IST)",
+   "verified": true
+  }
+ ],
+ "eligibility": [],
+ "fees": [],
+ "documents": [],
+ "form_rules": [],
+ "exam_schedule": []
+}

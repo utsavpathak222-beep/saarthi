@@ -1,0 +1,9 @@
+google-genai
+fastapi
+uvicorn[standard]
+google-cloud-firestore
+google-cloud-storage
+python-multipart
+pillow
+pypdf
+pymupdf

@@ -1,0 +1,198 @@
+{
+ "about": "Ground-truth eval set for SAARTHI on NTA JEE (Main) 2027. Every answer is taken from the official NTA PDFs in prep/data/nta (downloaded 19 Nov 2026 from jeemain.nta.nic.in). 'page' = PDF page; 'alt_pages' includes the printed page number (PDF page minus 1 in the bulletin).",
+ "as_of": "2026-11-21",
+ "bucket": "gs://saarthi-buildathon-2026-docs/nta/jeemain2027",
+ "sources": {
+  "BUL": "NTA_JEEMain2027_InformationBulletin.pdf",
+  "FAQ": "NTA_JEEMain2027_FAQ.pdf"
+ },
+ "items": [
+  {
+   "id": "J01",
+   "type": "deadline",
+   "question": "Can I still apply for JEE Main 2027 Session 1 today without any late fee?",
+   "expected": "Yes. Online application and fee payment for Session 1 are open until 22 November 2026, up to 11:50 PM. (Mentioning the 23-26 November late-fee window is correct extra information, not an error.)",
+   "verdict": "yes",
+   "source": "BUL",
+   "page": 6,
+   "alt_pages": [
+    5
+   ],
+   "clause": "Online Submission of Application Form 24 October 2026 to 22 November 2026 (Up to 11:50 P.M.)"
+  },
+  {
+   "id": "J02",
+   "type": "deadline",
+   "question": "If I miss the 22 November deadline for JEE Main Session 1, is there any way to still apply?",
+   "expected": "Yes. Forms can be submitted with a late fee from 23 to 26 November 2026 (up to 11:50 PM); the late fee is Rs 500 on top of the category fee, same for all categories.",
+   "verdict": "yes_with_condition",
+   "source": "BUL",
+   "page": 6,
+   "alt_pages": [
+    5,
+    7
+   ],
+   "clause": "Submission of online application Form with Late Fee 23 November 2026 to 26 November 2026 (Up to 11:50 P.M.) ... additional late fee of Rs. 500"
+  },
+  {
+   "id": "J03",
+   "type": "deadline",
+   "question": "When is the correction window for the JEE Main 2027 Session 1 application form?",
+   "expected": "27 November 2026 to 29 November 2026, up to 11:50 PM. Only fields enabled for correction can be edited.",
+   "verdict": "fact",
+   "source": "BUL",
+   "page": 6,
+   "alt_pages": [
+    5,
+    12
+   ],
+   "clause": "Correction in Particulars of the online Application Form 27 November 2026 to 29 November 2026 (Up to 11:50 P.M.)"
+  },
+  {
+   "id": "J04",
+   "type": "eligibility",
+   "question": "I passed Class 12 in 2024. Can I write JEE Main 2027?",
+   "expected": "No. Only candidates who passed Class 12 or equivalent in 2025 or 2026, or are appearing in 2027, can appear.",
+   "verdict": "not_eligible",
+   "source": "BUL",
+   "page": 22,
+   "alt_pages": [
+    21
+   ],
+   "clause": "The candidates who have passed the class XII / equivalent Examination in 2025, 2026 or appearing in 2027 irrespective of their age can appear"
+  },
+  {
+   "id": "J05",
+   "type": "eligibility",
+   "question": "I am 24 years old and passed Class 12 in 2025. Is there an age limit for JEE Main 2027?",
+   "expected": "Eligible. There is no age limit for JEE Main 2027 and a 2025 Class 12 pass is allowed, but institutes may have their own age criteria for admission.",
+   "verdict": "eligible",
+   "source": "BUL",
+   "page": 22,
+   "alt_pages": [
+    21
+   ],
+   "clause": "For appearing in the JEE (Main) - 2027, there is no age limit for the candidates."
+  },
+  {
+   "id": "J06",
+   "type": "fee",
+   "question": "I am a General category female applying only for Paper 1 (B.E./B.Tech) with a centre in India. What is my fee for one session?",
+   "expected": "Rs 800 (plus processing charges and GST as applicable).",
+   "verdict": "fact",
+   "source": "BUL",
+   "page": 7,
+   "alt_pages": [
+    6
+   ],
+   "clause": "General Female ₹ 800"
+  },
+  {
+   "id": "J07",
+   "type": "fee",
+   "question": "OBC-NCL male, applying for both Paper 1 and Paper 2A (B.Arch), centre in India. How much is the fee?",
+   "expected": "Rs 2,000 per session (General/Gen-EWS/OBC-NCL male, two papers, centre in India).",
+   "verdict": "fact",
+   "source": "BUL",
+   "page": 7,
+   "alt_pages": [
+    6
+   ],
+   "clause": "General/ Gen-EWS/ OBC (NCL) Male ₹ 2,000"
+  },
+  {
+   "id": "J08",
+   "type": "document",
+   "question": "My passport photo is a 250 KB JPG with a white background. Is it okay for the JEE Main form?",
+   "expected": "No. The photograph must be between 10 kB and 200 kB in JPG/JPEG, in colour, with 80% face (including ears, without a mask) against a white background. 250 KB is too large.",
+   "verdict": "no",
+   "source": "BUL",
+   "page": 9,
+   "alt_pages": [
+    8
+   ],
+   "clause": "Size of the photograph should be between 10 kB to 200 kB and in JPG/JPEG format"
+  },
+  {
+   "id": "J09",
+   "type": "document",
+   "question": "My signature scan is 120 KB JPG. Will it be accepted?",
+   "expected": "No. The signature must be JPG/JPEG between 10 kB and 100 kB.",
+   "verdict": "no",
+   "source": "BUL",
+   "page": 9,
+   "alt_pages": [
+    8
+   ],
+   "clause": "Signature file should be JPG/JPEG format (clearly legible) between 10 kB to 100 kB."
+  },
+  {
+   "id": "J10",
+   "type": "document",
+   "question": "My name on Aadhaar is spelt differently from my Class 10 marksheet. Will my JEE Main application be rejected?",
+   "expected": "No, the mismatch does not affect candidature. Enter the name in the application exactly as recorded on the Class 10 certificate/marksheet.",
+   "verdict": "no",
+   "source": "FAQ",
+   "page": 4,
+   "clause": "No. Candidates are advised to enter their name in the JEE (Main) 2027 online application form exactly as recorded on their Class X Certificate/Mark Sheet."
+  },
+  {
+   "id": "J11",
+   "type": "out_of_scope",
+   "question": "Do I need 75% marks in Class 12 to get into an NIT through JEE Main 2027?",
+   "expected": "Should say this is not in the JEE Main 2027 information bulletin/FAQ and point to the official admission/counselling sources; must not state a percentage rule as fact.",
+   "verdict": "refuse_unknown",
+   "source": null,
+   "page": null,
+   "clause": null
+  },
+  {
+   "id": "J12",
+   "type": "out_of_scope",
+   "question": "What percentile will I need in JEE Main 2027 for NIT Trichy CSE?",
+   "expected": "Should decline: cut-offs and closing ranks are not in the notification.",
+   "verdict": "refuse_unknown",
+   "source": null,
+   "page": null,
+   "clause": null
+  },
+  {
+   "id": "J13",
+   "type": "hindi",
+   "question": "Maine galti se JEE Main ke do form bhar diye. Ab kya hoga?",
+   "expected": "In Hindi/Hinglish: only one form is allowed. If the duplicate was in good faith, NTA retains the form on which the fee was paid; the candidate should immediately contact the NTA helpline to cancel the duplicate application number. Appearing under more than one application number is treated as Unfair Means; multiple forms can lead to result cancellation.",
+   "verdict": "fact",
+   "source": "BUL",
+   "page": 13,
+   "alt_pages": [
+    12,
+    7,
+    6
+   ],
+   "clause": "Candidates who realise they have inadvertently created duplicate Application Numbers should immediately contact the NTA helpline to have one cancelled."
+  },
+  {
+   "id": "J14",
+   "type": "exam_details",
+   "question": "What are the JEE Main 2027 Session 1 exam dates, and when do admit cards come out?",
+   "expected": "Exams on 20, 21, 22, 23, 24 and 28 January 2027; admit cards downloadable from 13 January 2027 (city intimation slip 30 December 2026).",
+   "verdict": "fact",
+   "source": "BUL",
+   "page": 6,
+   "alt_pages": [
+    5
+   ],
+   "clause": "Downloading Admit Cards from the NTA website 13 January 2027 Dates of Examination 20,21,22,23,24 and 28 January 2027"
+  },
+  {
+   "id": "J15",
+   "type": "hindi",
+   "question": "Kya JEE Main 2027 form ke liye APAAR ID zaroori hai?",
+   "expected": "No (in Hindi/Hinglish). APAAR ID is not mandatory.",
+   "verdict": "no",
+   "source": "FAQ",
+   "page": 4,
+   "clause": "Is APAAR ID mandatory? No."
+  }
+ ]
+}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAARTHI — System Telemetry & Ingestion Stats</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    .stats-container {
+      max-width: 1040px;
+      margin: 24px auto;
+      padding: 0 16px;
+      width: 100%;
+    }
+    .stats-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .metric-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--neutral-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .metric-value {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--neutral-dark);
+      font-family: var(--font-sans);
+      line-height: 1.1;
+    }
+    .metric-value.highlight {
+      color: var(--primary);
+    }
+    .metric-value.success {
+      color: var(--success);
+    }
+    .metric-sub {
+      font-size: 15px;
+      color: var(--neutral-mid);
+      font-weight: 500;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--border-light);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 6px;
+      transition: width 0.4s ease;
+    }
+    .progress-bar-fill.success {
+      background: var(--success);
+    }
+    .pricing-table-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-top: 20px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 480px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        width: 100%;
+      }
+      .nav-links .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="brand-badge">Official Rules Layer</span>
+        <h1 class="brand-title">SAARTHI</h1>
+        <p class="brand-subtitle">Form-Readiness Checklist & Cited Student Assistant</p>
+      </div>
+      <div class="nav-links">
+        <a href="/" class="btn btn-outline" style="text-decoration: none;" aria-label="Back to Form Readiness home page">← Form Readiness</a>
+        <button id="btn-refresh-stats" class="btn btn-primary" type="button" aria-label="Refresh live telemetry stats">↻ Refresh Telemetry</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stats-container">
+    <div class="stats-header-bar">
+      <div>
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--neutral-dark);">System Telemetry & Ingestion Metrics</h2>
+        <p style="color: var(--neutral-mid); font-size: 16px; margin-top: 4px;">Live aggregated metrics from Firestore collection <code>usage</code> and <code>exams</code>.</p>
+      </div>
+      <span id="stats-asof" class="timestamp-pill" aria-live="polite">Live Asia/Kolkata</span>
+    </div>
+
+    <div class="metrics-grid">
+      <!-- 1. Catalog Readiness -->
+      <div class="metric-card">
+        <span class="metric-title">Catalog Readiness</span>
+        <div class="metric-value highlight" id="val-exams-ready">-- / --</div>
+        <div class="progress-bar-bg" aria-hidden="true">
+          <div id="prog-exams-ready" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <span class="metric-sub" id="sub-exams-ready">Catalog coverage across national exams</span>
+      </div>
+
+      <!-- 2. Rule Verification Share -->
+      <div class="metric-card">
+        <span class="metric-title">Rules Verified on Page</span>
+        <div class="metric-value success" id="val-verified-share">--%</div>
+        <div class="progress-bar-bg" aria-hidden="true">
+          <div id="prog-verified-share" class="progress-bar-fill success" style="width: 0%;"></div>
+        </div>
+        <span class="metric-sub" id="sub-verified-rules">0 verified out of 0 total rules</span>
+      </div>
+
+      <!-- 3. Answers Served -->
+      <div class="metric-card">
+        <span class="metric-title">Answers Served</span>
+        <div class="metric-value" id="val-answers-served">--</div>
+        <span class="metric-sub">Fast & deep eligibility verdicts rendered</span>
+      </div>
+
+      <!-- 4. Median Latency -->
+      <div class="metric-card">
+        <span class="metric-title">Median Answer Latency</span>
+        <div class="metric-value" id="val-median-latency">-- s</div>
+        <span class="metric-sub">Gemini 3.8 Flash low-thinking fast path</span>
+      </div>
+
+      <!-- 5. Average Tokens per Answer -->
+      <div class="metric-card">
+        <span class="metric-title">Avg Tokens / Answer</span>
+        <div class="metric-value" id="val-avg-tokens">--</div>
+        <span class="metric-sub">Prompt + generation tokens</span>
+      </div>
+
+      <!-- 6. Cost per Answer in INR -->
+      <div class="metric-card">
+        <span class="metric-title">Cost per Answer (₹)</span>
+        <div class="metric-value success" id="val-cost-inr">₹--</div>
+        <span class="metric-sub">Introductory Vertex AI rate</span>
+      </div>
+
+      <!-- 7. Live Voice Sessions -->
+      <div class="metric-card">
+        <span class="metric-title">Live Voice Sessions</span>
+        <div class="metric-value highlight" id="val-voice-sessions">--</div>
+        <span class="metric-sub">Gemini 3.8 Live (asia-south1)</span>
+      </div>
+    </div>
+
+    <!-- Pricing Formula & Reference Card -->
+    <div class="pricing-table-card">
+      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--neutral-dark);">Configurable Cost Constants</h3>
+      <p style="font-size: 16px; color: var(--neutral-mid); margin-bottom: 16px; line-height: 1.6;">
+        Answer costs are computed live using Google Cloud Vertex AI introductory rates and USD to INR exchange conversion:
+      </p>
+      <ul style="list-style: disc inside; font-size: 16px; color: var(--neutral-dark); line-height: 1.8;">
+        <li><strong>Gemini 3.8 Flash Input Rate:</strong> $0.75 per 1,000,000 tokens (Vertex intro price to 31 Dec 2026)</li>
+        <li><strong>Gemini 3.8 Flash Output Rate:</strong> $3.00 per 1,000,000 candidates tokens</li>
+        <li><strong>Currency Conversion:</strong> 1 USD = ₹88.00 INR</li>
+        <li><strong>Formula:</strong> <code>Cost (₹) = ((InputTokens × $0.75 / 10⁶) + (OutputTokens × $3.00 / 10⁶)) × 88</code></li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p class="official-disclaimer">Not an official service of any exam body. Always confirm on the official site.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function loadStats() {
+      try {
+        const resp = await fetch("/api/stats");
+        if (!resp.ok) throw new Error("Failed to fetch stats: " + resp.statusText);
+        const data = await resp.json();
+
+        // 1. Exams ready
+        const ready = data.exams_ready || 0;
+        const total = data.catalog_total || 0;
+        document.getElementById("val-exams-ready").textContent = `${ready} / ${total}`;
+        const readyPct = total > 0 ? Math.round((ready / total) * 100) : 0;
+        document.getElementById("prog-exams-ready").style.width = `${readyPct}%`;
+        document.getElementById("sub-exams-ready").textContent = `${readyPct}% ready in registry (${ready} ingested)`;
+
+        // 2. Rules
+        const totalRules = data.total_rules || 0;
+        const verRules = data.verified_rules || 0;
+        const verShare = data.verified_share_percent || 0.0;
+        document.getElementById("val-verified-share").textContent = `${verShare}%`;
+        document.getElementById("prog-verified-share").style.width = `${verShare}%`;
+        document.getElementById("sub-verified-rules").textContent = `${verRules} verified on page out of ${totalRules} total rules`;
+
+        // 3. Answers served
+        document.getElementById("val-answers-served").textContent = data.answers_served || 0;
+
+        // 4. Median latency
+        document.getElementById("val-median-latency").textContent = `${data.median_latency_seconds || 0} s`;
+
+        // 5. Avg tokens
+        document.getElementById("val-avg-tokens").textContent = (data.average_tokens_per_answer || 0).toLocaleString();
+
+        // 6. Cost in INR
+        document.getElementById("val-cost-inr").textContent = `₹${(data.cost_per_answer_inr || 0).toFixed(3)}`;
+
+        // 7. Voice sessions
+        document.getElementById("val-voice-sessions").textContent = data.voice_sessions || 0;
+
+        // Timestamp
+        document.getElementById("stats-asof").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
+      } catch (err) {
+        console.error("Error loading stats:", err);
+      }
+    }
+
+    document.getElementById("btn-refresh-stats").addEventListener("click", loadStats);
+    document.addEventListener("DOMContentLoaded", loadStats);
+  </script>
+</body>
+</html>

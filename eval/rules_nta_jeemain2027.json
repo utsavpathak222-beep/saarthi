@@ -1,0 +1,984 @@
+{
+ "body": "National Testing Agency",
+ "exam": "Joint Entrance Examination (Main) - 2027",
+ "session": "Session 1 (January 2027) and Session 2 (April 2027)",
+ "official_site": "https://jeemain.nta.nic.in",
+ "key_dates": [
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 Online Submission of Application Form",
+   "start": "2026-10-24",
+   "end": "2026-11-22",
+   "time": "23:50",
+   "kind": "apply",
+   "page": 6,
+   "quote": "24 October 2026 to 22 November 2026 (Up to 11:50 P.M.)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 Last date for successful transaction of prescribed Application Fee",
+   "start": null,
+   "end": "2026-11-22",
+   "time": "23:50",
+   "kind": "fee",
+   "page": 6,
+   "quote": "22 November 2026 (Up to 11:50 P.M.)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 Submission of online application Form with Late Fee",
+   "start": "2026-11-23",
+   "end": "2026-11-26",
+   "time": "23:50",
+   "kind": "late_fee",
+   "page": 6,
+   "quote": "23 November 2026 to 26 November 2026 (Up to 11:50 P.M.)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 Correction in Particulars of the online Application Form",
+   "start": "2026-11-27",
+   "end": "2026-11-29",
+   "time": "23:50",
+   "kind": "correction",
+   "page": 6,
+   "quote": "27 November 2026 to 29 November 2026 (Up to 11:50 P.M.)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 City Intimation Slip",
+   "start": "2026-12-30",
+   "end": null,
+   "time": null,
+   "kind": "other",
+   "page": 6,
+   "quote": "30 December 2026",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 Downloading Admit Cards from the NTA website",
+   "start": "2027-01-13",
+   "end": null,
+   "time": null,
+   "kind": "admit_card",
+   "page": 6,
+   "quote": "13 January 2027",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 1 Dates of Examination",
+   "start": "2027-01-20",
+   "end": "2027-01-28",
+   "time": null,
+   "kind": "exam",
+   "page": 6,
+   "quote": "20,21,22,23,24 and 28 January 2027",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 Online Submission of Application Form",
+   "start": "2027-01-05",
+   "end": "2027-02-03",
+   "time": "23:50",
+   "kind": "apply",
+   "page": 6,
+   "quote": "05 January 2027 to 03 February 2027 (Up to 11:50 PM)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 Last date for successful transaction of prescribed Application Fee",
+   "start": null,
+   "end": "2027-02-03",
+   "time": "23:50",
+   "kind": "fee",
+   "page": 6,
+   "quote": "03 February 2027 (Up to 11:50PM)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 Submission of online application Form with Late Fee",
+   "start": "2027-02-04",
+   "end": "2027-02-07",
+   "time": "23:50",
+   "kind": "late_fee",
+   "page": 6,
+   "quote": "04 February 2027 to 07 February 2027 (Up to 11:50PM)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 Correction in Particulars of the online Application Form",
+   "start": "2027-02-08",
+   "end": "2027-02-10",
+   "time": "23:50",
+   "kind": "correction",
+   "page": 6,
+   "quote": "08 February 2027 to 10 February 2027 (Up to 11:50PM)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 City Intimation Slip",
+   "start": "2027-03-12",
+   "end": null,
+   "time": null,
+   "kind": "other",
+   "page": 6,
+   "quote": "12 March 2027",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 Downloading Admit Cards from the NTA website",
+   "start": "2027-03-25",
+   "end": null,
+   "time": null,
+   "kind": "admit_card",
+   "page": 6,
+   "quote": "25 March 2027",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "event": "Session 2 Dates of Examination",
+   "start": "2027-04-02",
+   "end": "2027-04-07",
+   "time": null,
+   "kind": "exam",
+   "page": 6,
+   "quote": "2,3,4,5,6 and 7 April 2027",
+   "verified": true
+  }
+ ],
+ "eligibility": [
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "There is no age limit for the candidates.",
+   "kind": "age",
+   "page": 22,
+   "quote": "For appearing in the JEE (Main) - 2027, there is no age limit for the candidates.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Candidates must have passed class XII in 2025, 2026 or be appearing in 2027.",
+   "kind": "year_of_passing",
+   "page": 22,
+   "quote": "The candidates who have passed the class XII / equivalent Examination in 2025, 2026 or appearing in 2027 irrespective of their age can appear",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Candidates who passed class XII in 2024 or before are not eligible.",
+   "kind": "year_of_passing",
+   "page": 23,
+   "quote": "Candidates who passed the Class XII / Equivalent Examination in 2024 or before are not eligible to appear in JEE (Main) - 2027.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Improvement attempts do not count as the first attempt for passing year.",
+   "kind": "attempts",
+   "page": 23,
+   "quote": "any attempt of improvement in marks/percentage of class XII/ Equivalent Examination will not be considered as their first attempt.",
+   "verified": true
+  }
+ ],
+ "fees": [
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "General",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B (Male)",
+   "amount_inr": 1000,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "General Male ₹1,000",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "General",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B (Female)",
+   "amount_inr": 800,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Female ₹ 800",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "Gen-EWS/ OBC (NCL)",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B (Male)",
+   "amount_inr": 900,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Gen-EWS/ OBC (NCL) Male ₹ 900",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "Gen-EWS/ OBC (NCL)",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B (Female)",
+   "amount_inr": 800,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Female ₹ 800",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "SC/ST/ PwD/PwBD",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B (Male)",
+   "amount_inr": 500,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "SC/ST/ PwD/PwBD Male ₹ 500",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "SC/ST/ PwD/PwBD",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B (Female)",
+   "amount_inr": 500,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Female ₹ 500",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "Third Gender",
+   "item": "Paper 1 OR Paper 2A OR Paper 2B",
+   "amount_inr": 500,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Third Gender ₹ 500",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "General/ Gen-EWS/ OBC (NCL)",
+   "item": "Multiple Papers (Male)",
+   "amount_inr": 2000,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "General/ Gen-EWS/ OBC (NCL) Male ₹ 2,000",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "General/ Gen-EWS/ OBC (NCL)",
+   "item": "Multiple Papers (Female)",
+   "amount_inr": 1600,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Female ₹ 1,600",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "SC/ ST/ PwD/ PwBD",
+   "item": "Multiple Papers (Male)",
+   "amount_inr": 1000,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "SC/ ST/ PwD/ PwBD Male ₹ 1,000",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "SC/ ST/ PwD/ PwBD",
+   "item": "Multiple Papers (Female)",
+   "amount_inr": 1000,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Female ₹ 1,000",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "Third Gender",
+   "item": "Multiple Papers",
+   "amount_inr": 1000,
+   "note": "Centres in India",
+   "page": 7,
+   "quote": "Third Gender ₹ 1,000",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "category": "All Categories",
+   "item": "Late Fee",
+   "amount_inr": 500,
+   "note": "In addition to applicable examination fee",
+   "page": 7,
+   "quote": "paying a late fee of ₹ 500 in addition to the applicable examination fee prescribed for their respective categories.",
+   "verified": true
+  }
+ ],
+ "documents": [
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "live_photo",
+   "format": null,
+   "min_kb": null,
+   "max_kb": null,
+   "visual_rules": [
+    "white background with proper lighting",
+    "80% face visibility (including ears, without a mask)"
+   ],
+   "page": 10,
+   "quote": "Candidates should ensure there is a white background with proper lighting, and 80% face visibility (including ears, without a mask).",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "photo",
+   "format": "JPG/JPEG",
+   "min_kb": 10,
+   "max_kb": 200,
+   "visual_rules": [
+    "colour with 80% face (including ears, without a mask)",
+    "against white background",
+    "clearly legible"
+   ],
+   "page": 9,
+   "quote": "Size of the photograph should be between 10 kB to 200 kB and in JPG/JPEG format (clearly legible).",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "signature",
+   "format": "JPG/JPEG",
+   "min_kb": 10,
+   "max_kb": 100,
+   "visual_rules": [
+    "clearly legible"
+   ],
+   "page": 9,
+   "quote": "Signature file should be JPG/JPEG format (clearly legible) between 10 kB to 100 kB.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "marksheet",
+   "format": "pdf",
+   "min_kb": 50,
+   "max_kb": 300,
+   "visual_rules": [
+    "clearly legible"
+   ],
+   "page": 9,
+   "quote": "Scanned copy of Class 10 or Equivalent Certificate/Marks-sheet should be a pdf between 50 kB to 300 kB (clearly legible).",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "certificate",
+   "format": "pdf",
+   "min_kb": 50,
+   "max_kb": 300,
+   "visual_rules": [
+    "clearly legible"
+   ],
+   "page": 10,
+   "quote": "Scanned copy of Disability/UDID certificate should be a pdf between 50 kB to 300 kB (clearly legible).",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "certificate",
+   "format": "pdf",
+   "min_kb": 50,
+   "max_kb": 300,
+   "visual_rules": [
+    "clearly legible"
+   ],
+   "page": 10,
+   "quote": "Scanned copy of certificate regarding physical limitation in an examinee to write should be a pdf between 50 kB to 300 kB",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "doc": "id_proof",
+   "format": "pdf",
+   "min_kb": 50,
+   "max_kb": 300,
+   "visual_rules": [
+    "clearly legible"
+   ],
+   "page": 10,
+   "quote": "Scanned copy of Non-Indian passport should be a pdf between 50 kB to 300 kB (clearly legible).",
+   "verified": true
+  }
+ ],
+ "form_rules": [
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Multiple Application Forms submitted by a candidate will not be accepted.",
+   "kind": "multiple_forms",
+   "page": 7,
+   "quote": "Multiple Application Forms submitted by a candidate will not be accepted and will lead to the cancellation of his/her result.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "NTA does not modify candidates' entered information.",
+   "kind": "non_correctable_field",
+   "page": 12,
+   "quote": "NTA does not modify candidates’ entered information.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Candidates may edit only those fields enabled for correction during the correction window.",
+   "kind": "correctable_field",
+   "page": 12,
+   "quote": "During the correction window, candidates may edit only those fields enabled for correction",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Sub-category/PwD/PwBD status cannot be modified during the Session 2 correction window.",
+   "kind": "non_correctable_field",
+   "page": 27,
+   "quote": "he/she shall not be permitted under any circumstances to modify or alter the details pertaining to sub-category/PwD/PwBD status during correction window provided for Session 2.",
+   "verified": true
+  }
+ ],
+ "exam_schedule": [
+  {
+   "paper": "Paper 1: B.E. / B. Tech",
+   "date": null,
+   "time": "09:00 to 12:00",
+   "page": 30
+  },
+  {
+   "paper": "Paper 1: B.E. / B. Tech",
+   "date": null,
+   "time": "15:00 to 18:00",
+   "page": 30
+  },
+  {
+   "paper": "Paper 2A: B.Arch.",
+   "date": null,
+   "time": "09:00 to 12:00",
+   "page": 30
+  },
+  {
+   "paper": "Paper 2A: B.Arch.",
+   "date": null,
+   "time": "15:00 to 18:00",
+   "page": 30
+  },
+  {
+   "paper": "Paper 2B: B. Planning",
+   "date": null,
+   "time": "09:00 to 12:00",
+   "page": 30
+  },
+  {
+   "paper": "Paper 2B: B. Planning",
+   "date": null,
+   "time": "15:00 to 18:00",
+   "page": 30
+  },
+  {
+   "paper": "Paper 2A & 2B",
+   "date": null,
+   "time": "09:00 to 12:30",
+   "page": 30
+  },
+  {
+   "paper": "Paper 2A & 2B",
+   "date": null,
+   "time": "15:00 to 18:30",
+   "page": 30
+  }
+ ],
+ "faqs": [
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the website for the online application form, and what are the helpline number and email ID for JEE (Main) 2027?",
+   "answer": "Website : https://jeemain.nta.nic.in/ The Helpline No. 011-40759000, 011-69227700 and 18001804747. E-mail: jeemain@nta.ac.in",
+   "page": 1,
+   "quote": "Website : https://jeemain.nta.nic.in/ The Helpline No. 011-40759000, 011-69227700 and 18001804747. E-mail: jeemain@nta.ac.in",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "When will the JEE (Main) 2027 Examination be conducted?",
+   "answer": "Session 1 : 20,21,22,23,24 and 28 January 2027 Session 2: 2,3,4,5,6 and 7 April 2027",
+   "page": 1,
+   "quote": "Session 1 : 20,21,22,23,24 and 28 January 2027 Session 2: 2,3,4,5,6 and 7 April 2027",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How can candidates register for JEE (Main) 2027?",
+   "answer": "The registration process for JEE (Main) 2027 has been facilitated through “Meri Pehchaan” a National Single Sign-On (NSSO) platform",
+   "page": 1,
+   "quote": "The registration process for JEE (Main) 2027 has been facilitated through “Meri Pehchaan” a National Single Sign-On (NSSO) platform",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Is Digi Locker e-KYC mandatory for filling out the JEE (Main) 2027 application form?",
+   "answer": "Yes. Before registering for JEE (Main) 2027, candidates are advised to complete Digi Locker re-KYC to retrieve their latest photograph",
+   "page": 1,
+   "quote": "Yes. Before registering for JEE (Main) 2027, candidates are advised to complete Digi Locker re-KYC to retrieve their latest photograph",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How can Overseas Citizens of India (OCI) candidates register for JEE (Main) 2027?",
+   "answer": "The OCI candidates can register for JEE (Main) 2027 by selecting Option 2",
+   "page": 2,
+   "quote": "The OCI candidates can register for JEE (Main) 2027 by selecting Option 2",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Whether the Class XII Registration Number/ Enrolment Number/Roll Number is mandatory for candidates appearing in the Class XII examination during the academic session 2026–27 while filling out the JEE (Main) 2027 application form?",
+   "answer": "No, the Class 12 Registration Number/Enrolment Number /Roll Number of the candidate is not mandatorily required.",
+   "page": 2,
+   "quote": "No, the Class 12 Registration Number/Enrolment Number /Roll Number of the candidate is not mandatorily required.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Whose Aadhaar/PAN/Driving License number should be entered in Digi Locker while filling out the JEE (Main) 2027 registration form?",
+   "answer": "While filling out the JEE (Main) 2027 application form, candidates are required to provide their own identity details such as Aadhaar, PAN, or a Driving License.",
+   "page": 2,
+   "quote": "candidates are required to provide their own identity details such as Aadhaar, PAN, or a Driving License.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What should I do if I am facing issues while filling up the JEE Main 2027 application form?",
+   "answer": "In this regard, please refer to the Public Notices dated 28 October 2026 and 30 October 2026 respectively",
+   "page": 2,
+   "quote": "please refer to the Public Notices dated 28 October 2026 and 30 October 2026 respectively",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How can NRI candidates apply for JEE Main 2027 who do not have Aadhaar card, PAN card or APAAR ID?",
+   "answer": "Non-Resident Indian (NRI) candidates having No Aadhaar and holding a valid Indian Passport can apply for JEE(Main) 2027 using the following option",
+   "page": 2,
+   "quote": "Non-Resident Indian (NRI) candidates having No Aadhaar and holding a valid Indian Passport can apply for JEE(Main) 2027 using the following option",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How can I change my present or permanent address in the JEE Main 2027 application form after submission?",
+   "answer": "If you have submitted the Online Application Form, you may submit a fresh Online Application Form.",
+   "page": 2,
+   "quote": "If you have submitted the Online Application Form, you may submit a fresh Online Application Form.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Can I change the particulars in the JEE (Main) 2027 Online Application Form after submitting it ?",
+   "answer": "In this regard, please refer to the Public Notices dated 28 October 2026 and 30 October 2026",
+   "page": 3,
+   "quote": "In this regard, please refer to the Public Notices dated 28 October 2026 and 30 October 2026",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What should I do if I am facing issues while registering for JEE (Main) 2027 through DigiLocker?",
+   "answer": "You are advised to retry the registration process through DigiLocker using your own login credentials.",
+   "page": 3,
+   "quote": "You are advised to retry the registration process through DigiLocker using your own login credentials.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Do candidates have to fill a separate application form for each session?",
+   "answer": "Yes, candidates have to apply separately for each session. Currently, the application is open only for Session 1.",
+   "page": 3,
+   "quote": "Yes, candidates have to apply separately for each session. Currently, the application is open only for Session 1.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "If a candidate did not apply for Session 1, can he or she apply for Session 2.",
+   "answer": "Yes, candidates who missed filling up the Application Form for the January Session, he/she can fill up the Online Application Form for Session-2",
+   "page": 3,
+   "quote": "Yes, candidates who missed filling up the Application Form for the January Session, he/she can fill up the Online Application Form for Session-2",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Can candidates appear in only one session, or do they have to appear in both sessions?",
+   "answer": "It is the choice of candidates. A candidate need not appear in both Sessions, if he/she so desires.",
+   "page": 3,
+   "quote": "It is the choice of candidates. A candidate need not appear in both Sessions, if he/she so desires.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Will calculators be allowed during the exam?",
+   "answer": "No. The use of calculators in any form is not permitted in the JEE (Main) examination.",
+   "page": 3,
+   "quote": "No. The use of calculators in any form is not permitted in the JEE (Main) examination.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Candidates who are giving improvement/reappearing in one or more subjects to enhance scores in class 12th Examination. In such case which option to be chosen between passed or appearing?",
+   "answer": "Option to be chosen is ‘Passed’",
+   "page": 3,
+   "quote": "Option to be chosen is ‘Passed’",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What are the minimum eligibility criteria/ qualification/ age limit for appearing in JEE (Main) 2027?",
+   "answer": "For appearing in the JEE (Main) - 2027, there is no age limit for the candidates. The candidates who have passed the class XII / equivalent Examination in 2025, 2026 or appearing in 2027",
+   "page": 4,
+   "quote": "there is no age limit for the candidates. The candidates who have passed the class XII / equivalent Examination in 2025, 2026 or appearing in 2027",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What will be the pattern of Examinations in JEE (Main) 2027?",
+   "answer": "The Candidates are advised to carefully read Paragraph 2.4 of Chapter 2 of the Information Bulletin for JEE (Main) 2027",
+   "page": 4,
+   "quote": "The Candidates are advised to carefully read Paragraph 2.4 of Chapter 2 of the Information Bulletin",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the State Code of Eligibility?",
+   "answer": "The State code of eligibility means the code of the State from where the candidate has passed the Class XII (or Equivalent) qualifying Examination",
+   "page": 4,
+   "quote": "The State code of eligibility means the code of the State from where the candidate has passed the Class XII (or Equivalent) qualifying Examination",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "In the case of Foreign National Candidates (OCI), what will be the Pin Code in the Address Section?",
+   "answer": "Such candidates are required to put 111111 in the field of Pin Code.",
+   "page": 4,
+   "quote": "Such candidates are required to put 111111 in the field of Pin Code.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Will a candidate’s candidature be affected if there is a mismatch in the name between the Class 10 Marksheet and the Aadhaar Card details?",
+   "answer": "No. Candidates are advised to enter their name in the JEE (Main) 2027 online application form exactly as recorded on their Class X Certificate/Mark Sheet.",
+   "page": 4,
+   "quote": "No. Candidates are advised to enter their name in the JEE (Main) 2027 online application form exactly as recorded on their Class X Certificate/Mark Sheet.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Is APAAR ID mandatory?",
+   "answer": "No.",
+   "page": 4,
+   "quote": "No.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How to capture a live photograph?",
+   "answer": "Candidates are advised to refer Step 2 (Application Form), of Page 8",
+   "page": 4,
+   "quote": "Candidates are advised to refer Step 2 (Application Form), of Page 8",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the Eligibility and Certificate required by PwD/PwBD candidates ?",
+   "answer": "The Candidates are advised to follow the instructions of RPwD Act, 2016 and instructions/ guidelines",
+   "page": 5,
+   "quote": "The Candidates are advised to follow the instructions of RPwD Act, 2016 and instructions/ guidelines",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the method of UDID Card Verification?",
+   "answer": "For PwD/PwBD candidates, the details of the UDID Card as uploaded will be verified from UDID portal",
+   "page": 5,
+   "quote": "For PwD/PwBD candidates, the details of the UDID Card as uploaded will be verified from UDID portal",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How can candidates use a Scribe?",
+   "answer": "The facility of Scribe/Reader/Lab Assistant should be allowed to any person with benchmark disability as defined under section 2(r)",
+   "page": 5,
+   "quote": "The facility of Scribe/Reader/Lab Assistant should be allowed to any person with benchmark disability as defined under section 2(r)",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the basis for the choice of examination cities?",
+   "answer": "Choice of Centre Cities will be limited to the State of Permanent Address or State of Present Address only",
+   "page": 5,
+   "quote": "Choice of Centre Cities will be limited to the State of Permanent Address or State of Present Address only",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What are the choices for the medium of the question paper for the examination?",
+   "answer": "The JEE (Main) - 2027 will be conducted in (13) thirteen languages i.e. English, Hindi, Assamese, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and Urdu.",
+   "page": 6,
+   "quote": "The JEE (Main) - 2027 will be conducted in (13) thirteen languages i.e. English, Hindi, Assamese, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and Urdu.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Is it mandatory to Upload the Category Certificate?",
+   "answer": "No, the Category Certificate is not required to be uploaded in the online Application Form of JEE (Main) 2027.",
+   "page": 6,
+   "quote": "No, the Category Certificate is not required to be uploaded in the online Application Form of JEE (Main) 2027.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Are candidates required to send/submit any document(s) including the Confirmation Page to NTA through Post/ Fax/ By Hand?",
+   "answer": "No, the candidates are not required to send/submit any document(s) including the Confirmation Page to NTA",
+   "page": 6,
+   "quote": "No, the candidates are not required to send/submit any document(s) including the Confirmation Page to NTA",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How are the date and slot for the JEE (Main) 2027 examination selected?",
+   "answer": "The Date, Shift and Slot of the examination are allotted randomly by the computer.",
+   "page": 6,
+   "quote": "The Date, Shift and Slot of the examination are allotted randomly by the computer.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Can candidates correct or change their particulars, including the city of the exam centre, in the online application form?",
+   "answer": "A one-time correction facility for selected fields will be provided.",
+   "page": 6,
+   "quote": "A one-time correction facility for selected fields will be provided.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Can a candidate cancel the application form once submitted for JEE (Main) 2027?",
+   "answer": "The online application form, once submitted successfully, cannot be cancelled or withdrawn.",
+   "page": 6,
+   "quote": "The online application form, once submitted successfully, cannot be cancelled or withdrawn.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "If a candidate does not receive an admit card, whom should the candidate contact?",
+   "answer": "Candidates are advised that Admit Cards will not be sent by post. Candidate has to download the Admit Card from the NTA official website",
+   "page": 7,
+   "quote": "Candidates are advised that Admit Cards will not be sent by post. Candidate has to download the Admit Card from the NTA official website",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Can a candidate change the examination City or Centre after the allotment?",
+   "answer": "The allotted Examination Centre cannot be changed, in any case.",
+   "page": 7,
+   "quote": "The allotted Examination Centre cannot be changed, in any case.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What do candidates need to bring to the exam centre?",
+   "answer": "For details, please refer to Chapter 8 (Important Instructions for the candidates) of Information Bulletin",
+   "page": 7,
+   "quote": "For details, please refer to Chapter 8 (Important Instructions for the candidates) of Information Bulletin",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Can a candidate leave the examination centre early if the test is finished before the allocated time?",
+   "answer": "No, candidates are not allowed to leave the examination centre before the test concludes.",
+   "page": 7,
+   "quote": "No, candidates are not allowed to leave the examination centre before the test concludes.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How many question papers are there in JEE (Main) 2027?",
+   "answer": "For details, please refer to Para 2.4 of Chapter 2 of the Information Bulletin",
+   "page": 7,
+   "quote": "For details, please refer to Para 2.4 of Chapter 2 of the Information Bulletin",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Is there negative marking in JEE (Main) 2027?",
+   "answer": "For details, please refer to Para 2.4 of Chapter 2 of the Information Bulletin",
+   "page": 7,
+   "quote": "For details, please refer to Para 2.4 of Chapter 2 of the Information Bulletin",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the duration of the Examination for those candidates who wish to appear for both B. Arch as well as B. Planning?",
+   "answer": "For details, please refer to Para 2.5 of Chapter 2 of the Information Bulletin",
+   "page": 7,
+   "quote": "For details, please refer to Para 2.5 of Chapter 2 of the Information Bulletin",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What is the duration, timing and shift of JEE (Main) 2027?",
+   "answer": "Refer to Para 1: ‘Important Dates’ under “IMPORTANT INFORMATION AND DATES AT A GLANCE” on page 5",
+   "page": 7,
+   "quote": "Refer to Para 1: ‘Important Dates’ under “IMPORTANT INFORMATION AND DATES AT A GLANCE” on page 5",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Does the application fee exclude the service charges of the payment gateway?",
+   "answer": "Yes, the Application Fee excludes the common service charges, which will have to be paid by the candidates.",
+   "page": 8,
+   "quote": "Yes, the Application Fee excludes the common service charges, which will have to be paid by the candidates.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How can one remit a fee for JEE (Main) - 2027?",
+   "answer": "Refer to step 3 (Fee Payment) of Page 9",
+   "page": 8,
+   "quote": "Refer to step 3 (Fee Payment) of Page 9",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What should a candidate do if there is a problem in fee remittance due to a failed transaction?",
+   "answer": "If the Confirmation Page cannot be downloaded, candidates are advised to pay the fee again.",
+   "page": 8,
+   "quote": "If the Confirmation Page cannot be downloaded, candidates are advised to pay the fee again.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "How will the Confirmation Page and Score Card be sent to candidates?",
+   "answer": "Copies of the Confirmation Page and Score Card will be sent to the registered email addresses of candidates as well as of the parents.",
+   "page": 8,
+   "quote": "Copies of the Confirmation Page and Score Card will be sent to the registered email addresses of candidates as well as of the parents.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "Are candidates with disabilities of < 40% or > 40% or more eligible for a scribe and compensatory time during the JEE (Main) 2027 examination?",
+   "answer": "All the candidates with benchmark disabilities who are eligible for availing the facility of scribe... may be allowed additional time of minimum of one hour",
+   "page": 8,
+   "quote": "All the candidates with benchmark disabilities who are eligible for availing the facility of scribe... may be allowed additional time of minimum of one hour",
+   "verified": false
+  },
+  {
+   "source": "NTA_JEEMain2027_FAQ.pdf",
+   "question": "What should I do if my live photograph is not accepted or there is an issue with my photograph while filling out the JEE Main 2027 application form?",
+   "answer": "There is a provision to retake the live photograph multiple times.",
+   "page": 8,
+   "quote": "There is a provision to retake the live photograph multiple times.",
+   "verified": true
+  }
+ ],
+ "other_rules": [
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Password must be 8 to 13 characters long.",
+   "topic": "Passwords",
+   "page": 11,
+   "quote": "Password must be 8 to 13 characters long.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Candidates are NOT allowed to carry Instruments, Geometry or Pencil box, Handbag, Purse, any kind of Paper/ Stationery",
+   "topic": "Barred items",
+   "page": 32,
+   "quote": "Candidates are NOT allowed to carry Instruments, Geometry or Pencil box, Handbag, Purse, any kind of Paper/ Stationery",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Water in transparent bottles is allowed to all candidates.",
+   "topic": "Allowed items",
+   "page": 36,
+   "quote": "Water in transparent bottles is allowed to all candidates.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Sugar tablets/ whole unpacked fruits (like Banana/ Apple/Orange), in case the candidate is diabetic are allowed.",
+   "topic": "Diabetic candidates",
+   "page": 36,
+   "quote": "Sugar tablets/ whole unpacked fruits (like Banana/ Apple/Orange), in case the candidate is diabetic are allowed.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "For the Drawing Test—Part III of B.Arch., the candidate must bring their own Geometry Box Set, Pencils, Erasers, and Colour Pencils or Crayons.",
+   "topic": "Drawing test",
+   "page": 36,
+   "quote": "For the Drawing Test—Part III of B.Arch., the candidate must bring their own Geometry Box Set, Pencils, Erasers, and Colour Pencils or Crayons.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Compensatory time not less than 20 minutes per hour of Examination for persons who are allowed use of scribe / reader / lab assistant.",
+   "topic": "Scribe",
+   "page": 26,
+   "quote": "compensatory time” and the same should not be less than 20 minutes per hour of Examination for persons who are allowed use of scribe / reader / lab assistant.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "General category belonging to Economically Weaker Section (GEN- EWS) – 10% of seats in every program.",
+   "topic": "Reservations",
+   "page": 24,
+   "quote": "General category belonging to Economically Weaker Section (GEN- EWS) – 10% of seats in every program.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Other Backward Classes belonging to the Non-Creamy Layer (OBC- NCL) – 27% of seats in every program.",
+   "topic": "Reservations",
+   "page": 24,
+   "quote": "Other Backward Classes belonging to the Non-Creamy Layer (OBC- NCL) – 27% of seats in every program.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Scheduled Caste (SC) – 15% of seats in every program.",
+   "topic": "Reservations",
+   "page": 24,
+   "quote": "Scheduled Caste (SC) – 15% of seats in every program.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Scheduled Tribe (ST) – 7.5% of seats in every program.",
+   "topic": "Reservations",
+   "page": 24,
+   "quote": "Scheduled Tribe (ST) – 7.5% of seats in every program.",
+   "verified": true
+  },
+  {
+   "source": "NTA_JEEMain2027_InformationBulletin.pdf",
+   "rule": "Persons with Benchmark Disability (PwBD) – 5% seats in each of the GENERAL, GEN-EWS, OBC-NCL, SC and ST category seats.",
+   "topic": "Reservations",
+   "page": 24,
+   "quote": "Persons with Benchmark Disability (PwBD) – 5% seats in each of the GENERAL, GEN-EWS, OBC-NCL, SC and ST category seats.",
+   "verified": true
+  }
+ ]
+}

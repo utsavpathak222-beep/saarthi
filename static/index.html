@@ -289,7 +289,7 @@
       <div id="catalog-full-browser">
         <div class="card-header flex-between">
           <div>
-            <h2 id="profile-section-title" class="section-title">1. Official Exam & Job Catalog</h2>
+            <h2 id="profile-section-title" class="section-title">Official exam & job catalog</h2>
             <p class="section-desc" id="i18n-catalog-desc">Search official notifications across exams and government jobs. Ready entries open instantly.</p>
           </div>
           <button id="btn-refresh-exams-top" class="btn btn-outline" type="button" aria-label="Reload catalog">
@@ -629,7 +629,9 @@
           </div>
         </article>
 
-        <!-- 3. Upload Checklist -->
+        <!-- 3-5 collapsed by default: full checklist (keeps the result screen short) -->
+        <details class="more-details" id="full-checklist-details">
+          <summary class="more-summary"><span id="i18n-full-checklist-summary">Full checklist from the notification: documents, form traps, all dates</span></summary>
         <article class="checklist-block docs-block" aria-labelledby="block-docs-title">
           <div class="block-header">
             <span class="block-num" aria-hidden="true">3</span>
@@ -669,11 +671,12 @@
             <!-- Injected by JS -->
           </div>
         </article>
+        </details>
       </div>
     </section>
 
-    <!-- BELOW CHECKLIST: Cited Q&A Chat -->
-    <section class="card chat-card" aria-labelledby="chat-section-title">
+    <!-- Old inline Q&A: replaced by the Ask Saarthi drawer; kept hidden so existing JS refs stay valid -->
+    <section class="card chat-card" aria-labelledby="chat-section-title" style="display: none;">
       <div class="card-header flex-between">
         <div>
           <h2 id="chat-section-title" class="section-title">2. Ask Any Form Question (Cited Q&A)</h2>
@@ -722,8 +725,10 @@
       </form>
     </section>
 
-    <!-- Ingest New Notification PDF Section -->
-    <section class="card" aria-labelledby="ingest-section-title">
+    <!-- Ingest New Notification PDF Section (collapsed: for institutions / judges) -->
+    <details class="more-details card admin-details">
+      <summary class="more-summary"><span id="i18n-admin-ingest-summary">Add a new official notification (Gemini reads the PDF)</span></summary>
+    <section aria-labelledby="ingest-section-title">
       <div class="card-header flex-between">
         <div>
           <h2 id="ingest-section-title" class="section-title">3. Ingest New Notification PDF</h2>
@@ -755,6 +760,7 @@
         <button type="submit" class="btn btn-secondary" id="i18n-btn-start-ingest">Start Notification Ingestion</button>
       </form>
     </section>
+    </details>
 
     <!-- Active Job Monitor (revealed during ingestion) -->
     <section id="job-monitor-section" class="card job-card" style="display: none;" aria-live="polite">
@@ -809,8 +815,10 @@
       </div>
     </section>
 
-    <!-- Ingested Exams Grid -->
-    <section class="card" aria-labelledby="exams-list-title">
+    <!-- Ingested Exams Grid (collapsed) -->
+    <details class="more-details card admin-details">
+      <summary class="more-summary"><span id="i18n-admin-registry-summary">Exams Saarthi has already read (rules registry)</span></summary>
+    <section aria-labelledby="exams-list-title">
       <div class="card-header flex-between">
         <div>
           <h2 id="exams-list-title" class="section-title">Registered Exams in Firestore</h2>
@@ -831,6 +839,7 @@
         <p id="i18n-exams-empty-text">No exams ingested yet. Use the ingestion form above to register an exam.</p>
       </div>
     </section>
+    </details>
 
     <!-- Rules Inspection Modal -->
     <section id="rules-modal" class="modal" style="display: none;" aria-hidden="true" role="dialog" aria-labelledby="modal-exam-title">

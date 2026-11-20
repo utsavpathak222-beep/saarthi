@@ -4212,3 +4212,14 @@ body {
 }
 
 
+
+/* Collapsed sections: keep result screen short; full detail one tap away */
+.more-details { margin-top: 16px; border: 1px solid #E5E7EB; border-radius: 16px; background: #fff; }
+.more-details > summary.more-summary { list-style: none; cursor: pointer; padding: 14px 18px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; color: #4F46E5; }
+.more-details > summary.more-summary::-webkit-details-marker { display: none; }
+.more-details > summary.more-summary::after { content: "+"; font-size: 20px; line-height: 1; color: #4F46E5; flex-shrink: 0; }
+.more-details[open] > summary.more-summary::after { content: "−"; }
+.more-details[open] > summary.more-summary { border-bottom: 1px solid #E5E7EB; }
+.more-details > .checklist-block, .more-details > section { margin: 0; padding: 16px 18px; }
+.admin-details { padding: 0 !important; }
+.admin-details > section { box-shadow: none; border: 0; }

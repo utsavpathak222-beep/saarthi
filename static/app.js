@@ -2187,7 +2187,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     if (processFooterText) {
-      const dur = totalTimeSec !== undefined ? totalTimeSec.toFixed(1) : "0.0";
+      // Re-renders after a fix pass 0; keep the time of the real check run.
+      if (totalTimeSec > 0) window._saarthiLastTotalSec = totalTimeSec;
+      const dur = (window._saarthiLastTotalSec || 0).toFixed(1);
       processFooterText.textContent = t("process_footer_tmpl", { n: doneCount, time: dur });
     }
   }
@@ -3079,6 +3081,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 3. Reveal 3-panel pipeline section & initialize flow state
     sampleFlowState = { active: true, done: 0, total: 6 };
+    window._saarthiLastTotalSec = 0;
     if (readinessPipelineSection) {
       readinessPipelineSection.style.display = "block";
     }

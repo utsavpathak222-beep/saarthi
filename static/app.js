@@ -350,13 +350,13 @@ document.addEventListener("DOMContentLoaded", () => {
       deadline_due_in_days: "DUE IN {n} DAYS",
       deadline_due_in_hours: "DUE IN {n} HOURS",
       // Hero Landing
-      hero_headline: "Will your form get rejected? Find out in 30 seconds.",
-      hero_sub: "SAARTHI checks your photo, signature, details and deadlines against the official notification, and shows the page as proof.",
+      hero_headline: "Catch the mistakes that get exam forms rejected, before you submit.",
+      hero_sub: "SAARTHI checks your photo, signature, name, dates and eligibility against the official notification, fixes what it can, and shows the exact page as proof. 38 exams and government jobs, in English and Hindi.",
       hero_btn_sample: "Try with a sample student (JEE Main 2027)",
       hero_btn_catalog: "Check my own form",
       hero_btn_voice: "Ask in Hindi by voice",
       hero_live_line: "JEE Main 2027 Session 1 closes in {time} (22 Nov 23:50 IST)",
-      hero_tag_text: "Checks your form against the official notification",
+      hero_tag_text: "Free for students · Official notifications only",
       hero_step_1: "1 · Your documents and details",
       hero_step_2: "2 · Checked against the official notification",
       hero_step_3: "3 · What to fix, with the page as proof",
@@ -468,7 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
       proof_hint: "🔍 Pinch or scroll to inspect full official page. Highlight shows cited text.",
       // Big UX Upgrade Additions
       brand_tagline: "Every Arjun needs a Saarthi",
-      mascot_speech_default: "Hi! I'm Saarthi. I check your exam or job form against the official rules before you submit, so it doesn't get rejected.",
+      mascot_speech_default: "Hi! I'm Saarthi, your guide for exam and job forms.",
       name_label: "What should I call you?",
       name_prompt: "What should I call you?",
       name_placeholder: "Your name (e.g. Rahul)",
@@ -669,13 +669,13 @@ document.addEventListener("DOMContentLoaded", () => {
       deadline_due_in_days: "{n} दिनों में देय",
       deadline_due_in_hours: "{n} घंटों में देय",
       // Hero Landing
-      hero_headline: "क्या आपका फ़ॉर्म रिजेक्ट होगा? 30 सेकंड में जानिए।",
-      hero_sub: "सारथी आधिकारिक अधिसूचना से आपकी फ़ोटो, हस्ताक्षर, विवरण और समय-सीमा की जाँच करता है और प्रमाण के रूप में पृष्ठ दिखाता है।",
+      hero_headline: "फ़ॉर्म रिजेक्ट कराने वाली गलतियाँ, सबमिट करने से पहले पकड़िए।",
+      hero_sub: "सारथी आपकी फ़ोटो, हस्ताक्षर, नाम, तारीखें और पात्रता आधिकारिक अधिसूचना से जाँचता है, जो ठीक हो सके उसे ठीक करता है, और प्रमाण के रूप में सटीक पृष्ठ दिखाता है। 38 परीक्षाएँ और सरकारी नौकरियाँ, हिंदी और अंग्रेज़ी में।",
       hero_btn_sample: "नमूना छात्र के साथ आज़माएँ (JEE Main 2027)",
       hero_btn_catalog: "अपना फ़ॉर्म जांचें",
       hero_btn_voice: "हिंदी में बोलकर पूछें",
       hero_live_line: "JEE Main 2027 सत्र 1 आवेदन {time} में समाप्त होगा (22 नवं 23:50 IST)",
-      hero_tag_text: "आधिकारिक अधिसूचना के आधार पर आपके फ़ॉर्म की जाँच",
+      hero_tag_text: "छात्रों के लिए मुफ़्त · केवल आधिकारिक अधिसूचनाएँ",
       hero_step_1: "1 · आपके दस्तावेज़ और विवरण",
       hero_step_2: "2 · आधिकारिक अधिसूचना से जाँच",
       hero_step_3: "3 · क्या सुधारना है, पृष्ठ के प्रमाण के साथ",
@@ -787,7 +787,7 @@ document.addEventListener("DOMContentLoaded", () => {
       proof_hint: "🔍 पूरे आधिकारिक पृष्ठ को देखने के लिए ज़ूम या स्क्रॉल करें। पीला रंग उद्धरण दर्शाता है।",
       // Big UX Upgrade Additions
       brand_tagline: "हर अर्जुन को एक सारथी चाहिए",
-      mascot_speech_default: "नमस्ते! मैं सारथी हूँ। मैं आधिकारिक नियमों के अनुसार आपके फ़ॉर्म की जाँच करता हूँ, ताकि वह खारिज न हो।",
+      mascot_speech_default: "नमस्ते! मैं सारथी हूँ, परीक्षा और नौकरी के फ़ॉर्म में आपका मार्गदर्शक।",
       name_prompt: "मैं आपको किस नाम से बुलाऊँ?",
       name_placeholder: "आपका नाम (जैसे राहुल)",
       name_label: "मैं आपको किस नाम से बुलाऊँ?",
@@ -1166,8 +1166,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const name = getUserName();
     if (name) {
       return currentLang === "hi"
-        ? `नमस्ते ${name}! मैं सारथी हूँ। मैं आधिकारिक नियमों के अनुसार आपके फ़ॉर्म की जाँच करता हूँ, ताकि वह खारिज न हो।`
-        : `Hi ${name}! I'm Saarthi. I check your exam or job form against the official rules before you submit, so it doesn't get rejected.`;
+        ? `नमस्ते ${name}! नमूना फ़ॉर्म की जाँच देखने के लिए नारंगी बटन दबाएँ, या अपना फ़ॉर्म जाँचें।`
+        : `Hi ${name}! Tap the orange button to watch me check a sample form, or check your own.`;
     }
     return t("mascot_speech_default");
   }

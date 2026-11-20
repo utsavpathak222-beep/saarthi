@@ -2569,7 +2569,13 @@ body {
 
 @media (max-width: 360px) {
   .brand-title {
-    font-size: 20px;
+    font-size: 16px !important;
+  }
+  .brand-tagline {
+    font-size: 9px !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
   }
 
   .section-title {
@@ -4223,3 +4229,5 @@ body {
 .more-details > .checklist-block, .more-details > section { margin: 0; padding: 16px 18px; }
 .admin-details { padding: 0 !important; }
 .admin-details > section { box-shadow: none; border: 0; }
+/* When the 3-panel result is showing, its headline already says "N things will get this form rejected": hide the duplicate banner */
+#readiness-pipeline-section:not([style*="none"]) ~ #readiness-banner { display: none; }

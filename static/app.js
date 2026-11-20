@@ -1481,7 +1481,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function formatDeadlineDisplay(app) {
     if (app.deadline_date) {
+      const parsed = parseDeadlineString(app.deadline_date);
+      if (parsed) return parsed;
       return getDeadlineCountdown(app.deadline_date, app.deadline_time);
+    }
+    if (app.deadline_display) {
+      const parsed = parseDeadlineString(app.deadline_display);
+      if (parsed) return parsed;
     }
     if (app.deadline_text) {
       const parsed = parseDeadlineString(app.deadline_text);
@@ -2930,12 +2936,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const remainingFails = Object.values(pipelineProcessState).filter(c => c.pass === false).length;
       const uName = getUserName() || "Rahul";
       if (remainingFails === 0) {
-        setSaarthiMascotState("happy");
-        triggerCelebrationConfetti();
-        const doneText = currentLang === "hi"
-          ? `सब सही है, ${uName}! सबमिट करने के लिए तैयार।`
-          : `All clear, ${uName}! Ready to submit.`;
-        setSaarthiSpeech(doneText, false);
+        if (reportCardHeadline) {
+          reportCardHeadline.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        setTimeout(() => {
+          setSaarthiMascotState("happy");
+          triggerCelebrationConfetti();
+          const doneText = currentLang === "hi"
+            ? `सब सही है, ${uName}! सबमिट करने के लिए तैयार।`
+            : `All clear, ${uName}! Ready to submit.`;
+          setSaarthiSpeech(doneText, false);
+        }, 300);
       } else {
         setSaarthiMascotState("happy");
         const progressText = currentLang === "hi"
@@ -2954,7 +2965,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest(".btn-fix-marksheet-name");
     if (!btn) return;
-    const newName = btn.getAttribute("data-name") || "RAHUL KUMAR SHARMA";
+    const newName = btn.getAttribute("data-name");
+    if (!newName) return;
 
     btn.disabled = true;
     btn.innerHTML = `⏳ ${t("btn_fixing")}`;
@@ -3001,12 +3013,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const remainingFails = Object.values(pipelineProcessState).filter(c => c.pass === false).length;
       const uName = getUserName() || "Rahul";
       if (remainingFails === 0) {
-        setSaarthiMascotState("happy");
-        triggerCelebrationConfetti();
-        const doneText = currentLang === "hi"
-          ? `सब सही है, ${uName}! सबमिट करने के लिए तैयार।`
-          : `All clear, ${uName}! Ready to submit.`;
-        setSaarthiSpeech(doneText, false);
+        if (reportCardHeadline) {
+          reportCardHeadline.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        setTimeout(() => {
+          setSaarthiMascotState("happy");
+          triggerCelebrationConfetti();
+          const doneText = currentLang === "hi"
+            ? `सब सही है, ${uName}! सबमिट करने के लिए तैयार।`
+            : `All clear, ${uName}! Ready to submit.`;
+          setSaarthiSpeech(doneText, false);
+        }, 300);
       } else {
         setSaarthiMascotState("happy");
         const progressText = currentLang === "hi"
@@ -3096,10 +3113,20 @@ document.addEventListener("DOMContentLoaded", () => {
     setPipelineStage(2);
     renderPipelineProcessPanel(0);
 
+    const photoDoc = (currentExamDocs || []).find(d => d.doc === "photo");
+    const photoMin = photoDoc?.min_kb || 10;
+    const photoMax = photoDoc?.max_kb || 200;
+    const photoPg = photoDoc?.page || 9;
+
+    const sigDoc = (currentExamDocs || []).find(d => d.doc === "signature");
+    const sigMin = sigDoc?.min_kb || 10;
+    const sigMax = sigDoc?.max_kb || 100;
+    const sigPg = sigDoc?.page || 9;
+
     // Live Mascot Narration: Starting checks
     enqueueNarration(currentLang === "hi"
-      ? "आपकी फ़ोटो जाँची जा रही है... पेज 9 के अनुसार 10–200 KB"
-      : "Reading your photo… page 9 says 10–200 KB", "thinking");
+      ? `आपकी फ़ोटो जाँची जा रही है... बुलेटिन पृष्ठ ${photoPg} के अनुसार ${photoMin}–${photoMax} KB`
+      : `Reading your photo… Bulletin page ${photoPg} specifies ${photoMin}–${photoMax} KB`, "thinking");
 
     // Fast parallel download of the 3 static sample assets
     let photoFile, sigFile, markFile;
@@ -3154,17 +3181,23 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
           updateReportCard();
+
+          const failedWithStructured = (res.checks || []).find(c => c.structured);
+          const actualKb = failedWithStructured?.structured?.actual_kb || res.metadata?.size_kb || 357.5;
+          const limitKb = failedWithStructured?.structured?.limit_kb || photoMax;
+          const pg = res.page || photoPg;
+
           enqueueNarration(currentLang === "hi"
-            ? "फ़ोटो बहुत बड़ी है (357.5 KB)। बुलेटिन पेज 9 के अनुसार अधिकतम 200 KB।"
-            : "Photo is too large (357.5 KB). Bulletin p.9 says max 200 KB.", "alert");
+            ? `फ़ोटो बहुत बड़ी है (${actualKb} KB)। बुलेटिन पृष्ठ ${pg} के अनुसार अधिकतम ${limitKb} KB।`
+            : `Photo is too large (${actualKb} KB). Bulletin p.${pg} says max ${limitKb} KB.`, "alert");
         }
       });
     }
 
     if (sigFile) {
       enqueueNarration(currentLang === "hi"
-        ? "हस्ताक्षर की जाँच बुलेटिन पेज 9 के अनुसार (4–30 KB)..."
-        : "Checking signature against Bulletin page 9 (4–30 KB)…", "thinking");
+        ? `हस्ताक्षर की जाँच बुलेटिन पृष्ठ ${sigPg} के अनुसार (${sigMin}–${sigMax} KB)...`
+        : `Checking signature against Bulletin page ${sigPg} (${sigMin}–${sigMax} KB)…`, "thinking");
       const tSigCodeStart = performance.now();
       checkDocCodeOnly(sigFile, "signature").then(res => {
         const dur = Math.max(0.01, (performance.now() - tSigCodeStart) / 1000);
@@ -3179,9 +3212,15 @@ document.addEventListener("DOMContentLoaded", () => {
           }
           renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
           updateReportCard();
+
+          const failedWithStructured = (res.checks || []).find(c => c.structured);
+          const actualKb = failedWithStructured?.structured?.actual_kb || res.metadata?.size_kb || 438.3;
+          const limitKb = failedWithStructured?.structured?.limit_kb || sigMax;
+          const pg = res.page || sigPg;
+
           enqueueNarration(currentLang === "hi"
-            ? "हस्ताक्षर बहुत बड़ा है (438.3 KB)। बुलेटिन पेज 9 के अनुसार अधिकतम 30 KB।"
-            : "Signature is too large (438.3 KB). Bulletin p.9 says max 30 KB.", "alert");
+            ? `हस्ताक्षर बहुत बड़ा है (${actualKb} KB)। बुलेटिन पृष्ठ ${pg} के अनुसार अधिकतम ${limitKb} KB।`
+            : `Signature is too large (${actualKb} KB). Bulletin p.${pg} says max ${limitKb} KB.`, "alert");
         }
       });
     }
@@ -3213,9 +3252,11 @@ document.addEventListener("DOMContentLoaded", () => {
         sampleFlowState.done++;
         renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
         updateReportCard();
+
+        const deadlineStr = (dDate ? (dDate + (dTime ? " " + dTime : "")) : `Bulletin p.${pageNum}`);
         enqueueNarration(currentLang === "hi"
-          ? "आवेदन विंडो खुली है (22 Nov 2026 तक)।"
-          : "Application window is OPEN (closes 22 Nov 2026).", "thinking");
+          ? `आवेदन विंडो खुली है (${deadlineStr} तक)।`
+          : `Application window is OPEN (closes ${deadlineStr}).`, "thinking");
         return data;
       })
       .catch(err => {
@@ -3239,8 +3280,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     enqueueNarration(currentLang === "hi"
-      ? "बुलेटिन पेज 22 के अनुसार 12वीं उत्तीर्ण वर्ष की जाँच..."
-      : "Checking Class 12 passing year against Bulletin page 22…", "thinking");
+      ? "12वीं उत्तीर्ण वर्ष और पात्रता की जाँच..."
+      : "Checking Class 12 passing year and eligibility…", "thinking");
     const tEligStart = performance.now();
     const eligibilityPromise = fetch("/api/ask", {
       method: "POST",
@@ -3274,8 +3315,8 @@ document.addEventListener("DOMContentLoaded", () => {
         renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
         updateReportCard();
         enqueueNarration(currentLang === "hi"
-          ? "पात्रता मान्य: 2027 में 12वीं में उपस्थित होने वाले छात्र पात्र हैं।"
-          : "Eligibility confirmed: Class 12 appearing in 2027 is eligible.", "thinking");
+          ? `पात्रता मान्य: 2027 में 12वीं में उपस्थित होने वाले छात्र पात्र हैं (बुलेटिन पृष्ठ ${pageNum})।`
+          : `Eligibility confirmed: Class 12 appearing in 2027 is eligible (Bulletin p.${pageNum}).`, "thinking");
         return data;
       })
       .catch(err => {
@@ -3355,8 +3396,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         pipelineProcessState.sig_size.status = "done";
         pipelineProcessState.sig_size.pass = false;
-        pipelineProcessState.sig_size.input = "438.3 KB";
-        pipelineProcessState.sig_size.result = "Too big by 338.3 KB";
+        const failedWithStructured = (data.checks || []).find(c => c.structured);
+        const actualKb = failedWithStructured?.structured?.actual_kb || data.metadata?.size_kb || 438.3;
+        const limitKb = failedWithStructured?.structured?.limit_kb || sigMax;
+        const diff = (actualKb - limitKb).toFixed(1);
+        pipelineProcessState.sig_size.input = `${actualKb} KB`;
+        pipelineProcessState.sig_size.result = `Too big by ${diff} KB`;
         if (!pipelineProcessState.sig_size.time || pipelineProcessState.sig_size.time > 1) {
           pipelineProcessState.sig_size.time = 0.04;
         }
@@ -3410,12 +3455,18 @@ document.addEventListener("DOMContentLoaded", () => {
         pipelineProcessState.name_match.pass = false;
         pipelineProcessState.name_match.time = dur;
 
+        const failedChecks = (data.checks || []).filter(c => !c.pass);
+        const nameCheck = failedChecks.find(c => c.rule && c.rule.toLowerCase().includes("name"));
+        const extName = data.extracted?.name || nameCheck?.structured?.marksheet || "RAHUL KUMAR SHARMA";
+        const formName = profPayload.name || "RAHUL K SHARMA";
+        pipelineProcessState.name_match.result = `Marksheet shows "${extName}"`;
+
         sampleFlowState.done++;
         renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
         updateReportCard();
         enqueueNarration(currentLang === "hi"
-          ? "नाम में अंतर: मार्कशीट पर 'RAHUL KUMAR SHARMA', फ़ॉर्म में 'RAHUL K SHARMA' है।"
-          : "Name mismatch: Marksheet has 'RAHUL KUMAR SHARMA', form has 'RAHUL K SHARMA'.", "alert");
+          ? `नाम में अंतर: अंकतालिका पर '${extName}', फ़ॉर्म में '${formName}' है।`
+          : `Name mismatch: Marksheet has '${extName}', form has '${formName}'.`, "alert");
         return data;
       } catch (err) {
         const dur = Math.max(0.01, (performance.now() - tMarkStart) / 1000);
@@ -3452,11 +3503,16 @@ document.addEventListener("DOMContentLoaded", () => {
         : `${uName}, ${remainingFails} things will get your form rejected. Let's fix them together.`;
       enqueueNarration(alertMsg, "alert", 2500);
     } else {
-      triggerCelebrationConfetti();
-      const okMsg = currentLang === "hi"
-        ? `सब सही है, ${uName}! सबमिट करने के लिए तैयार।`
-        : `All clear, ${uName}! Ready to submit.`;
-      enqueueNarration(okMsg, "happy", 2500);
+      if (reportCardHeadline) {
+        reportCardHeadline.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setTimeout(() => {
+        triggerCelebrationConfetti();
+        const okMsg = currentLang === "hi"
+          ? `सब सही है, ${uName}! सबमिट करने के लिए तैयार।`
+          : `All clear, ${uName}! Ready to submit.`;
+        enqueueNarration(okMsg, "happy", 2500);
+      }, 300);
     }
 
     // Smooth-scroll so Panel 3 is in view with Panels 1-2 visible above

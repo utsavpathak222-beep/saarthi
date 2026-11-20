@@ -2875,6 +2875,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     btn.disabled = true;
+    narrationQueue.length = 0; // drop stale lines (e.g. the old issue count) so the fix result shows next
     btn.innerHTML = `⏳ ${t("btn_fixing")}`;
 
     try {
@@ -2971,6 +2972,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!newName) return;
 
     btn.disabled = true;
+    narrationQueue.length = 0; // drop stale lines (e.g. the old issue count) so the fix result shows next
     btn.innerHTML = `⏳ ${t("btn_fixing")}`;
 
     // 1. Update form inputs and state

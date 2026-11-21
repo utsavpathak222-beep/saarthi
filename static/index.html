@@ -34,8 +34,6 @@
             </svg>
           </div>
           <h1 class="brand-title">SAARTHI</h1>
-          <span class="brand-badge" id="i18n-brand-badge">Official Rules Engine</span>
-          <span class="status-indicator live" title="Live Vertex AI connection" aria-label="Live Vertex AI connection"></span>
         </div>
         <p class="brand-tagline" id="i18n-brand-tagline">Every Arjun needs a Saarthi</p>
       </div>
@@ -330,7 +328,7 @@
           <div id="catalog-cards-container" class="catalog-cards-container" role="region" aria-label="Catalog items list">
             <div class="inline-loader" style="grid-column: 1/-1; padding: 20px; text-align: center;">
               <div class="spinner-small" aria-hidden="true"></div>
-              <span id="i18n-loading-catalog">Loading official catalog from Firestore...</span>
+              <span id="i18n-loading-catalog">Loading exams...</span>
             </div>
           </div>
         </div>
@@ -473,7 +471,7 @@
               <span class="panel-badge-num">2</span>
               <div>
                 <h3 class="panel-title" id="i18n-panel-2-title">What SAARTHI checked</h3>
-                <span class="panel-subtitle" id="i18n-panel-2-sub">Live rules evaluation with real engines</span>
+                <span class="panel-subtitle" id="i18n-panel-2-sub">Each item checked against the official rules</span>
               </div>
             </div>
 
@@ -566,7 +564,6 @@
             </button>
             <span id="voice-status-indicator" class="voice-status-text" role="status" aria-live="polite"></span>
           </div>
-          <span class="badge badge-pill badge-live-pill"><span aria-hidden="true">⚡</span> Vertex AI Live (asia-south1)</span>
         </div>
 
         <!-- Live Transcripts Container -->
@@ -682,10 +679,9 @@
       <div class="card-header flex-between">
         <div>
           <h2 id="chat-section-title" class="section-title">2. Ask Any Form Question (Cited Q&A)</h2>
-          <p class="section-desc" id="i18n-chat-desc">Fast answers from the rules JSON with verbatim citations, plus deep checks over full PDFs.</p>
+          <p class="section-desc" id="i18n-chat-desc">Answers come from the official notification, with the exact page quoted. For harder questions SAARTHI reads the full PDF.</p>
         </div>
         <div class="chat-badges">
-          <span class="pill pill-fast" id="i18n-fast-path-badge">Fast Path (Gemini 3.8 Flash)</span>
         </div>
       </div>
 
@@ -734,7 +730,7 @@
       <div class="card-header flex-between">
         <div>
           <h2 id="ingest-section-title" class="section-title">3. Ingest New Notification PDF</h2>
-          <p class="section-desc" id="i18n-ingest-desc">Parse any official notification into page-cited rules JSON via Vertex AI Gemini 3.1 Pro.</p>
+          <p class="section-desc" id="i18n-ingest-desc">Upload any official notification PDF. SAARTHI reads it and pulls out every rule with its page number.</p>
         </div>
       </div>
 
@@ -780,7 +776,7 @@
           <div class="step-line" id="line-1" aria-hidden="true"></div>
           <div class="step" id="step-reading">
             <div class="step-circle" aria-hidden="true">2</div>
-            <span class="step-label" id="i18n-step-reading">Reading with Gemini 3.1 Pro</span>
+            <span class="step-label" id="i18n-step-reading">Reading the PDF</span>
           </div>
           <div class="step-line" id="line-2" aria-hidden="true"></div>
           <div class="step" id="step-verifying">
@@ -823,7 +819,7 @@
     <section aria-labelledby="exams-list-title">
       <div class="card-header flex-between">
         <div>
-          <h2 id="exams-list-title" class="section-title">Registered Exams in Firestore</h2>
+          <h2 id="exams-list-title" class="section-title">Exams SAARTHI has read</h2>
           <p class="section-desc" id="i18n-exams-list-desc">Page-cited rules persisted in <code>exams/{exam_id}</code> with version history.</p>
         </div>
       </div>
@@ -867,24 +863,24 @@
           <h3 id="ingest-modal-title" style="font-size: 18px; font-weight: 700; color: var(--neutral-dark);">Ingesting Official Notification</h3>
           <span id="ingest-modal-timer" class="timestamp-pill" aria-live="polite">0.0 s</span>
         </div>
-        <p id="ingest-modal-sub" style="font-size: 15px; color: var(--neutral-mid);">Extracting page-cited rules with Vertex AI Gemini 3.1 Pro...</p>
+        <p id="ingest-modal-sub" style="font-size: 15px; color: var(--neutral-mid);">Reading the notification and pulling out every rule with its page...</p>
 
         <div class="progress-steps-list">
           <div id="step-download" class="progress-step-item active">
             <span class="step-icon-circle" aria-hidden="true">1</span>
-            <span class="step-text" id="i18n-step-download-text">Downloading official PDF (HTTPS verified)</span>
+            <span class="step-text" id="i18n-step-download-text">Downloading the official PDF</span>
           </div>
           <div id="step-reading-modal" class="progress-step-item">
             <span class="step-icon-circle" aria-hidden="true">2</span>
-            <span class="step-text" id="i18n-step-reading-text">Gemini 3.1 Pro reading full document</span>
+            <span class="step-text" id="i18n-step-reading-text">Reading the full notification</span>
           </div>
           <div id="step-verifying-modal" class="progress-step-item">
             <span class="step-icon-circle" aria-hidden="true">3</span>
-            <span class="step-text" id="i18n-step-verifying-text">Verifying quotes against PDF text</span>
+            <span class="step-text" id="i18n-step-verifying-text">Checking every rule against the PDF</span>
           </div>
           <div id="step-done-modal" class="progress-step-item">
             <span class="step-icon-circle" aria-hidden="true">4</span>
-            <span class="step-text" id="i18n-step-done-text">Done (persisting versioned rules in Firestore)</span>
+            <span class="step-text" id="i18n-step-done-text">Saving the rules</span>
           </div>
         </div>
 

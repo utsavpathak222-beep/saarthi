@@ -47,8 +47,51 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory background job tracking
-JOBS: dict[str, dict[str, Any]] = {}
+# Background job tracking. Cloud Run can run several instances, so a status poll may land on an
+# instance that never saw the job: every write is mirrored to Firestore and lookups fall back to it.
+_jobs_db = None
+
+
+def _jobs_collection():
+    global _jobs_db
+    if _jobs_db is None:
+        _jobs_db = firestore.Client(project=PROJECT_ID)
+    return _jobs_db.collection("ingest_jobs")
+
+
+def _persist_job(job: dict) -> None:
+    try:
+        _jobs_collection().document(job["job_id"]).set(dict(job))
+    except Exception as e:  # status mirroring must never break the ingest itself
+        logger.warning(f"Could not persist job {job.get('job_id')}: {e}")
+
+
+class _JobDoc(dict):
+    def __setitem__(self, key, value):
+        super().__setitem__(key, value)
+        _persist_job(self)
+
+
+class _JobStore(dict):
+    def __setitem__(self, key, value):
+        doc = _JobDoc(value)
+        super().__setitem__(key, doc)
+        _persist_job(doc)
+
+    def get(self, key, default=None):
+        hit = super().get(key)
+        if hit is not None:
+            return hit
+        try:
+            snap = _jobs_collection().document(key).get()
+            if snap.exists:
+                return snap.to_dict()
+        except Exception as e:
+            logger.warning(f"Could not load job {key}: {e}")
+        return default
+
+
+JOBS: dict[str, dict[str, Any]] = _JobStore()
 
 
 class IngestRequest(BaseModel):

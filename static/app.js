@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tab_exams: "Exams",
       tab_jobs: "Government jobs",
       tab_ready: "Ready only",
-      loading_catalog: "Loading official catalog from Firestore...",
+      loading_catalog: "Loading exams...",
       active_exam_label: "Selected Exam in System:",
       profile_summary_text: "Edit Student Application Profile",
       prof_name_label: "Full Name (as typed on application)",
@@ -273,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
       traps_desc: "Official rules on name matching, duplicate submissions, and non-correctable fields:",
       deadlines_desc: "Deadlines compared against today in Asia/Kolkata with one-click Google Calendar links:",
       chat_title: "Ask any form question",
-      chat_desc: "Fast answers from the rules JSON with verbatim citations, plus deep checks over full PDFs.",
+      chat_desc: "Answers come from the official notification, with the exact page quoted. For harder questions SAARTHI reads the full PDF.",
       fast_path_badge: "Fast Path (Gemini 3.8 Flash)",
       quick_checks_label: "Quick Checks:",
       chip_q1: "Can I still apply today?",
@@ -286,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_send: "Send",
       chat_loading: "Consulting official notification rules...",
       ingest_title: "Ingest a new notification PDF",
-      ingest_desc: "Parse any official notification into page-cited rules JSON via Vertex AI Gemini 3.1 Pro.",
+      ingest_desc: "Upload any official notification PDF. SAARTHI reads it and pulls out every rule with its page number.",
       btn_start_ingest: "Start Notification Ingestion",
       footer_disclaimer: "Not an official service of any exam body. Always confirm on the official site.",
       footer_stack: "Powered by Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
@@ -303,10 +303,10 @@ document.addEventListener("DOMContentLoaded", () => {
       checking_doc: "Checking your {doc} against official rules...",
       reading_marksheet: "Reading marksheet and verifying name and DOB...",
       doc_self_check: "Check this one yourself against the spec above.",
-      ingest_downloading: "Downloading official PDF (HTTPS verified)...",
-      ingest_reading: "Gemini 3.1 Pro reading full document...",
-      ingest_verifying: "Verifying quotes against PDF text...",
-      ingest_done: "Done (persisting versioned rules in Firestore)",
+      ingest_downloading: "Downloading the official PDF...",
+      ingest_reading: "Reading the full notification...",
+      ingest_verifying: "Checking every rule against the PDF...",
+      ingest_done: "Saving the rules",
       manual_upload_blocked: "This site blocks automated downloads",
       view_rules_doc: "View Rules Document",
       source_label: "Source",
@@ -368,7 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
       panel_1_title: "What you gave us",
       panel_1_sub: "Your uploaded documents and typed details",
       panel_2_title: "What SAARTHI checked",
-      panel_2_sub: "Live rules evaluation with real engines",
+      panel_2_sub: "Each item checked against the official rules",
       panel_3_title: "What you need to fix",
       panel_3_sub: "Exact errors that will cause form rejection",
       label_name: "Name",
@@ -563,7 +563,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tab_exams: "परीक्षाएं",
       tab_jobs: "सरकारी नौकरियां",
       tab_ready: "केवल तैयार",
-      loading_catalog: "Firestore से आधिकारिक कैटलॉग लोड हो रहा है...",
+      loading_catalog: "परीक्षाएँ लोड हो रही हैं...",
       active_exam_label: "सिस्टम में चयनित परीक्षा:",
       profile_summary_text: "विद्यार्थी आवेदन प्रोफ़ाइल संपादित करें",
       prof_name_label: "पूरा नाम (जैसा आवेदन में भरा गया)",
@@ -592,7 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
       traps_desc: "नाम मिलान, दोहरे आवेदन और गैर-संशोधन योग्य फ़ील्ड पर आधिकारिक नियम:",
       deadlines_desc: "आज की तारीख के अनुसार समय-सीमाएं और गूगल कैलेंडर में जोड़ने की सुविधा:",
       chat_title: "फॉर्म से संबंधित प्रश्न पूछें (सटीक उद्धरण सहित)",
-      chat_desc: "नियम JSON से त्वरित उत्तर और मूल अधिसूचना पीडीएफ से गहन जांच।",
+      chat_desc: "उत्तर आधिकारिक अधिसूचना से, सटीक पेज के साथ। कठिन प्रश्नों के लिए SAARTHI पूरी पीडीएफ पढ़ता है।",
       fast_path_badge: "त्वरित उत्तर (Gemini 3.8 Flash)",
       quick_checks_label: "त्वरित जांच:",
       chip_q1: "क्या मैं आज भी आवेदन कर सकता हूँ?",
@@ -605,7 +605,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_send: "भेजें",
       chat_loading: "आधिकारिक अधिसूचना नियमों की जाँच की जा रही है...",
       ingest_title: "नई अधिसूचना पीडीएफ जोड़ें",
-      ingest_desc: "Vertex AI Gemini 3.1 Pro द्वारा किसी भी अधिसूचना को पृष्ठ-सत्यापित नियमों में बदलें।",
+      ingest_desc: "कोई भी आधिकारिक अधिसूचना PDF अपलोड करें। SAARTHI उसे पढ़कर हर नियम पेज नंबर के साथ निकालता है।",
       btn_start_ingest: "अधिसूचना प्रक्रिया प्रारंभ करें",
       footer_disclaimer: "किसी भी परीक्षा संस्था की आधिकारिक सेवा नहीं है। हमेशा आधिकारिक वेबसाइट पर पुष्टि करें।",
       footer_stack: "संचालित: Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
@@ -622,10 +622,10 @@ document.addEventListener("DOMContentLoaded", () => {
       checking_doc: "आधिकारिक नियमों के अनुसार {doc} की जांच हो रही है...",
       reading_marksheet: "अंकतालिका पढ़ी जा रही है तथा नाम और जन्मतिथि का सत्यापन हो रहा है...",
       doc_self_check: "इसे ऊपर दिए नियमों से खुद मिलाएँ।",
-      ingest_downloading: "आधिकारिक पीडीएफ डाउनलोड हो रही है (HTTPS सत्यापित)...",
-      ingest_reading: "Gemini 3.1 Pro पूरी अधिसूचना पढ़ रहा है...",
+      ingest_downloading: "आधिकारिक पीडीएफ डाउनलोड हो रही है...",
+      ingest_reading: "पूरी अधिसूचना पढ़ी जा रही है...",
       ingest_verifying: "दस्तावेज़ पृष्ठों से उद्धरणों का सत्यापन हो रहा है...",
-      ingest_done: "पूर्ण (Firestore में नियम सहेजे गए)",
+      ingest_done: "नियम सहेजे जा रहे हैं",
       manual_upload_blocked: "यह वेबसाइट स्वचालित डाउनलोड रोकती है",
       view_rules_doc: "नियम दस्तावेज़ देखें",
       source_label: "स्रोत",
@@ -687,7 +687,7 @@ document.addEventListener("DOMContentLoaded", () => {
       panel_1_title: "आपने क्या दिया",
       panel_1_sub: "आपके अपलोड किए गए दस्तावेज़ और विवरण",
       panel_2_title: "सारथी ने क्या जाँचा",
-      panel_2_sub: "वास्तविक इंजन द्वारा आधिकारिक नियमों की लाइव जाँच",
+      panel_2_sub: "हर बिंदु आधिकारिक नियमों से जाँचा गया",
       panel_3_title: "क्या सुधारना है",
       panel_3_sub: "त्रुटियाँ जिनके कारण फ़ॉर्म रिजेक्ट हो सकता है",
       label_name: "नाम",
@@ -3815,11 +3815,13 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ingestModalTimer) ingestModalTimer.textContent = `${elapsed} s`;
     }, 100);
 
+    let missedPolls = 0; // a single failed poll (network blip, new instance) shouldn't kill a long job
     const pollInterval = setInterval(async () => {
       try {
         const res = await fetch(`/api/ingest/${jobId}`);
-        if (!res.ok) throw new Error("Could not poll job status");
+        if (!res.ok) throw new Error("Could not check progress. Please try again.");
         const job = await res.json();
+        missedPolls = 0;
 
         updateIngestStep(job.status);
 
@@ -3839,6 +3841,7 @@ document.addEventListener("DOMContentLoaded", () => {
           showIngestError(job.error || "Ingestion encountered an error.");
         }
       } catch (e) {
+        if (++missedPolls < 10) return;
         clearInterval(pollInterval);
         clearInterval(timerInterval);
         showIngestError(e.message);

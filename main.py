@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, File, Form, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from google.cloud import firestore
@@ -39,6 +40,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SAARTHI — Catches exam form mistakes before you submit</title>
+  <meta name="description" content="Pick your exam, add your details and documents. SAARTHI checks them against the official notification, quotes the exact page, and fixes photo and signature sizes for you.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SAARTHI · Every Arjun needs a Saarthi">
+  <meta property="og:description" content="Catch the mistakes that get exam forms rejected, before you submit. Every answer quotes the official notification page.">
+  <meta property="og:image" content="https://saarthi-321232997426.asia-south1.run.app/static/og.png">
+  <meta property="og:url" content="https://saarthi-321232997426.asia-south1.run.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#312E81">
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 100 100' width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E %3Cdefs%3E %3ClinearGradient id='fv-bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366F1'/%3E%3Cstop offset='1' stop-color='%23312E81'/%3E%3C/linearGradient%3E %3ClinearGradient id='fv-gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FDE68A'/%3E%3Cstop offset='1' stop-color='%23F59E0B'/%3E%3C/linearGradient%3E %3C/defs%3E %3Crect width='100' height='100' rx='24' fill='url%28%23fv-bg%29'/%3E %3Ccircle cx='50' cy='50' r='34' fill='none' stroke='url%28%23fv-gold%29' stroke-width='6'/%3E %3Cg stroke='url%28%23fv-gold%29' stroke-width='4.5' stroke-linecap='round'%3E%3Cline x1='67.00' y1='50.00' x2='81.00' y2='50.00'/%3E%3Cline x1='62.02' y1='62.02' x2='71.92' y2='71.92'/%3E%3Cline x1='50.00' y1='67.00' x2='50.00' y2='81.00'/%3E%3Cline x1='37.98' y1='62.02' x2='28.08' y2='71.92'/%3E%3Cline x1='33.00' y1='50.00' x2='19.00' y2='50.00'/%3E%3Cline x1='37.98' y1='37.98' x2='28.08' y2='28.08'/%3E%3Cline x1='50.00' y1='33.00' x2='50.00' y2='19.00'/%3E%3Cline x1='62.02' y1='37.98' x2='71.92' y2='28.08'/%3E%3C/g%3E %3Ccircle cx='50' cy='50' r='16.5' fill='%23fff'/%3E %3Cpath d='M42.5 50.5 L48 56 L58 45' fill='none' stroke='%234338CA' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E %3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +50,7 @@
           <span aria-hidden="true">🌐</span>
           <span id="lang-toggle-label">हिन्दी</span>
         </button>
-        <a href="/stats" class="btn btn-header-action" style="text-decoration: none;" id="i18n-nav-stats" aria-label="View system stats">📊 Stats</a>
+        
         <button id="btn-open-manual-upload" type="button" class="btn btn-header-action" aria-label="Add custom notification PDF"><span id="i18n-nav-add-notif">＋ Add</span></button>
       </div>
     </div>
@@ -335,17 +343,18 @@
         <form id="profile-form" class="profile-grid">
           <div class="form-group">
             <label for="prof-name" id="i18n-prof-name-label">Full Name (as typed on application)</label>
-            <input type="text" id="prof-name" placeholder="e.g. Aarav Sharma" value="Aarav Sharma" required>
+            <input type="text" id="prof-name" placeholder="Your name as on the form" value="" required>
           </div>
           <div class="form-group">
             <label for="prof-dob" id="i18n-prof-dob-label">Date of Birth</label>
-            <input type="date" id="prof-dob" value="2008-05-15" required>
+            <input type="date" id="prof-dob" value="" required>
           </div>
           <div class="form-group">
             <label for="prof-class12" id="i18n-prof-class12-label">Class 12 Status / Passing Year</label>
             <select id="prof-class12">
+              <option value="" selected>Select</option>
               <option value="2027 (Appearing)">2027 (Appearing)</option>
-              <option value="2026" selected>2026</option>
+              <option value="2026">2026</option>
               <option value="2025">2025</option>
               <option value="2024 or earlier">2024 or earlier</option>
             </select>
@@ -353,7 +362,8 @@
           <div class="form-group">
             <label for="prof-category" id="i18n-prof-category-label">Reservation Category</label>
             <select id="prof-category">
-              <option value="General" selected>General</option>
+              <option value="" selected>Select</option>
+              <option value="General">General</option>
               <option value="GEN-EWS">GEN-EWS</option>
               <option value="OBC-NCL">OBC-NCL</option>
               <option value="SC">SC</option>
@@ -364,14 +374,15 @@
           <div class="form-group">
             <label for="prof-gender" id="i18n-prof-gender-label">Gender</label>
             <select id="prof-gender">
-              <option value="Male" selected>Male</option>
+              <option value="" selected>Select</option>
+              <option value="Male">Male</option>
               <option value="Female">Female</option>
               <option value="Third Gender / Other">Third Gender / Other</option>
             </select>
           </div>
           <div class="form-group">
             <label for="prof-reg-date" id="i18n-prof-reg-date-label">Registration Date with Body (if applicable)</label>
-            <input type="date" id="prof-reg-date" value="2026-09-10">
+            <input type="date" id="prof-reg-date" value="">
           </div>
           <div class="form-group">
             <label for="prof-lang" id="i18n-prof-lang-label">Preferred Answer Language</label>
@@ -574,12 +585,12 @@
           <div class="block-header">
             <span class="block-num" aria-hidden="true">1</span>
             <h3 id="block-apply-title" class="block-title">Can I Still Apply?</h3>
-            <span id="apply-status-tag" class="verdict-tag pass">
+            <span id="apply-status-tag" class="verdict-tag info">
               <span class="verdict-icon" aria-hidden="true">●</span>
-              <span class="verdict-text">OPEN</span>
+              <span class="verdict-text">—</span>
             </span>
           </div>
-          <p id="apply-status-msg" class="block-desc">Evaluating deadlines in Asia/Kolkata...</p>
+          <p id="apply-status-msg" class="block-desc">Pick an exam to see its deadline.</p>
           <div id="apply-citation-box" class="mini-citation"></div>
         </article>
 
@@ -1130,5 +1141,6 @@
   </footer>
 
   <script src="/static/app.js"></script>
+<footer class="site-footer"><a href="/stats">For judges: how SAARTHI performs</a></footer>
 </body>
 </html>

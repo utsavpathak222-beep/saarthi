@@ -425,6 +425,15 @@ document.addEventListener("DOMContentLoaded", () => {
       report_headline_pass: "Ready to submit",
       report_checking_headline: "Checking… {done} of {total} done",
       report_checking_label: "{done} of {total} checks completed",
+      report_checking_sub: "Each item is being checked against the official rules.",
+      pick_exam_first: "Pick an exam to see its deadline.",
+      elig_need_details_tag: "ADD DETAILS",
+      elig_need_details: "Add your name, date of birth, Class 12 status and category to check eligibility.",
+      elig_add_details: "Add my details",
+      pdf_page_label: "PDF page",
+      window_closed: "Window closed",
+      window_closes: "Open · closes {d}",
+      badge_unverified: "Read · not verified",
       report_sub_fail: "Fix these issues according to official notification rules before final submission.",
       report_sub_pass: "All checked items comply with official notification rules.",
       report_ring_label: "{passed} of {total} checks passed",
@@ -744,6 +753,15 @@ document.addEventListener("DOMContentLoaded", () => {
       report_headline_pass: "आवेदन सबमिट करने के लिए पूरी तरह तैयार",
       report_checking_headline: "जाँच जारी है… {total} में से {done} पूर्ण",
       report_checking_label: "{total} में से {done} जाँच पूरी हुई",
+      report_checking_sub: "हर चीज़ आधिकारिक नियमों से जाँची जा रही है।",
+      pick_exam_first: "अंतिम तिथि देखने के लिए परीक्षा चुनें।",
+      elig_need_details_tag: "विवरण जोड़ें",
+      elig_need_details: "पात्रता जाँचने के लिए अपना नाम, जन्मतिथि, 12वीं की स्थिति और श्रेणी जोड़ें।",
+      elig_add_details: "मेरा विवरण जोड़ें",
+      pdf_page_label: "PDF पृष्ठ",
+      window_closed: "आवेदन बंद",
+      window_closes: "खुला · {d} तक",
+      badge_unverified: "पढ़ा गया · सत्यापित नहीं",
       report_sub_fail: "अंतिम सबमिशन से पहले आधिकारिक नियमों के अनुसार इन त्रुटियों को सुधारें।",
       report_sub_pass: "सभी जांची गई शर्तें आधिकारिक अधिसूचना के अनुसार सही हैं।",
       report_ring_label: "{total} में से {passed} जाँच सफल",
@@ -1363,20 +1381,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {
       console.warn("Failed to parse saved applications:", e);
     }
-    // Seed with JEE Main 2027 by default
-    return [
-      {
-        id: "nta_jeemain2027",
-        title: "JEE Main 2027",
-        tag: "NTA",
-        status: "Checked",
-        deadline_date: "2026-11-22",
-        deadline_time: "23:50",
-        deadline_display: "22 Nov 2026, 23:50 IST",
-        source_file: "NTA_JEEMain2027_InformationBulletin.pdf",
-        page: 6
-      }
-    ];
+    return [];
   }
 
   function saveApplications(apps) {
@@ -2593,9 +2598,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (reportCardHeadline) {
         reportCardHeadline.textContent = t("report_checking_headline", { done: sampleFlowState.done, total: sampleFlowState.total });
       }
-      if (reportCardSub) {
-        reportCardSub.textContent = t("report_checking_label", { done: sampleFlowState.done, total: sampleFlowState.total });
-      }
+      if (reportCardSub) reportCardSub.textContent = t("report_checking_sub");
     } else {
       readinessReportCard.className = "readiness-report-card report-pass";
       if (reportCardIcon) reportCardIcon.textContent = "✓";
@@ -2604,12 +2607,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Update Readiness Ring
-    const passRatio = Math.round((passCount / totalChecks) * 100);
+    const stillChecking = sampleFlowState.active && sampleFlowState.done < sampleFlowState.total && failCount === 0;
+    const ringNum = stillChecking ? sampleFlowState.done : passCount;
+    const ringDen = stillChecking ? sampleFlowState.total : totalChecks;
+    const passRatio = Math.round((ringNum / ringDen) * 100);
     if (ringProgressBar) {
       ringProgressBar.setAttribute("stroke-dasharray", `${passRatio}, 100`);
     }
     if (ringTextVal) {
-      ringTextVal.textContent = `${passCount}/${totalChecks}`;
+      ringTextVal.textContent = `${ringNum}/${ringDen}`;
     }
     if (ringLabelText) {
       if (sampleFlowState.active && sampleFlowState.done < sampleFlowState.total && failCount === 0) {
@@ -2748,7 +2754,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (proofModalTitle) proofModalTitle.textContent = t("proof_modal_title");
     if (proofModalFile) proofModalFile.textContent = cleanFile;
-    if (proofModalPage) proofModalPage.textContent = `${t("page_label")} ${cleanPage}`;
+    if (proofModalPage) proofModalPage.textContent = `${t("pdf_page_label")} ${cleanPage}`;
 
     if (proofQuoteCallout && proofQuoteText) {
       if (cleanQuote && cleanQuote !== "Official rule not found in this notification" && cleanQuote !== "इस अधिसूचना में आधिकारिक नियम नहीं मिला") {
@@ -3077,12 +3083,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (profName) profName.value = "RAHUL K SHARMA";
     if (profDob) profDob.value = "2008-08-14";
-    if (profClass12) profClass12.value = "appearing";
-    if (profCategory) profCategory.value = "GEN";
+    if (profClass12) profClass12.value = "2027 (Appearing)";
+    if (profCategory) profCategory.value = "General";
     if (profGender) profGender.value = "Male";
 
     // 3. Reveal 3-panel pipeline section & initialize flow state
     sampleFlowState = { active: true, done: 0, total: 6 };
+    if (currentEligibilityAbort) currentEligibilityAbort.abort();
     window._saarthiLastTotalSec = 0;
     if (readinessPipelineSection) {
       readinessPipelineSection.style.display = "block";
@@ -3507,6 +3514,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? `${uName}, ${remainingFails} समस्याएँ आपके फ़ॉर्म को खारिज कर सकती हैं। आइए इन्हें साथ मिलकर ठीक करें।`
         : `${uName}, ${remainingFails} things will get your form rejected. Let's fix them together.`;
       enqueueNarration(alertMsg, "alert", 2500);
+      if (readinessReportCard) readinessReportCard.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       if (reportCardHeadline) {
         reportCardHeadline.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3616,6 +3624,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (countReady) countReady.textContent = readyCount;
   }
 
+  // Closing date from free-text windows like "3-16 Nov 2026" or "24 Oct-22 Nov 2026 (Session 1)".
+  function parseWindowClose(w) {
+    if (!w) return null;
+    const m = /(?:-|\bto )\s*(\d{1,2})(?:\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*)?(?:\s+(\d{4}))?/.exec(w);
+    if (!m) return null;
+    const rest = w.slice(m.index);
+    const mon = m[2] || (rest.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/) || [])[1];
+    const yr = m[3] || (rest.match(/(20\d\d)/) || [])[1];
+    if (!mon || !yr) return null;
+    const mi = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(mon) + 1;
+    return new Date(`${yr}-${String(mi).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}T23:59:00+05:30`);
+  }
+
   function renderCatalogCards() {
     if (!catalogCardsContainer) return;
 
@@ -3646,14 +3667,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const currentSelectedId = selectExam ? selectExam.value : "";
 
+    const winOf = (it) => {
+      const closes = parseWindowClose(it.apply_window);
+      if (!closes) return { closed: false, closes: null };
+      return { closed: closes.getTime() < Date.now(), closes };
+    };
+    const verifiedOf = (it) => {
+      const ex = (allExams || []).find(e => e.id === it.id);
+      return ex ? (ex.verified_count || 0) : null;
+    };
+    const rank = (it) => {
+      if (winOf(it).closed) return 4;
+      if (it.badge === "ready") return verifiedOf(it) === 0 ? 1 : 0;
+      if (it.badge === "auto" || it.badge === "manual_upload") return 2;
+      return 3;
+    };
+    items = items.map((it, i) => ({ it, i })).sort((a, b) => (rank(a.it) - rank(b.it)) || (a.i - b.i)).map(x => x.it);
+
     catalogCardsContainer.innerHTML = items.map(item => {
       const isSelected = item.id === currentSelectedId;
       const bType = item.badge || "none";
+      const win = winOf(item);
+      const unverified = bType === "ready" && verifiedOf(item) === 0;
+      const winChip = win.closed
+        ? `<span class="catalog-window-chip closed">${t("window_closed")}</span>`
+        : (win.closes && bType !== "none" ? `<span class="catalog-window-chip open">${t("window_closes", { d: win.closes.toLocaleDateString(currentLang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) })}</span>` : "");
       let badgeHtml = "";
       let actionHtml = "";
 
       if (bType === "ready") {
-        badgeHtml = `<span class="catalog-badge badge-ready"><span aria-hidden="true">✓</span> ${t("badge_ready")}</span>`;
+        badgeHtml = unverified
+          ? `<span class="catalog-badge badge-auto"><span aria-hidden="true">!</span> ${t("badge_unverified")}</span>`
+          : `<span class="catalog-badge badge-ready"><span aria-hidden="true">✓</span> ${t("badge_ready")}</span>`;
         actionHtml = `
           <button type="button" class="btn btn-primary btn-select-catalog-exam" data-id="${escapeHtml(item.id)}" aria-label="Open Checklist for ${escapeHtml(item.name || item.id)}">
             <span aria-hidden="true">📋</span> ${t("btn_open_checklist")}
@@ -3695,6 +3740,7 @@ document.addEventListener("DOMContentLoaded", () => {
               ${badgeHtml}
             </div>
             <div class="catalog-item-body">${escapeHtml(item.body || '')}</div>
+            ${winChip}
             <div class="catalog-item-cycle">Cycle: ${escapeHtml(item.cycle || '2026-27')}</div>
             ${item.apply_window ? `<div class="catalog-item-cycle">Window: ${escapeHtml(item.apply_window)}</div>` : ''}
           </div>
@@ -4009,6 +4055,16 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSelectedExamMeta();
   }
 
+  (function watchProfile() {
+    const form = document.getElementById("profile-form");
+    if (!form) return;
+    let tmr = null;
+    form.addEventListener("change", () => {
+      clearTimeout(tmr);
+      tmr = setTimeout(() => { if (selectExam && selectExam.value) checkEligibilityProgressive(); }, 400);
+    });
+  })();
+
   selectExam.addEventListener("change", () => {
     openExamChecklistView(selectExam.value);
   });
@@ -4037,7 +4093,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================================
   async function loadReadinessCard() {
     const examId = selectExam.value;
-    if (!examId) return;
+    if (!examId) {
+      if (applyStatusMsg) applyStatusMsg.textContent = t("pick_exam_first");
+      if (eligibilityLoading) eligibilityLoading.style.display = "none";
+      if (eligibilityStatusTag) {
+        eligibilityStatusTag.className = "verdict-tag info";
+        eligibilityStatusTag.innerHTML = `<span class="verdict-icon" aria-hidden="true">●</span><span class="verdict-text">—</span>`;
+      }
+      return;
+    }
 
     checkedDocs = {};
     updateUploadBanner();
@@ -4144,9 +4208,37 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Progressive Eligibility Checker
+  function profileIsFilled() {
+    const p = getProfileData();
+    return !!(p.name && p.dob && p.class12_year && p.category);
+  }
+
   async function checkEligibilityProgressive() {
     const examId = selectExam.value;
     if (!examId) return;
+    if (sampleFlowState && sampleFlowState.active) return;
+    if (!profileIsFilled()) {
+      if (currentEligibilityAbort) currentEligibilityAbort.abort();
+      eligibilityLoading.style.display = "none";
+      eligibilityError.style.display = "none";
+      eligibilityResult.style.display = "block";
+      eligibilityStatusTag.className = "verdict-tag info";
+      eligibilityStatusTag.innerHTML = `<span class="verdict-icon" aria-hidden="true">✎</span><span class="verdict-text">${escapeHtml(t("elig_need_details_tag"))}</span>`;
+      const ex = document.getElementById("eligibility-explanation");
+      if (ex) ex.innerHTML = `${escapeHtml(t("elig_need_details"))} <a href="#profile-details" id="link-open-profile">${escapeHtml(t("elig_add_details"))}</a>`;
+      const lk = document.getElementById("link-open-profile");
+      if (lk) lk.addEventListener("click", (e) => {
+        e.preventDefault();
+        const pd = document.getElementById("profile-details");
+        if (pd) {
+          pd.open = true;
+          pd.scrollIntoView({ behavior: "smooth", block: "center" });
+          const n = document.getElementById("prof-name");
+          if (n) n.focus({ preventScroll: true });
+        }
+      });
+      return;
+    }
 
     eligibilityLoading.style.display = "flex";
     eligibilityResult.style.display = "none";
@@ -4987,12 +5079,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getProfileData() {
     return {
-      name: (document.getElementById("prof-name") || {}).value || "Aarav Sharma",
-      dob: (document.getElementById("prof-dob") || {}).value || "2008-05-15",
-      class12_year: (document.getElementById("prof-class12") || {}).value || "2026",
-      category: (document.getElementById("prof-category") || {}).value || "General",
-      gender: (document.getElementById("prof-gender") || {}).value || "Male",
-      registration_date: (document.getElementById("prof-reg-date") || {}).value || "2026-09-10",
+      name: (document.getElementById("prof-name") || {}).value || "",
+      dob: (document.getElementById("prof-dob") || {}).value || "",
+      class12_year: (document.getElementById("prof-class12") || {}).value || "",
+      category: (document.getElementById("prof-category") || {}).value || "",
+      gender: (document.getElementById("prof-gender") || {}).value || "",
+      registration_date: (document.getElementById("prof-reg-date") || {}).value || "",
       preferred_language: (document.getElementById("prof-lang") || {}).value || (currentLang === "hi" ? "Hindi" : "English"),
     };
   }

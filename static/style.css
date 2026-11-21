@@ -4370,3 +4370,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .wm-chariot .flag-i::after, .wm-chariot .wm-base path, .wm-chariot .wm-wheel { animation: none !important; }
 }
+
+/* Batch 20: brand font on controls, readable check labels, window chips, footer */
+button, input, select, textarea { font: inherit; }
+.process-check-name div:first-child { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.25; }
+.report-issues-list, .report-issues-list * { overflow-wrap: anywhere; }
+.select-exam-box, #btn-refresh-exams-top { display: none !important; }
+.catalog-window-chip { display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.catalog-window-chip.open { background: #ECFDF5; color: #047857; }
+.catalog-window-chip.closed { background: #F1F5F9; color: #64748B; }
+.site-footer { text-align: center; padding: 28px 16px 40px; font-size: 13px; }
+.site-footer a { color: #64748B; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) {
+  .btn-header-action, #btn-lang-toggle { min-height: 40px; }
+}

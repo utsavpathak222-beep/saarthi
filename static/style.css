@@ -4237,3 +4237,24 @@ body {
 .hero-dark-card .hero-sub { color: #cbd5e1; font-size: clamp(14px, 1.6vw, 16.5px); margin: 0 0 14px; max-width: 860px; }
 .hero-dark-card .hero-pill-tag { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: #e2e8f0; }
 @media (max-width: 480px) { .hero-dark-card .hero-headline { font-size: 21px; margin-top: 10px; } .hero-dark-card .hero-sub { font-size: 14px; } }
+
+/* Hero layout: the hero's wrapper classes had no rules of their own, so blocks sat flush against each other. */
+.hero-dark-container { display: flex; flex-direction: column; position: relative; z-index: 2; }
+.hero-dark-card .hero-pill-tag { align-self: flex-start; }
+.hero-dark-card .hero-headline { margin: 18px 0 10px; line-height: 1.18; letter-spacing: -0.3px; }
+.hero-dark-card .hero-sub { margin: 0 0 26px; line-height: 1.6; }
+.hero-mascot-speech-wrap { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; }
+.hero-mascot-speech-wrap .saarthi-mascot { width: 92px; height: 92px; }
+.hero-mascot-speech-wrap .saarthi-speech-bubble { flex: 1 1 auto; min-width: 0; }
+.hero-actions-center { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 26px; }
+.hero-secondary-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-dark-card .hero-steps-strip { margin: 0 0 16px; }
+.hero-dark-card .hero-live-line { margin: 0; }
+@media (max-width: 640px) {
+  .hero-mascot-speech-wrap { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+  .hero-mascot-speech-wrap .saarthi-mascot { width: 68px; height: 68px; }
+  .hero-mascot-speech-wrap .saarthi-speech-bubble { width: 100%; }
+  .hero-dark-card .hero-sub { margin-bottom: 20px; }
+  .hero-actions-center { align-items: stretch; margin-bottom: 20px; }
+  .hero-secondary-row > .btn { flex: 1 1 0; justify-content: center; }
+}

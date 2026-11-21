@@ -602,18 +602,18 @@
               <h3 id="block-eligibility-title" class="block-title">Am I Eligible to Apply?</h3>
             </div>
             <span id="eligibility-status-tag" class="verdict-tag info">
-              <span class="verdict-icon" aria-hidden="true">⏳</span>
-              <span class="verdict-text">EVALUATING</span>
+              <span class="verdict-icon" aria-hidden="true">●</span>
+              <span class="verdict-text">—</span>
             </span>
           </div>
 
           <div id="eligibility-content">
-            <div id="eligibility-loading" class="inline-loader" role="status" aria-live="polite">
+            <div id="eligibility-loading" class="inline-loader" role="status" aria-live="polite" style="display: none;">
               <div class="spinner-small" aria-hidden="true"></div>
               <span id="i18n-eligibility-loading">Checking your eligibility against the official rules...</span>
             </div>
-            <div id="eligibility-result" style="display: none;">
-              <p id="eligibility-explanation" class="block-desc"></p>
+            <div id="eligibility-result">
+              <p id="eligibility-explanation" class="block-desc">Pick an exam to check eligibility.</p>
               <div id="eligibility-citation-card" class="citation-card mt-8"></div>
             </div>
             <div id="eligibility-error" class="alert alert-error mt-8" style="display: none;" role="alert">

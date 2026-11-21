@@ -4384,3 +4384,4 @@ button, input, select, textarea { font: inherit; }
 @media (max-width: 480px) {
   .btn-header-action, #btn-lang-toggle { min-height: 40px; }
 }
+.citation-card:empty, .mini-citation:empty { display: none !important; }

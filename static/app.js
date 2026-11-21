@@ -4224,6 +4224,8 @@ document.addEventListener("DOMContentLoaded", () => {
       eligibilityResult.style.display = "block";
       eligibilityStatusTag.className = "verdict-tag info";
       eligibilityStatusTag.innerHTML = `<span class="verdict-icon" aria-hidden="true">✎</span><span class="verdict-text">${escapeHtml(t("elig_need_details_tag"))}</span>`;
+      const cc = document.getElementById("eligibility-citation-card");
+      if (cc) cc.innerHTML = "";
       const ex = document.getElementById("eligibility-explanation");
       if (ex) ex.innerHTML = `${escapeHtml(t("elig_need_details"))} <a href="#profile-details" id="link-open-profile">${escapeHtml(t("elig_add_details"))}</a>`;
       const lk = document.getElementById("link-open-profile");
@@ -4942,6 +4944,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch("/api/exams");
       if (!res.ok) throw new Error("Could not load registered exams");
       allExams = await res.json();
+      if (catalogCardsContainer && catalogData && (catalogData.exams || catalogData.jobs)) renderCatalogCards();
 
       if (examsLoading) examsLoading.style.display = "none";
       if (!allExams || allExams.length === 0) {

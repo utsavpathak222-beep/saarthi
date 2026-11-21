@@ -4279,3 +4279,76 @@ body {
 @media (max-width: 640px) {
   .report-issues-list { max-height: 480px; }
 }
+
+
+/* ===== Visual refresh: display type, logo lockup, softer surfaces ===== */
+:root { --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif; }
+body {
+  background:
+    radial-gradient(1100px 520px at 8% -8%, rgba(99, 102, 241, 0.11), transparent 62%),
+    radial-gradient(900px 460px at 96% -4%, rgba(245, 158, 11, 0.10), transparent 60%),
+    #f6f7fb;
+}
+.app-header {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: none;
+}
+.brand { flex-direction: row; align-items: center; gap: 12px; }
+.brand-mark { width: 42px; height: 42px; flex-shrink: 0; border-radius: 11px; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.32); }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
+.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 27px;
+  letter-spacing: -0.6px;
+  line-height: 1;
+  background: linear-gradient(92deg, #1E1B4B 0%, #4338CA 55%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin: 0;
+}
+.brand-tagline {
+  font-family: 'Instrument Serif', 'Noto Sans Devanagari', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 16px;
+  letter-spacing: 0.1px;
+  color: #B45309;
+  margin: 3px 0 0;
+  line-height: 1.1;
+}
+.hero-dark-card .hero-headline,
+.section-title, .tile-title, .panel-title, .report-card-headline, .drawer-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.4px;
+}
+.hero-dark-card .hero-headline { font-weight: 700; letter-spacing: -0.8px; line-height: 1.12; }
+.hero-dark-card {
+  background:
+    radial-gradient(520px 260px at 92% -6%, rgba(245, 158, 11, 0.20), transparent 62%),
+    radial-gradient(640px 360px at -4% 112%, rgba(99, 102, 241, 0.38), transparent 62%),
+    linear-gradient(160deg, #161c43 0%, #0b1020 70%);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px -24px rgba(30, 27, 75, 0.55);
+}
+.card { border-radius: 18px; border-color: rgba(15, 23, 42, 0.07); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.10); }
+.saarthi-mascot .eye-pupil { transform-box: fill-box; transform-origin: center; }
+.hero-mascot-speech-wrap .saarthi-mascot { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35)); }
+.floating-mascot-icon { width: 50px; height: 50px; }
+.btn-floating-saarthi { background: #ffffff; border: 2px solid #FCD34D; }
+@media (max-width: 480px) {
+  .brand { flex-direction: row !important; align-items: center !important; gap: 9px !important; }
+  .brand-mark { width: 34px !important; height: 34px !important; border-radius: 9px; }
+  .brand-title { font-size: 22px !important; }
+  .brand-tagline { font-size: 12.5px !important; white-space: nowrap !important; }
+  #btn-open-manual-upload { display: none !important; }
+}
+@media (max-width: 360px) {
+  .brand-title { font-size: 20px !important; }
+  .brand-tagline { font-size: 11.5px !important; }
+}

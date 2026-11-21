@@ -361,9 +361,9 @@ document.addEventListener("DOMContentLoaded", () => {
       hero_step_2: "2 · Checked against the official notification",
       hero_step_3: "3 · What to fix, with the page as proof",
       // Stepper
-      stepper_stage_1: "1 Input",
-      stepper_stage_2: "2 Check",
-      stepper_stage_3: "3 Result",
+      stepper_stage_1: "Input",
+      stepper_stage_2: "Check",
+      stepper_stage_3: "Result",
       // 3 Pipeline Panels
       panel_1_title: "What you gave us",
       panel_1_sub: "Your uploaded documents and typed details",
@@ -680,9 +680,9 @@ document.addEventListener("DOMContentLoaded", () => {
       hero_step_2: "2 · आधिकारिक अधिसूचना से जाँच",
       hero_step_3: "3 · क्या सुधारना है, पृष्ठ के प्रमाण के साथ",
       // Stepper
-      stepper_stage_1: "1 इनपुट",
-      stepper_stage_2: "2 जाँच",
-      stepper_stage_3: "3 परिणाम",
+      stepper_stage_1: "इनपुट",
+      stepper_stage_2: "जाँच",
+      stepper_stage_3: "परिणाम",
       // 3 Pipeline Panels
       panel_1_title: "आपने क्या दिया",
       panel_1_sub: "आपके अपलोड किए गए दस्तावेज़ और विवरण",

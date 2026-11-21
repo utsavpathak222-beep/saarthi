@@ -4258,3 +4258,24 @@ body {
   .hero-actions-center { align-items: stretch; margin-bottom: 20px; }
   .hero-secondary-row > .btn { flex: 1 1 0; justify-content: center; }
 }
+
+/* Result panel: cap the issue list so the panel stays close to the other two; it scrolls inside. */
+.report-issues-list {
+  max-height: 560px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  /* scroll shadows: show a soft edge only where more content is hidden */
+  background:
+    linear-gradient(#fff 30%, rgba(255,255,255,0)) top / 100% 24px no-repeat local,
+    linear-gradient(rgba(255,255,255,0), #fff 70%) bottom / 100% 24px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(15,23,42,.14), transparent) top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(15,23,42,.14), transparent) bottom / 100% 10px no-repeat scroll;
+}
+.report-issues-list::-webkit-scrollbar { width: 6px; }
+.report-issues-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+@media (max-width: 640px) {
+  .report-issues-list { max-height: 480px; }
+}

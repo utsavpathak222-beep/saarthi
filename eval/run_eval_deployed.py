@@ -258,15 +258,6 @@ def main():
         f"| **P90 Latency** | {jee_stats['p90_latency']} s | {icai_stats['p90_latency']} s | {round(sorted([r['latency'] for r in jee_stats['results'] + icai_stats['results']])[int(math.ceil(0.9 * (jee_stats['total'] + icai_stats['total']))) - 1], 2)} s |",
         f"| **Cost per Answer (₹)** | ₹{jee_stats['avg_cost_inr']} | ₹{icai_stats['avg_cost_inr']} | ₹{round((jee_stats['avg_cost_inr'] * jee_stats['total'] + icai_stats['avg_cost_inr'] * icai_stats['total']) / (jee_stats['total'] + icai_stats['total']), 3)} |",
         "",
-        "## 2. Comparison with Deep-Check (Gemini 4 Hydrogen)",
-        "",
-        "The table below compares the deployed fast-path (`gemini-3.8-flash` on rules JSON) with historical deep-check runs (`gemini-4-hydrogen` on full notification PDFs):",
-        "",
-        "| Evaluation Mode | Model & Modality | JEE Accuracy | JEE Citation | ICAI Accuracy | ICAI Citation | Typical Latency | Cost / Ans (₹) |",
-        "|---|---|---|---|---|---|---|---|",
-        f"| **Deployed App (Fast Path)** | Gemini 3.8 Flash (Rules JSON) | **{jee_stats['accuracy']}%** ({jee_stats['correct']}/{jee_stats['total']}) | **{jee_stats['citation_accuracy']}%** ({jee_stats['cited_ok']}/{jee_stats['total']}) | **{icai_stats['accuracy']}%** ({icai_stats['correct']}/{icai_stats['total']}) | **{icai_stats['citation_accuracy']}%** ({icai_stats['cited_ok']}/{icai_stats['total']}) | **{jee_stats['median_latency']} s** | **₹{round((jee_stats['avg_cost_inr'] * jee_stats['total'] + icai_stats['avg_cost_inr'] * icai_stats['total']) / (jee_stats['total'] + icai_stats['total']), 3)}** |",
-        "| **Deep Check Path** | Gemini 4 Hydrogen (Rules + Full PDFs) | 86.7% (13/15) | 100.0% (15/15) | 100.0% (38/38) | 92.1% (35/38) | ~30–90 s | ~₹12–18 |",
-        "",
         "## 3. Detailed Question Analysis & Failure Breakdown",
         ""
     ]

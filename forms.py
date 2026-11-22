@@ -404,3 +404,99 @@ async def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
         fills.append({"index": f.index, "key": key, "value": value})
     log_event("autofill_run", user["uid"], exam_id=req.exam_id, filled=len(fills), fields=len(req.fields))
     return {"fills": fills, "skipped": skipped, "seconds": round(time.time() - t0, 2)}
+
+
+# ---------- Eligibility, fee and deadline check (cited) ----------
+
+CHECK_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "verdict": {"type": "STRING", "enum": ["eligible", "not_eligible", "check"]},
+        "reasons": {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {
+            "text": {"type": "STRING", "description": "One plain sentence about this student, e.g. 'You are appearing in Class 12 in 2027, which is allowed.'"},
+            "ok": {"type": "BOOLEAN"},
+            "rule_index": {"type": "INTEGER", "description": "Index into the RULES list this sentence relies on, or -1."}},
+            "required": ["text", "ok", "rule_index"]}},
+        "fee_index": {"type": "INTEGER", "description": "Index into the FEES list that applies to this student, or -1 if unclear."},
+        "fee_note": {"type": "STRING", "description": "Short note on why that fee row applies, or what is unclear."},
+    },
+    "required": ["verdict", "reasons", "fee_index", "fee_note"],
+}
+_check_cache: dict[str, dict] = {}
+
+
+def _cite(item: dict) -> dict:
+    return {k: item.get(k) for k in ("source", "page", "quote", "verified")}
+
+
+def _deadline(exam: dict) -> Optional[dict]:
+    today = datetime.utcnow().date().isoformat()
+    upcoming = [k for k in exam.get("key_dates") or [] if k.get("kind") == "apply" and (k.get("end") or "") >= today]
+    if not upcoming:
+        return None
+    k = sorted(upcoming, key=lambda x: x.get("end"))[0]
+    days = (datetime.strptime(k["end"], "%Y-%m-%d").date() - datetime.utcnow().date()).days
+    return {"event": k.get("event"), "end": k.get("end"), "time": k.get("time"), "days_left": days, **_cite(k)}
+
+
+@router.get("/api/forms/{exam_id}/check")
+async def eligibility_check(exam_id: str, user: dict = Depends(current_user)):
+    snap = db().collection("exams").document(exam_id).get()
+    if not snap.exists:
+        raise HTTPException(status_code=404, detail="Exam not found.")
+    exam = snap.to_dict()
+    us = db().collection("users").document(user["uid"]).get()
+    profile = (us.to_dict() or {}).get("profile", {}) if us.exists else {}
+    keys = ("dob", "gender", "category", "pwd", "nationality", "class12_status", "class12_year", "class12_percent",
+            "class10_year", "grad_degree", "grad_year", "grad_percent")
+    facts = {k: profile.get(k) for k in keys if profile.get(k)}
+    rules = exam.get("eligibility") or []
+    fees = exam.get("fees") or []
+    cache_key = f"{exam_id}:{exam.get('version')}:{json.dumps(facts, sort_keys=True)}"
+    if cache_key not in _check_cache:
+        if not facts.get("dob") and not facts.get("class12_status"):
+            raise HTTPException(status_code=409, detail="Add your date of birth and education to your profile first.")
+        age = age_on(facts.get("dob", ""))
+        prompt = (
+            f"Exam: {exam.get('exam')} ({exam.get('body')}). Today: {datetime.utcnow().date().isoformat()}.\n"
+            f"Student facts (from their profile): {json.dumps(facts)}; age today: {age}.\n\n"
+            "RULES (eligibility, from the official notification):\n"
+            + "\n".join(f"[{i}] ({r.get('kind')}) {r.get('rule')}" for i, r in enumerate(rules))
+            + "\n\nFEES:\n" + "\n".join(f"[{i}] {f.get('item')} | {f.get('category')} | Rs {f.get('amount_inr')}"
+                                       f"{' | ' + f['note'] if f.get('note') else ''}" for i, f in enumerate(fees))
+            + "\n\nDecide whether this student meets each eligibility rule using ONLY the rules above and the facts "
+              "given. If a needed fact is missing, or a rule depends on something not in the facts (for example the "
+              "age limit's cut-off date or attempts already used), say what to check and use verdict 'check'. "
+              "Never invent a rule. Pick the one fee row for this student's category and gender for the main paper "
+              "at centres in India.")
+        t0 = time.time()
+        resp = None
+        for attempt in range(2):
+            try:
+                resp = client().models.generate_content(
+                    model=MAP_MODEL, contents=[prompt],
+                    config=types.GenerateContentConfig(temperature=0, response_mime_type="application/json",
+                                                       response_schema=CHECK_SCHEMA,
+                                                       thinking_config=types.ThinkingConfig(thinking_level="LOW")))
+                break
+            except Exception as e:
+                logger.warning(f"eligibility attempt {attempt + 1} failed: {e}")
+        if resp is None:
+            raise HTTPException(status_code=503, detail="Could not run the check right now. Try again in a moment.")
+        _usage("eligibility_check", exam_id, resp, time.time() - t0, MAP_MODEL)
+        _check_cache[cache_key] = json.loads(resp.text)
+    out = _check_cache[cache_key]
+    reasons = []
+    for r in out.get("reasons", []):
+        i = r.get("rule_index", -1)
+        cite = _cite(rules[i]) if 0 <= i < len(rules) else None
+        reasons.append({"text": r.get("text"), "ok": r.get("ok"), "rule": rules[i].get("rule") if cite else None, "cite": cite})
+    fi = out.get("fee_index", -1)
+    fee = None
+    if 0 <= fi < len(fees):
+        f = fees[fi]
+        fee = {"amount_inr": f.get("amount_inr"), "item": f.get("item"), "category": f.get("category"),
+               "note": out.get("fee_note"), "cite": _cite(f)}
+    log_event("eligibility_checked", user["uid"], exam_id=exam_id, verdict=out.get("verdict"))
+    return {"exam_id": exam_id, "verdict": out.get("verdict"), "reasons": reasons, "fee": fee,
+            "fee_note": out.get("fee_note"), "deadline": _deadline(exam)}

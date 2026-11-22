@@ -100,3 +100,9 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
   .pf-print-only { display: block; }
   .pf-proof { color: #444; }
 }
+
+.pf-check h2 { margin-top: 0; }
+.pf-reasons { margin: 10px 0; padding-left: 20px; }
+.pf-reasons li { margin: 6px 0; }
+.pf-reasons li.warn::marker { color: #B45309; }
+.pf-reasons li.ok::marker { color: #15803D; }

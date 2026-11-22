@@ -49,6 +49,7 @@
     $("pf-print-note").textContent = "Fill sheet printed from SAARTHI on " + new Date().toLocaleDateString("en-IN") + ". Type these values on the official site. Check each against your certificates.";
     if (data.official_site) { $("btn-official").href = data.official_site; $("btn-official").hidden = false; }
 
+    if (data.signed_in) loadCheck();
     $("pf-sections").innerHTML = data.sections.map((sec) =>
       `<section class="acct-card pf-section"><h2>${esc(sec.title)}</h2>${sec.fields.map(row).join("")}</section>`).join("");
 
@@ -66,6 +67,28 @@
         <div class="pf-value ${u.status === "saved" ? "" : "manual"}">${(UP[u.status] || UP.needed)()}</div>
         <div></div></div>`; }).join("");
     }
+  }
+
+  async function loadCheck() {
+    const box = $("pf-check");
+    box.hidden = false;
+    box.innerHTML = '<h2>Eligibility, fee and deadline</h2><p class="acct-loading">Checking your profile against the official rules…</p>';
+    let c;
+    try { c = await SA.api("/api/forms/" + encodeURIComponent(examId) + "/check"); }
+    catch (err) { box.innerHTML = `<h2>Eligibility, fee and deadline</h2><p class="acct-err">${esc(err.message)}</p>`; return; }
+    const V = { eligible: ["ok", "You look eligible"], not_eligible: ["bad", "You may not be eligible"], check: ["warn", "Check these points"] };
+    const [cls, head] = V[c.verdict] || V.check;
+    const reasons = (c.reasons || []).map((r) => `<li class="${r.ok ? "ok" : "warn"}">${esc(r.text)}${r.cite ? proofLink(r.cite) : ""}</li>`).join("");
+    const fee = c.fee
+      ? `<p><b>Your fee: ₹${esc(c.fee.amount_inr)}</b> <span class="acct-fine">(${esc(c.fee.item)}, ${esc(c.fee.category)})</span>${proofLink(c.fee.cite)}</p>`
+      : `<p><b>Fee:</b> ${esc(c.fee_note || "Check the fee table on the official site.")}</p>`;
+    const d = c.deadline;
+    const dl = d
+      ? `<p><b>Apply by ${esc(new Date(d.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</b>${d.time ? " " + esc(d.time) : ""} <span class="acct-pill ${d.days_left <= 7 ? "bad" : "ok"}">${d.days_left === 0 ? "Closes today" : d.days_left + " day" + (d.days_left === 1 ? "" : "s") + " left"}</span>${proofLink(d)}</p>`
+      : `<p class="acct-fine">No open application window found in the notification.</p>`;
+    box.innerHTML = `<h2>Eligibility, fee and deadline</h2>
+      <p><span class="acct-pill ${cls}">${head}</span></p><ul class="pf-reasons">${reasons}</ul>${fee}${dl}
+      <p class="acct-fine">Based on your profile and the rules quoted from the official notification. Confirm on the official site.</p>`;
   }
 
   document.addEventListener("click", async (e) => {

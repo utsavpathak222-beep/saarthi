@@ -24,7 +24,7 @@ from google.genai import types
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("saarthi.eval")
 
-APP_URL = "https://saarthi-321232997426.asia-south1.run.app/api/ask"
+APP_URL = os.environ.get("SAARTHI_EVAL_URL", "https://saarthi-321232997426.asia-south1.run.app/api/ask")
 PROJECT_ID = "saarthi-buildathon-2026"
 JUDGE_MODEL = "gemini-3.1-pro-preview"
 

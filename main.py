@@ -227,7 +227,7 @@ async def get_ingest_status(job_id: str):
 
 
 @app.get("/api/catalog")
-async def get_catalog_api():
+def get_catalog_api():
     """Returns all catalog entries grouped into Exams and Government jobs with computed badge status."""
     try:
         return get_grouped_catalog()
@@ -237,7 +237,7 @@ async def get_catalog_api():
 
 
 @app.post("/api/catalog/{catalog_id}/ingest", dependencies=[Depends(limit("ingest", 4, 3600))])
-async def ingest_catalog_endpoint(catalog_id: str):
+def ingest_catalog_endpoint(catalog_id: str):
     """
     On-demand ingest for a catalog entry with strict HTTPS certificate verification.
     If download fails, switches entry to 'manual_upload' and raises error.
@@ -334,7 +334,7 @@ async def upload_and_ingest_endpoint(
 
 
 @app.get("/api/stats")
-async def get_stats_api():
+def get_stats_api():
     """Returns system stats: ready exams vs catalog total, rules, verified %, answers served, latency, tokens, cost."""
     try:
         return get_system_stats()
@@ -344,7 +344,7 @@ async def get_stats_api():
 
 
 @app.post("/api/status")
-async def get_status_post(req: StatusRequest):
+def get_status_post(req: StatusRequest):
     """
     Returns the Form Readiness Checklist in pure code (<50ms):
     can_apply, documents_checklist, form_traps, deadlines, and banner.
@@ -360,7 +360,7 @@ async def get_status_post(req: StatusRequest):
 
 
 @app.get("/api/status/{exam_id}")
-async def get_status_get(exam_id: str):
+def get_status_get(exam_id: str):
     """GET variant of /api/status for convenience and instant curl queries."""
     try:
         return build_status_summary(exam_id)
@@ -510,7 +510,7 @@ async def page_image_endpoint(
 
 
 @app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120))])
-async def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
+def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
     """
     Answers student questions using the rules JSON and/or official PDFs.
     Fast path: gemini-3.8-flash on rules JSON only.
@@ -536,7 +536,7 @@ async def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0
 
 
 @app.get("/api/exams")
-async def list_exams():
+def list_exams():
     """Lists all ingested exams from Firestore."""
     try:
         db = firestore.Client(project=PROJECT_ID)
@@ -564,7 +564,7 @@ async def list_exams():
 
 
 @app.get("/api/exams/{exam_id}")
-async def get_exam(exam_id: str):
+def get_exam(exam_id: str):
     """Returns the full rules document for an exam."""
     try:
         db = firestore.Client(project=PROJECT_ID)
@@ -630,7 +630,8 @@ if os.path.exists(static_dir):
 
     for _route, _file in (("/me", "me.html"), ("/form", "form.html"),
                           ("/demo-portal", "demo-portal.html"), ("/institute", "institute.html"),
-                          ("/privacy", "privacy.html")):
+                          ("/privacy", "privacy.html"),
+                          ("/how-it-works", "how.html"), ("/about", "how.html")):
         app.add_api_route(_route, _page(_file), methods=["GET"], include_in_schema=False)
 
     @app.get("/stats")

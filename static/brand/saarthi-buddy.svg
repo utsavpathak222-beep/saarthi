@@ -1,4 +1,5 @@
 <svg viewBox="0 0 100 100"  xmlns="http://www.w3.org/2000/svg">
+  <style>.eyes-happy,.brow-worried,.mouth-thinking,.mouth-alert,.mouth-happy,.m-sparkles{display:none}</style>
   <defs>
     <radialGradient id="bb-shell" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EEEBFF"/><stop offset=".8" stop-color="#B9B1F0"/><stop offset="1" stop-color="#7D73C9"/></radialGradient>
     <radialGradient id="bb-body" cx=".4" cy=".25" r=".9"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#DCD7FA"/><stop offset="1" stop-color="#8A80D2"/></radialGradient>

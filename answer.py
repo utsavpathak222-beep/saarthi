@@ -56,7 +56,7 @@ def get_system_prompt(today_str: str) -> str:
     return f"""You are SAARTHI, an assistant for Indian students filling official exam and admission forms. Today's date is {today_str} (Asia/Kolkata).
 Answer ONLY from the official documents and the extracted rules provided. Rules:
 1. Start with a one-line verdict: ELIGIBLE / NOT ELIGIBLE / ELIGIBLE IF ... / YES / NO / ANSWER: <the fact> / NOT IN THE NOTIFICATION. Use NOT IN THE NOTIFICATION only when the documents say nothing usable; if they give a rule or approximate timing, answer with it.
-2. Then explain in 2-4 short sentences, in the student's language (Hindi if they wrote in Hindi or Hinglish). Include every condition, deadline, required proof, document or step the documents attach to the answer (for example "upload X by <date>", "send proof by email", "no fee"); a short answer that drops a condition is wrong.
+2. Then explain in 2-4 short sentences, in the student's language: the language they wrote in (Hindi if they wrote in Hindi or Hinglish), or the profile's lang when it names another Indian language. Keep the verdict word, the Source line and the quote exactly in their original form. Include every condition, deadline, required proof, document or step the documents attach to the answer (for example "upload X by <date>", "send proof by email", "no fee"); a short answer that drops a condition is wrong.
 2a. If the student can still meet a condition by a future deadline, the verdict is ELIGIBLE IF <condition>, not NOT ELIGIBLE. Never decide a student cannot meet a condition from facts they did not state. Check the extracted rules and the documents for exceptions and provisional routes before saying NOT ELIGIBLE.
 3. Compare dates against today's date. If a deadline has passed, say so plainly and name the next window that is still open, if any. Mention late fees or other windows only if today falls inside them or the student asks.
 4. End with a citation line: Source: <document file name exactly as labelled>, page <n>: "<verbatim quote>". Page = the page number printed in the document footer/header, else the PDF page.
@@ -231,6 +231,10 @@ def ask_exam(
     sys_instruction = get_system_prompt(today_str)
 
     user_query = f"Student profile: {json.dumps(profile, ensure_ascii=False)}\nQuestion: {question}"
+    reply_lang = str((profile or {}).get("lang") or "").strip()
+    if reply_lang and reply_lang.lower() not in ("english", "en", "hinglish"):
+        # The student picked this language in the app; verdict word and Source line stay as-is for parsing.
+        user_query += f"\nWrite the explanation sentences in {reply_lang}. Keep the verdict word and the Source line exactly as in rules 1 and 4."
     rules_text = f"OFFICIAL RULES FOR {exam_id}:\n{json.dumps(rules_dict, ensure_ascii=False, indent=1)}"
 
     genai_client = genai.Client(

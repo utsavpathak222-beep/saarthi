@@ -119,7 +119,7 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
 .inst-new input { flex: 1 1 200px; }
 .inst-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .inst-stat { margin: 0; display: flex; flex-direction: column; gap: 2px; }
-.inst-stat b { font: 800 28px "Bricolage Grotesque", sans-serif; color: #312E81; }
+.inst-stat b { font: 700 28px var(--font-display, sans-serif); color: var(--indigo-deep, #312E81); }
 .inst-stat span { color: #4B5563; font-size: 14px; }
 .inst-stat.warn b { color: #B45309; }
 .inst-stat.bad b { color: #B91C1C; }

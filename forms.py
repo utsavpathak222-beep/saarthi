@@ -229,7 +229,7 @@ def _upload_status(u: dict, profile: dict, docs: dict) -> str:
 
 
 @router.get("/api/forms/{exam_id}")
-async def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(optional_user)):
+def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(optional_user)):
     snap = db().collection("exams").document(exam_id).get()
     if not snap.exists:
         raise HTTPException(status_code=404, detail="Exam not found.")
@@ -359,7 +359,7 @@ def _pick_option(value: str, options: list[str]) -> Optional[str]:
 
 
 @router.post("/api/autofill/map")
-async def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
+def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
     us = db().collection("users").document(user["uid"]).get()
     profile = (us.to_dict() or {}).get("profile", {}) if us.exists else {}
     if not profile:
@@ -456,7 +456,7 @@ def _deadline(exam: dict) -> Optional[dict]:
 
 
 @router.get("/api/forms/{exam_id}/check")
-async def eligibility_check(exam_id: str, lang: str = "en", user: dict = Depends(full_user)):
+def eligibility_check(exam_id: str, lang: str = "en", user: dict = Depends(full_user)):
     hindi = lang == "hi"
     snap = db().collection("exams").document(exam_id).get()
     if not snap.exists:

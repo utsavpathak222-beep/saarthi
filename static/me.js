@@ -160,7 +160,16 @@
     return wrap;
   }
 
+  // The home page greets by name; keep its stored first name in step with the saved profile.
+  function rememberFirstName() {
+    const first = ((me.profile || {}).full_name || "").trim().split(/\s+/)[0] || "";
+    if (!first) return;
+    const pretty = first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+    try { localStorage.setItem("saarthi_user_name", pretty); } catch (e) {}
+  }
+
   function renderProfile() {
+    rememberFirstName();
     show("view-profile");
     $("who").textContent = me.email;
     const form = $("form-profile");
@@ -190,6 +199,7 @@
     btn.disabled = true;
     try {
       me = await SA.api("/api/me/profile", { method: "PUT", json: { profile } });
+      rememberFirstName();
       setMeter(me.completion || 0);
       flash($("save-msg"), "Saved. " + (me.completion || 0) + "% complete.");
       renderExams();

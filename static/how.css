@@ -1,0 +1,78 @@
+/* How it works page: architecture diagram, steps and stack, light theme */
+.how-main { max-width: 1120px; width: 100%; min-width: 0; margin: 0 auto; padding: 32px 16px 56px; box-sizing: border-box; }
+.how-block, .arch-scroll { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.how-intro { max-width: 760px; margin: 8px 0 36px; }
+.how-intro h1 { font-family: var(--font-display); font-size: clamp(30px, 4vw, 42px); line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 14px; }
+.how-intro p { font-size: 18px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+
+.how-block { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 28px; margin-bottom: 22px; box-shadow: var(--shadow-card); }
+.how-block h2 { font-family: var(--font-display); font-size: 22px; color: var(--ink); margin: 0 0 18px; letter-spacing: -0.01em; }
+.how-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.how-block-head h2 { margin: 0; }
+.how-block-head p { margin: 0; color: var(--ink-3); font-size: 14.5px; }
+
+.how-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.how-steps li { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.how-step-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--indigo); color: #fff; font-weight: 700; font-size: 14px; }
+.how-steps h3 { font-size: 16px; color: var(--ink); margin: 12px 0 6px; }
+.how-steps p { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); margin: 0; }
+
+/* Diagram */
+.arch-scroll { overflow-x: auto; border-radius: 16px; background: linear-gradient(180deg, #FBFBFF, #F4F4FC); border: 1px solid var(--line); padding: 10px; }
+.arch-scroll:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.arch { display: block; width: 100%; min-width: 880px; height: auto; font-family: 'Plus Jakarta Sans', sans-serif; }
+.arch .lane { font-size: 13px; font-weight: 700; fill: var(--ink-3); letter-spacing: .02em; }
+.arch .lane-rule { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.arch .edge { stroke: #A8A6D6; stroke-width: 2; fill: none; }
+.arch .edge-back { stroke-dasharray: 6 5; }
+.arch .ah { fill: #A8A6D6; }
+.arch .edge-label { font-size: 12px; fill: var(--ink-3); }
+.arch .badge circle { fill: var(--gold); }
+.arch .badge text { font-size: 12px; font-weight: 700; fill: #3B2606; text-anchor: middle; }
+
+.arch .node { cursor: pointer; outline: none; }
+.arch .node rect { fill: #fff; stroke: #D9D8EE; stroke-width: 1.5; transition: stroke .15s, fill .15s; }
+.arch .node-core rect { fill: #F3F2FF; stroke: #C9C5FA; }
+.arch .node-ai rect { fill: #FFF8EC; stroke: #F1D9AE; }
+.arch .node-gcp rect { fill: #F5F8FF; stroke: #CFDCF8; }
+.arch .node:hover rect { stroke: var(--indigo); }
+.arch .node:focus-visible rect, .arch .node.is-on rect { stroke: var(--indigo); stroke-width: 2.5; }
+.arch .n-title { font-size: 15px; font-weight: 700; fill: var(--ink); }
+.arch .n-sub { font-size: 12.5px; fill: var(--ink-3); }
+.arch .n-item { font-size: 12.5px; fill: var(--ink-2); }
+.arch .n-rule { stroke: #DCD9F7; stroke-width: 1; }
+
+.arch-detail { margin-top: 16px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--indigo); border-radius: 14px; padding: 16px 20px; min-height: 96px; }
+.arch-detail h3 { margin: 0 0 6px; font-size: 16.5px; color: var(--ink); }
+.arch-detail p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.arch-flow { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; line-height: 1.7; }
+
+/* Stack table */
+.stack-table-wrap { overflow-x: auto; }
+.stack-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.stack-table th, .stack-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+.stack-table thead th { font-size: 13px; color: var(--ink-3); font-weight: 600; background: var(--paper); }
+.stack-table tbody th { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.stack-table td:nth-child(2) { color: var(--indigo-deep); font-weight: 600; white-space: nowrap; }
+.stack-table td:nth-child(3) { color: var(--ink-2); }
+.stack-table tbody tr:last-child th, .stack-table tbody tr:last-child td { border-bottom: 0; }
+
+.how-safety { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.how-safety li { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.how-safety strong { display: block; color: var(--ink); margin-bottom: 2px; }
+
+@media (max-width: 900px) {
+  .how-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .how-main { padding: 20px 16px 40px; }
+  .how-block { padding: 20px 16px; border-radius: 18px; }
+  .how-steps, .how-safety { grid-template-columns: 1fr; }
+  .stack-table tbody th, .stack-table td:nth-child(2) { white-space: normal; }
+  .how-intro p { font-size: 16.5px; }
+}
+@media print {
+  .acct-top { display: none !important; }
+  .how-block { box-shadow: none; break-inside: avoid; }
+  .arch { min-width: 0; }
+}

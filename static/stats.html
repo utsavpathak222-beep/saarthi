@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SAARTHI — System Telemetry & Ingestion Stats</title>
-  <link rel="icon" type="image/svg+xml" href="/static/brand/saarthi-mark.svg"><text y='.9em' font-size='90'>🎯</text></svg>">
+  <title>SAARTHI live stats</title>
+  <link rel="icon" type="image/svg+xml" href="/static/brand/saarthi-mark.svg">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/account.css">
   <style>
     .stats-container {
       max-width: 1040px;
@@ -109,39 +109,33 @@
       }
     }
   </style>
-  <meta name="theme-color" content="#060814">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="/static/theme-dark-map.css">
-  <link rel="stylesheet" href="/static/theme-nova.css">
+  <meta name="theme-color" content="#F7F7FD">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/theme-day.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-container">
-      <div class="brand">
-        <span class="brand-badge">Official Rules Layer</span>
-        <h1 class="brand-title">SAARTHI</h1>
-        <p class="brand-subtitle">Form-Readiness Checklist & Cited Student Assistant</p>
-      </div>
-      <div class="nav-links">
-        <a href="/" class="btn btn-outline" style="text-decoration: none;" aria-label="Back to Form Readiness home page">← Form Readiness</a>
-        <button id="btn-refresh-stats" class="btn btn-primary" type="button" aria-label="Refresh live telemetry stats">↻ Refresh Telemetry</button>
-      </div>
-    </div>
+  <header class="acct-top">
+    <a href="/" class="acct-brand"><span class="acct-logo mark"><img src="/static/brand/saarthi-mark.svg" alt=""></span> SAARTHI</a>
+    <nav class="acct-nav" aria-label="Main">
+      <a href="/">Check a form</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/stats" aria-current="page">Live stats</a>
+    </nav>
   </header>
 
   <main class="stats-container">
     <div class="stats-header-bar">
       <div>
-        <h2 style="font-size: 24px; font-weight: 800; color: var(--neutral-dark);">System Telemetry & Ingestion Metrics</h2>
-        <p style="color: var(--neutral-mid); font-size: 16px; margin-top: 4px;">Live aggregated metrics from Firestore collection <code>usage</code> and <code>exams</code>.</p>
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--neutral-dark);">Live usage and cost</h2>
+        <p style="color: var(--neutral-mid); font-size: 16px; margin-top: 4px;">Real counts from the database, updated when you refresh. Nothing here is estimated.</p>
       </div>
-      <span id="stats-asof" class="timestamp-pill" aria-live="polite">Live Asia/Kolkata</span>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="stats-asof" class="timestamp-pill" aria-live="polite">Live, India time</span><button id="btn-refresh-stats" class="btn btn-primary" type="button">Refresh</button></div>
     </div>
 
     <div class="metrics-grid">
-      <!-- 1. Catalog Readiness -->
+      <!-- 1. Exams ready to check -->
       <div class="metric-card">
-        <span class="metric-title">Catalog Readiness</span>
+        <span class="metric-title">Exams ready to check</span>
         <div class="metric-value highlight" id="val-exams-ready">-- / --</div>
         <div class="progress-bar-bg" aria-hidden="true">
           <div id="prog-exams-ready" class="progress-bar-fill" style="width: 0%;"></div>
@@ -151,7 +145,7 @@
 
       <!-- 2. Rule Verification Share -->
       <div class="metric-card">
-        <span class="metric-title">Rules Verified on Page</span>
+        <span class="metric-title">Rules matched to a page</span>
         <div class="metric-value success" id="val-verified-share">--%</div>
         <div class="progress-bar-bg" aria-hidden="true">
           <div id="prog-verified-share" class="progress-bar-fill success" style="width: 0%;"></div>
@@ -159,37 +153,37 @@
         <span class="metric-sub" id="sub-verified-rules">0 verified out of 0 total rules</span>
       </div>
 
-      <!-- 3. Answers Served -->
+      <!-- 3. Answers given -->
       <div class="metric-card">
-        <span class="metric-title">Answers Served</span>
+        <span class="metric-title">Answers given</span>
         <div class="metric-value" id="val-answers-served">--</div>
         <span class="metric-sub">Fast & deep eligibility verdicts rendered</span>
       </div>
 
       <!-- 4. Median Latency -->
       <div class="metric-card">
-        <span class="metric-title">Median Answer Latency</span>
+        <span class="metric-title">Typical answer time</span>
         <div class="metric-value" id="val-median-latency">-- s</div>
         <span class="metric-sub">Gemini 3.8 Flash low-thinking fast path</span>
       </div>
 
       <!-- 5. Average Tokens per Answer -->
       <div class="metric-card">
-        <span class="metric-title">Avg Tokens / Answer</span>
+        <span class="metric-title">Average tokens per answer</span>
         <div class="metric-value" id="val-avg-tokens">--</div>
         <span class="metric-sub">Prompt + generation tokens</span>
       </div>
 
       <!-- 6. Cost per Answer in INR -->
       <div class="metric-card">
-        <span class="metric-title">Cost per Answer (₹)</span>
+        <span class="metric-title">Cost per answer (₹)</span>
         <div class="metric-value success" id="val-cost-inr">₹--</div>
         <span class="metric-sub">Introductory Vertex AI rate</span>
       </div>
 
-      <!-- 7. Live Voice Sessions -->
+      <!-- 7. Voice sessions -->
       <div class="metric-card">
-        <span class="metric-title">Live Voice Sessions</span>
+        <span class="metric-title">Voice sessions</span>
         <div class="metric-value highlight" id="val-voice-sessions">--</div>
         <span class="metric-sub">Gemini 3.8 Live (asia-south1)</span>
       </div>
@@ -197,7 +191,7 @@
 
     <!-- Pricing Formula & Reference Card -->
     <div class="pricing-table-card">
-      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--neutral-dark);">Configurable Cost Constants</h3>
+      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--neutral-dark);">Prices used for the cost figures</h3>
       <p style="font-size: 16px; color: var(--neutral-mid); margin-bottom: 16px; line-height: 1.6;">
         Answer costs are computed live using Google Cloud Vertex AI introductory rates and USD to INR exchange conversion:
       </p>

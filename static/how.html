@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How SAARTHI works</title>
+  <meta name="description" content="How SAARTHI checks exam application forms against the official notification: the flow, the architecture and the tech stack.">
+  <meta name="theme-color" content="#F7F7FD">
+  <link rel="icon" type="image/svg+xml" href="/static/brand/saarthi-mark.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/theme-day.css">
+  <link rel="stylesheet" href="/static/how.css">
+</head>
+<body class="acct how">
+  <a href="#main-content" class="sr-only">Skip to content</a>
+  <header class="acct-top">
+    <a href="/" class="acct-brand"><span class="acct-logo mark"><img src="/static/brand/saarthi-mark.svg" alt=""></span> SAARTHI</a>
+    <nav class="acct-nav" aria-label="Main">
+      <a href="/">Check a form</a>
+      <a href="/how-it-works" aria-current="page">How it works</a>
+      <a href="/me">My profile</a>
+    </nav>
+  </header>
+
+  <main class="how-main" id="main-content">
+    <section class="how-intro">
+      <h1>How SAARTHI works</h1>
+      <p>SAARTHI reads each exam's official notification once and turns it into rules, each tied to the page it came from. When a student fills a form, SAARTHI checks their details and documents against those rules and shows the page as proof.</p>
+    </section>
+
+    <section class="how-block" aria-labelledby="steps-title">
+      <h2 id="steps-title">For a student, in four steps</h2>
+      <ol class="how-steps">
+        <li>
+          <span class="how-step-n" aria-hidden="true">1</span>
+          <h3>Pick the exam</h3>
+          <p>JEE Main, CA, UPSC, SSC, railway jobs and more. Each exam shows if its rules are ready to check.</p>
+        </li>
+        <li>
+          <span class="how-step-n" aria-hidden="true">2</span>
+          <h3>Add details and documents</h3>
+          <p>Name, date of birth, category, photo, signature and marksheet. Signed-in students fill this once.</p>
+        </li>
+        <li>
+          <span class="how-step-n" aria-hidden="true">3</span>
+          <h3>SAARTHI checks them</h3>
+          <p>Every check uses a rule from the official PDF. Each finding links to the exact page.</p>
+        </li>
+        <li>
+          <span class="how-step-n" aria-hidden="true">4</span>
+          <h3>Fix, then apply</h3>
+          <p>Get a resized photo, copy or autofill details on the official site, then review and submit yourself.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="how-block" aria-labelledby="arch-title">
+      <div class="how-block-head">
+        <h2 id="arch-title">Architecture</h2>
+        <p>Tap any box to see what it does.</p>
+      </div>
+
+      <p class="arch-hint">Scroll sideways to see the whole diagram.</p>
+      <div class="arch-scroll" tabindex="0" aria-label="Architecture diagram, scrolls sideways on small screens">
+        <svg class="arch" viewBox="0 0 1120 640" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+          <title id="arch-svg-title">SAARTHI architecture</title>
+          <desc id="arch-svg-desc">A student uses the SAARTHI website or Chrome extension. Both call the SAARTHI API on Google Cloud Run, which uses Gemini models, Cloud Firestore, Cloud Storage and Firebase Authentication. Separately, official notification PDFs are read by Gemini 3.1 Pro and saved as rules with page numbers in Firestore.</desc>
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="ah"/>
+            </marker>
+          </defs>
+
+          <text class="lane" x="20" y="34">When a student checks a form</text>
+          <text class="lane" x="20" y="478">Before that: how an exam gets added</text>
+          <line class="lane-rule" x1="20" y1="452" x2="1100" y2="452"/>
+
+          <!-- edges -->
+          <line class="edge" x1="190" y1="165" x2="248" y2="165" marker-end="url(#ah)"/>
+          <line class="edge" x1="440" y1="165" x2="498" y2="165" marker-end="url(#ah)"/>
+          <path class="edge edge-back" d="M500 205 H442" marker-end="url(#ah)"/>
+          <line class="edge" x1="190" y1="335" x2="498" y2="335" marker-end="url(#ah)"/>
+          <line class="edge" x1="720" y1="112" x2="798" y2="112" marker-end="url(#ah)"/>
+          <line class="edge" x1="720" y1="240" x2="798" y2="240" marker-end="url(#ah)"/>
+          <line class="edge" x1="720" y1="325" x2="798" y2="325" marker-end="url(#ah)"/>
+          <line class="edge" x1="720" y1="405" x2="798" y2="405" marker-end="url(#ah)"/>
+          <line class="edge" x1="210" y1="545" x2="268" y2="545" marker-end="url(#ah)"/>
+          <line class="edge" x1="500" y1="545" x2="558" y2="545" marker-end="url(#ah)"/>
+          <path class="edge" d="M790 545 H1106 V240 H1092" marker-end="url(#ah)"/>
+
+          <!-- step badges -->
+          <g class="badge"><circle cx="219" cy="146" r="11"/><text x="219" y="150">1</text></g>
+          <g class="badge"><circle cx="469" cy="146" r="11"/><text x="469" y="150">2</text></g>
+          <g class="badge"><circle cx="759" cy="221" r="11"/><text x="759" y="225">3</text></g>
+          <g class="badge"><circle cx="759" cy="93" r="11"/><text x="759" y="97">4</text></g>
+          <g class="badge"><circle cx="471" cy="224" r="11"/><text x="471" y="228">5</text></g>
+          <text class="edge-label" x="345" y="324" text-anchor="middle">on the official exam site</text>
+          <text class="edge-label" x="948" y="568" text-anchor="middle">saved for every check</text>
+
+          <!-- nodes -->
+          <g class="node" data-k="student" tabindex="0" role="button" aria-label="Student">
+            <rect x="20" y="110" width="170" height="110" rx="16"/>
+            <text class="n-title" x="40" y="148">Student</text>
+            <text class="n-sub" x="40" y="172">Phone or laptop</text>
+            <text class="n-sub" x="40" y="192">No install needed</text>
+          </g>
+          <g class="node" data-k="webapp" tabindex="0" role="button" aria-label="SAARTHI website">
+            <rect x="250" y="110" width="190" height="110" rx="16"/>
+            <text class="n-title" x="270" y="148">SAARTHI website</text>
+            <text class="n-sub" x="270" y="172">HTML, CSS, JavaScript</text>
+            <text class="n-sub" x="270" y="192">11 Indian languages</text>
+          </g>
+          <g class="node" data-k="extension" tabindex="0" role="button" aria-label="Chrome extension">
+            <rect x="20" y="285" width="170" height="100" rx="16"/>
+            <text class="n-title" x="40" y="322">Chrome extension</text>
+            <text class="n-sub" x="40" y="346">Fills the official form</text>
+            <text class="n-sub" x="40" y="366">Never submits</text>
+          </g>
+          <g class="node node-core" data-k="api" tabindex="0" role="button" aria-label="SAARTHI API on Cloud Run">
+            <rect x="500" y="70" width="220" height="360" rx="18"/>
+            <text class="n-title" x="520" y="108">SAARTHI API</text>
+            <text class="n-sub" x="520" y="132">Python, FastAPI</text>
+            <text class="n-sub" x="520" y="152">Google Cloud Run</text>
+            <text class="n-sub" x="520" y="172">Mumbai (asia-south1)</text>
+            <line class="n-rule" x1="520" y1="194" x2="700" y2="194"/>
+            <text class="n-item" x="520" y="222">Loads the exam's rules</text>
+            <text class="n-item" x="520" y="248">Measures photo and signature</text>
+            <text class="n-item" x="520" y="274">Asks Gemini to check</text>
+            <text class="n-item" x="520" y="300">Fixes photo size</text>
+            <text class="n-item" x="520" y="326">Maps fields for autofill</text>
+            <text class="n-item" x="520" y="352">Shows the cited PDF page</text>
+            <text class="n-item" x="520" y="378">Rate limits each visitor</text>
+          </g>
+          <g class="node node-ai" data-k="gemini" tabindex="0" role="button" aria-label="Gemini models">
+            <rect x="800" y="40" width="290" height="150" rx="16"/>
+            <text class="n-title" x="820" y="74">Gemini on Vertex AI</text>
+            <text class="n-item" x="820" y="100">3.8 Flash: answers, document checks,</text>
+            <text class="n-item" x="820" y="118">field mapping</text>
+            <text class="n-item" x="820" y="142">4 Hydrogen: deep check of full PDFs</text>
+            <text class="n-item" x="820" y="166">3.8 Live: questions by voice</text>
+          </g>
+          <g class="node node-gcp" data-k="firestore" tabindex="0" role="button" aria-label="Cloud Firestore">
+            <rect x="800" y="205" width="290" height="70" rx="16"/>
+            <text class="n-title" x="820" y="235">Cloud Firestore</text>
+            <text class="n-sub" x="820" y="258">Rules, form fields, profiles, batches</text>
+          </g>
+          <g class="node node-gcp" data-k="storage" tabindex="0" role="button" aria-label="Cloud Storage">
+            <rect x="800" y="290" width="290" height="70" rx="16"/>
+            <text class="n-title" x="820" y="320">Cloud Storage</text>
+            <text class="n-sub" x="820" y="343">Notification PDFs, opt-in documents</text>
+          </g>
+          <g class="node node-gcp" data-k="auth" tabindex="0" role="button" aria-label="Firebase Authentication">
+            <rect x="800" y="375" width="290" height="60" rx="16"/>
+            <text class="n-title" x="820" y="403">Firebase Authentication</text>
+            <text class="n-sub" x="820" y="423">Google sign-in, checked on the server</text>
+          </g>
+          <g class="node" data-k="pdf" tabindex="0" role="button" aria-label="Official notification PDF">
+            <rect x="20" y="500" width="190" height="90" rx="16"/>
+            <text class="n-title" x="40" y="536">Official notification</text>
+            <text class="n-sub" x="40" y="560">PDF from the exam body</text>
+          </g>
+          <g class="node node-ai" data-k="ingest" tabindex="0" role="button" aria-label="Gemini 3.1 Pro reads the PDF">
+            <rect x="270" y="500" width="230" height="90" rx="16"/>
+            <text class="n-title" x="290" y="536">Gemini 3.1 Pro reads it</text>
+            <text class="n-sub" x="290" y="560">Every page, every rule and field</text>
+          </g>
+          <g class="node" data-k="rules" tabindex="0" role="button" aria-label="Rules with page numbers">
+            <rect x="560" y="500" width="230" height="90" rx="16"/>
+            <text class="n-title" x="580" y="536">Rules with page numbers</text>
+            <text class="n-sub" x="580" y="560">Each with its exact quote</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="arch-detail" id="arch-detail" aria-live="polite">
+        <h3 id="arch-detail-title">The check, step by step</h3>
+        <div id="arch-detail-body">
+          <ol class="arch-flow">
+            <li>The student adds details and documents on the website.</li>
+            <li>The website sends them to the SAARTHI API.</li>
+            <li>The API loads that exam's rules from Firestore.</li>
+            <li>Gemini checks the details and documents against those rules.</li>
+            <li>The student sees what passed, what to fix, and the PDF page behind each rule.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-block" aria-labelledby="stack-title">
+      <h2 id="stack-title">Tech stack</h2>
+      <div class="stack-table-wrap">
+        <table class="stack-table">
+          <thead><tr><th scope="col">Part</th><th scope="col">What we use</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Website</th><td>HTML, CSS, JavaScript</td><td>Checklist, photo fixer, page proof, profile, in 11 Indian languages. No framework, so it loads fast on slow phones.</td></tr>
+            <tr><th scope="row">Server</th><td>Python, FastAPI on Google Cloud Run</td><td>Containers in the Mumbai region. One stays warm so the first student never waits; more start when traffic rises.</td></tr>
+            <tr><th scope="row">Reading notifications</th><td>Gemini 3.1 Pro</td><td>Pulls every rule and form field out of the official PDF, with page number and quote.</td></tr>
+            <tr><th scope="row">Checks and answers</th><td>Gemini 3.8 Flash</td><td>Checks photo and signature rules, answers eligibility questions, maps form fields for autofill.</td></tr>
+            <tr><th scope="row">Deep check</th><td>Gemini 4 Hydrogen</td><td>On request, re-reads the full PDFs for a harder question.</td></tr>
+            <tr><th scope="row">Voice</th><td>Gemini 3.8 Live</td><td>Students can ask questions by voice in Hindi or English.</td></tr>
+            <tr><th scope="row">Database</th><td>Cloud Firestore</td><td>Exam rules, form fields, student profiles, institute batches, usage and cost counts.</td></tr>
+            <tr><th scope="row">Files</th><td>Cloud Storage</td><td>Official PDFs for page proof. Student documents only if the student opts in.</td></tr>
+            <tr><th scope="row">Sign-in</th><td>Firebase Authentication</td><td>Google sign-in. The server verifies the token on every request.</td></tr>
+            <tr><th scope="row">PDF and image tools</th><td>PyMuPDF, Pillow</td><td>Show the cited page as an image. Measure and resize photos and signatures.</td></tr>
+            <tr><th scope="row">Autofill</th><td>Chrome extension (Manifest V3)</td><td>Fills fields on the official site from the saved profile. The student reviews and submits.</td></tr>
+            <tr><th scope="row">Build and release</th><td>Cloud Build, Cloud Run revisions</td><td>Each release is tested on a separate preview link before it goes live.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="how-block" aria-labelledby="safety-title">
+      <h2 id="safety-title">Safety rules written into the code</h2>
+      <ul class="how-safety">
+        <li><strong>The student submits, not SAARTHI.</strong> Autofill never clicks submit or pay, and skips CAPTCHA, OTP, password and payment fields.</li>
+        <li><strong>Every rule shows its source.</strong> If the notification does not cover a question, SAARTHI says so instead of guessing.</li>
+        <li><strong>No Aadhaar images.</strong> Only the last 4 digits of an ID are kept.</li>
+        <li><strong>Documents are opt-in.</strong> Photo, signature and marksheet are saved only with consent, and can be deleted or downloaded any time.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. Always confirm on the official site.</footer>
+  <script src="/static/how.js"></script>
+</body>
+</html>

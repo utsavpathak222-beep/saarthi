@@ -127,6 +127,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const panelOutput = document.getElementById("panel-output");
   const inputDocsList = document.getElementById("input-docs-list");
   const inputDetailsBox = document.getElementById("input-details-box");
+  // Small inline icons (replace emoji, which render differently on every phone).
+  const SI = {
+    alert: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>',
+    clock: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    check: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    doc: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+    folder: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    pin: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/></svg>',
+    bell: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg>',
+    mic: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    cal: '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+  };
+
   const inputSourceText = document.getElementById("input-source-text");
   const processChecksList = document.getElementById("process-checks-list");
   const processFooterText = document.getElementById("process-footer-text");
@@ -225,9 +238,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const I18N = {
     en: {
       lang_btn: "हिन्दी",
-      brand_badge: "Official Rules Engine",
+      brand_badge: "Official rules checker",
       brand_subtitle: "Catches the mistakes that get exam forms rejected, before you submit.",
-      nav_stats: "📊 Stats",
+      nav_stats: "Stats",
       nav_add_notif: "＋ Add",
       vertex_live: "Vertex AI Live",
       collapsed_prefix: "Active Exam:",
@@ -245,26 +258,26 @@ document.addEventListener("DOMContentLoaded", () => {
       tab_jobs: "Government jobs",
       tab_ready: "Ready only",
       loading_catalog: "Loading exams...",
-      active_exam_label: "Selected Exam in System:",
-      profile_summary_text: "Edit Student Application Profile",
+      active_exam_label: "Selected exam:",
+      profile_summary_text: "Edit your application profile",
       prof_name_label: "Full Name (as typed on application)",
       prof_dob_label: "Date of Birth",
-      prof_class12_label: "Class 12 Status / Passing Year",
+      prof_class12_label: "Class 12 status or passing year",
       prof_category_label: "Reservation Category",
       prof_gender_label: "Gender",
-      prof_reg_date_label: "Registration Date with Body (if applicable)",
-      prof_lang_label: "Preferred Answer Language",
+      prof_reg_date_label: "Registration date with the exam body (if any)",
+      prof_lang_label: "Preferred answer language",
       btn_back_to_catalog: "Back to catalog",
-      readiness_title: "Form Readiness Checklist",
+      readiness_title: "Form readiness checklist",
       banner_default: "Upload your documents to check them",
       banner_fail_single: "1 thing to fix before you submit",
       banner_fail_multi: "{n} things to fix before you submit",
       banner_pass: "Ready to submit",
-      block_apply_title: "Can I Still Apply?",
-      block_eligibility_title: "Am I Eligible to Apply?",
-      block_docs_title: "Required Upload Checklist",
-      block_traps_title: "Form Traps & Rejection Rules",
-      block_deadlines_title: "Official Deadlines & Calendar Sync",
+      block_apply_title: "Can I still apply?",
+      block_eligibility_title: "Am I eligible to apply?",
+      block_docs_title: "Documents to upload",
+      block_traps_title: "Form traps and rejection rules",
+      block_deadlines_title: "Official deadlines",
       evaluating_deadlines: "Evaluating deadlines in Asia/Kolkata...",
       eligibility_loading: "Checking your eligibility against the official rules...",
       eligibility_error_text: "Couldn't check eligibility, try again.",
@@ -287,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
       chat_loading: "Consulting official notification rules...",
       ingest_title: "Ingest a new notification PDF",
       ingest_desc: "Upload any official notification PDF. SAARTHI reads it and pulls out every rule with its page number.",
-      btn_start_ingest: "Start Notification Ingestion",
+      btn_start_ingest: "Read this notification",
       footer_disclaimer: "Not an official service of any exam body. Always confirm on the official site.",
       footer_stack: "Powered by Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
       badge_ready: "Ready",
@@ -298,8 +311,8 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_read_official: "Read official notification (about 1–3 min)",
       btn_upload_pdf: "Upload official PDF",
       not_out_yet: "Not out yet",
-      add_to_calendar: "📅 Add to Google Calendar",
-      check_doc_btn: "📤 Check {doc}",
+      add_to_calendar: "Add to Google Calendar",
+      check_doc_btn: "Check {doc}",
       checking_doc: "Checking your {doc} against official rules...",
       reading_marksheet: "Reading marksheet and verifying name and DOB...",
       doc_self_check: "Check this one yourself against the spec above.",
@@ -308,7 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ingest_verifying: "Checking every rule against the PDF...",
       ingest_done: "Saving the rules",
       manual_upload_blocked: "This site blocks automated downloads",
-      view_rules_doc: "View Rules Document",
+      view_rules_doc: "View rules document",
       source_label: "Source",
       page_label: "page",
       observed_label: "Observed",
@@ -351,11 +364,13 @@ document.addEventListener("DOMContentLoaded", () => {
       deadline_due_in_hours: "DUE IN {n} HOURS",
       // Hero Landing
       hero_headline: "Catch the mistakes that get exam forms rejected, before you submit.",
-      hero_sub: "Filling a JEE, NEET, CA, UPSC, SSC or railway form? SAARTHI checks your photo, signature, name, dates and eligibility against that exam's official notification, fixes what it can, and shows the exact page as proof. Tracks 38 exams and jobs and marks which ones are ready to check. In English and Hindi.",
+      hero_sub: "Filling a JEE, NEET, CA, UPSC, SSC or railway form? SAARTHI checks your photo, signature, name, dates and eligibility against that exam's official notification, fixes what it can, and shows the exact page as proof. Tracks 38 exams and jobs and marks which ones are ready to check. In English, Hindi and 9 more Indian languages.",
+      mascot_greet_named: "Hi {name}! Tap \"See it work\" to watch me check a sample form, or pick your exam below.",
       hero_btn_sample: "Try with a sample student (JEE Main 2027)",
       hero_btn_catalog: "Check my own form",
       hero_btn_voice: "Ask in Hindi by voice",
-      hero_live_line: "JEE Main 2027 Session 1 closes in {time} (22 Nov 23:50 IST)",
+      hero_live_line: "JEE Main 2027 applications close in {time} ({date} IST)",
+      hero_live_late: "JEE Main 2027 late-fee window closes in {time} ({date} IST)",
       hero_tag_text: "For students applying to exams and government jobs · Free",
       hero_step_1: "1 · Your documents and details",
       hero_step_2: "2 · Checked against the official notification",
@@ -406,13 +421,13 @@ document.addEventListener("DOMContentLoaded", () => {
       ask_searched_rules: "Searched {n} verified rules",
       ask_found_cite: "found {file} p.{page}",
       // Scan modal (compatibility)
-      scan_title: "Scanning Form Readiness...",
+      scan_title: "Checking your form...",
       scan_sub: "Running live checks against official JEE Main 2027 notification rules and AI models in parallel:",
-      scan_window: "Application Window & Deadlines",
-      scan_eligibility: "Candidate Eligibility & Category",
-      scan_photo: "Photograph Specification (KB & Visual)",
-      scan_signature: "Signature Specification (10–100 KB & Format)",
-      scan_marksheet: "Marksheet Name & DOB Consistency",
+      scan_window: "Application window and deadlines",
+      scan_eligibility: "Eligibility and category",
+      scan_photo: "Photo size and look",
+      scan_signature: "Signature size and format",
+      scan_marksheet: "Name and date of birth match the marksheet",
       scan_evaluating: "Evaluating...",
       scan_reading: "Reading document...",
       scan_checking: "Checking...",
@@ -433,7 +448,8 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf_page_label: "PDF page",
       window_closed: "Window closed",
       window_closes: "Open · closes {d}",
-      badge_unverified: "Partly verified · check the PDF",
+      badge_unverified: "Partly verified",
+      badge_unverified_tip: "Some rules could not be matched to a page. Check the official PDF.",
       report_sub_fail: "Fix these issues according to official notification rules before final submission.",
       report_sub_pass: "All checked items comply with official notification rules.",
       report_ring_label: "{passed} of {total} checks passed",
@@ -468,13 +484,13 @@ document.addEventListener("DOMContentLoaded", () => {
       fix_note: "Only size and format are changed. Your photo is not edited.",
       fix_note_photo: "Only size and format are changed. Your photo is not edited.",
       fix_note_signature: "Only size and format are changed. Your signature is not edited.",
-      btn_download_fixed: "📥 Download fixed {doc}",
+      btn_download_fixed: "Download fixed {doc}",
       fixed_badge: "Fixed: {before} KB → {after} KB (limit {limit} KB)",
       // Proof Viewer
       see_official_page: "See on the official page",
-      proof_modal_title: "Official Notification Proof",
+      proof_modal_title: "Page from the official notification",
       proof_loading: "Rendering official page with highlighted citation...",
-      proof_hint: "🔍 Pinch or scroll to inspect full official page. Highlight shows cited text.",
+      proof_hint: "Pinch or scroll to inspect full official page. Highlight shows cited text.",
       // Big UX Upgrade Additions
       brand_tagline: "Every Arjun needs a Saarthi",
       mascot_speech_default: "Hi! I'm Saarthi, your guide for exam and job forms.",
@@ -504,7 +520,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tile_track_desc: "Saved applications, countdowns & reminders",
       tile_track_action: "View applications →",
       btn_track_this: "Track this",
-      btn_cal: "📅 Cal",
+      btn_cal: "Cal",
       toast_saved_app: "Saved to My applications",
       toast_already_saved: "Already in My applications",
       toast_name_updated: "Form name updated to match marksheet",
@@ -522,7 +538,7 @@ document.addEventListener("DOMContentLoaded", () => {
       narrate_mark_start: "Comparing your name with your marksheet… FAQ page 4",
       narrate_mark_done: "Marksheet check done · Name mismatch found",
       narrate_window_start: "Checking application window against today's date…",
-      narrate_window_done: "Application window check done · Closes 22 Nov 2026",
+      narrate_window_done: "Application window check done",
       narrate_elig_start: "Checking Class 12 eligibility against rules… Bulletin page 22",
       narrate_elig_done: "Eligibility check done · Eligible",
       remaining_single: "{name}, 1 thing will get your form rejected. Let's fix it together.",
@@ -538,7 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
       status_submitted: "Submitted",
       btn_run_check: "Run check",
       btn_remove_app: "Remove",
-      my_apps_empty: "No applications saved yet. Tap '📌 Track this' on any exam card.",
+      my_apps_empty: "No applications saved yet. Tap 'Track this' on any exam card.",
       nudge_closes_in: "{exam} closes in {time}.",
       drawer_title: "Ask Saarthi",
       drawer_sub: "Instant answers with official page citations",
@@ -548,14 +564,14 @@ document.addEventListener("DOMContentLoaded", () => {
       drawer_input_placeholder: "Ask Saarthi any rule question...",
       btn_drawer_send: "Send",
       drawer_thinking: "Saarthi is consulting the official rules...",
-      drawer_welcome: "👋 Hi! Ask me anything about this exam's form, photos, or deadlines. I check the official notification and cite the exact page!",
-      drawer_welcome_default: "👋 Hi! Ask me anything about official rules, photo specs, or deadlines. Every answer cites the page as proof."
+      drawer_welcome: "Hi! Ask me anything about this exam's form, photos, or deadlines. I check the official notification and cite the exact page!",
+      drawer_welcome_default: "Hi! Ask me anything about official rules, photo specs, or deadlines. Every answer cites the page as proof."
     },
     hi: {
       lang_btn: "English",
       brand_badge: "आधिकारिक नियम प्रणाली",
       brand_subtitle: "फाइनल सबमिशन से पहले फ़ॉर्म रिजेक्ट होने वाली गलतियाँ पकड़ें।",
-      nav_stats: "📊 सांख्यिकी",
+      nav_stats: "सांख्यिकी",
       nav_add_notif: "＋ जोड़ें",
       vertex_live: "Vertex AI सक्रिय",
       collapsed_prefix: "चयनित परीक्षा:",
@@ -626,8 +642,8 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_read_official: "आधिकारिक अधिसूचना पढ़ें (लगभग 1–3 मिनट)",
       btn_upload_pdf: "आधिकारिक पीडीएफ अपलोड करें",
       not_out_yet: "अभी जारी नहीं",
-      add_to_calendar: "📅 गूगल कैलेंडर में जोड़ें",
-      check_doc_btn: "📤 {doc} जाँचें",
+      add_to_calendar: "गूगल कैलेंडर में जोड़ें",
+      check_doc_btn: "{doc} जाँचें",
       checking_doc: "आधिकारिक नियमों के अनुसार {doc} की जांच हो रही है...",
       reading_marksheet: "अंकतालिका पढ़ी जा रही है तथा नाम और जन्मतिथि का सत्यापन हो रहा है...",
       doc_self_check: "इसे ऊपर दिए नियमों से खुद मिलाएँ।",
@@ -679,11 +695,13 @@ document.addEventListener("DOMContentLoaded", () => {
       deadline_due_in_hours: "{n} घंटों में देय",
       // Hero Landing
       hero_headline: "फ़ॉर्म रिजेक्ट कराने वाली गलतियाँ, सबमिट करने से पहले पकड़िए।",
-      hero_sub: "JEE, NEET, CA, UPSC, SSC या रेलवे का फ़ॉर्म भर रहे हैं? सारथी आपकी फ़ोटो, हस्ताक्षर, नाम, तारीखें और पात्रता उस परीक्षा की आधिकारिक अधिसूचना से जाँचता है, जो ठीक हो सके उसे ठीक करता है, और प्रमाण के रूप में सटीक पृष्ठ दिखाता है। 38 परीक्षाएँ और नौकरियाँ ट्रैक करता है और बताता है कि कौन-सी जाँच के लिए तैयार हैं। हिंदी और अंग्रेज़ी में।",
+      hero_sub: "JEE, NEET, CA, UPSC, SSC या रेलवे का फ़ॉर्म भर रहे हैं? सारथी आपकी फ़ोटो, हस्ताक्षर, नाम, तारीखें और पात्रता उस परीक्षा की आधिकारिक अधिसूचना से जाँचता है, जो ठीक हो सके उसे ठीक करता है, और प्रमाण के रूप में सटीक पृष्ठ दिखाता है। 38 परीक्षाएँ और नौकरियाँ ट्रैक करता है और बताता है कि कौन-सी जाँच के लिए तैयार हैं। हिंदी, अंग्रेज़ी और 9 अन्य भारतीय भाषाओं में।",
+      mascot_greet_named: "नमस्ते {name}! नमूना फ़ॉर्म की जाँच देखने के लिए ऊपर वाला बटन दबाएँ, या नीचे अपनी परीक्षा चुनें।",
       hero_btn_sample: "नमूना छात्र के साथ आज़माएँ (JEE Main 2027)",
       hero_btn_catalog: "अपना फ़ॉर्म जांचें",
       hero_btn_voice: "हिंदी में बोलकर पूछें",
-      hero_live_line: "JEE Main 2027 सत्र 1 आवेदन {time} में समाप्त होगा (22 नवं 23:50 IST)",
+      hero_live_line: "JEE Main 2027 के आवेदन {time} में बंद होंगे ({date} IST)",
+      hero_live_late: "JEE Main 2027 लेट फीस विंडो {time} में बंद होगी ({date} IST)",
       hero_tag_text: "परीक्षा और सरकारी नौकरी के आवेदकों के लिए · मुफ़्त",
       hero_step_1: "1 · आपके दस्तावेज़ और विवरण",
       hero_step_2: "2 · आधिकारिक अधिसूचना से जाँच",
@@ -761,7 +779,8 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf_page_label: "PDF पृष्ठ",
       window_closed: "आवेदन बंद",
       window_closes: "खुला · {d} तक",
-      badge_unverified: "आंशिक रूप से सत्यापित · PDF देखें",
+      badge_unverified: "आंशिक रूप से सत्यापित",
+      badge_unverified_tip: "कुछ नियम किसी पेज से मेल नहीं खाए। आधिकारिक PDF देखें।",
       report_sub_fail: "अंतिम सबमिशन से पहले आधिकारिक नियमों के अनुसार इन त्रुटियों को सुधारें।",
       report_sub_pass: "सभी जांची गई शर्तें आधिकारिक अधिसूचना के अनुसार सही हैं।",
       report_ring_label: "{total} में से {passed} जाँच सफल",
@@ -796,13 +815,13 @@ document.addEventListener("DOMContentLoaded", () => {
       fix_note: "केवल फ़ाइल का आकार और प्रारूप बदला गया है। आपकी फ़ोटो संपादित नहीं की गई है।",
       fix_note_photo: "केवल फ़ाइल का आकार और प्रारूप बदला गया है। आपकी फ़ोटो संपादित नहीं की गई है।",
       fix_note_signature: "केवल फ़ाइल का आकार और प्रारूप बदला गया है। आपके हस्ताक्षर में कोई संपादन नहीं किया गया है।",
-      btn_download_fixed: "📥 ठीक की गई {doc} डाउनलोड करें",
+      btn_download_fixed: "ठीक की गई {doc} डाउनलोड करें",
       fixed_badge: "सुधार पूर्ण: {before} KB → {after} KB (सीमा {limit} KB)",
       // Proof Viewer
       see_official_page: "आधिकारिक पृष्ठ पर देखें",
       proof_modal_title: "आधिकारिक अधिसूचना प्रमाण",
       proof_loading: "उद्धरण के साथ आधिकारिक पृष्ठ तैयार किया जा रहा है...",
-      proof_hint: "🔍 पूरे आधिकारिक पृष्ठ को देखने के लिए ज़ूम या स्क्रॉल करें। पीला रंग उद्धरण दर्शाता है।",
+      proof_hint: "पूरे आधिकारिक पृष्ठ को देखने के लिए ज़ूम या स्क्रॉल करें। पीला रंग उद्धरण दर्शाता है।",
       // Big UX Upgrade Additions
       brand_tagline: "हर अर्जुन को एक सारथी चाहिए",
       mascot_speech_default: "नमस्ते! मैं सारथी हूँ, परीक्षा और नौकरी के फ़ॉर्म में आपका मार्गदर्शक।",
@@ -832,7 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
       tile_track_desc: "सहेजे गए आवेदन, काउंटडाउन और रिमाइंडर",
       tile_track_action: "आवेदन देखें →",
       btn_track_this: "ट्रैक करें",
-      btn_cal: "📅 कैलेंडर",
+      btn_cal: "कैलेंडर",
       toast_saved_app: "'मेरे आवेदन' में सेव किया गया",
       toast_already_saved: "पहले से 'मेरे आवेदन' में मौजूद है",
       toast_name_updated: "मार्कशीट के अनुसार फ़ॉर्म का नाम अपडेट किया गया",
@@ -850,7 +869,7 @@ document.addEventListener("DOMContentLoaded", () => {
       narrate_mark_start: "मार्कशीट से नाम का मिलान किया जा रहा है... FAQ पेज 4",
       narrate_mark_done: "मार्कशीट जाँच पूरी · नाम में भिन्नता मिली",
       narrate_window_start: "आवेदन समय सीमा की आज की तारीख से जाँच...",
-      narrate_window_done: "समय सीमा जाँच पूरी · 22 नवंबर 2026 को बंद होगा",
+      narrate_window_done: "समय सीमा जाँच पूरी",
       narrate_elig_start: "कक्षा 12 पात्रता की जाँच... बुलेटिन पेज 22",
       narrate_elig_done: "पात्रता जाँच पूरी · पात्र पाए गए",
       remaining_single: "{name}, 1 समस्या आपके फ़ॉर्म को खारिज कर सकती है। आइए इसे मिलकर ठीक करें।",
@@ -866,7 +885,7 @@ document.addEventListener("DOMContentLoaded", () => {
       status_submitted: "जमा किया गया",
       btn_run_check: "जाँचें",
       btn_remove_app: "हटाएँ",
-      my_apps_empty: "अभी कोई आवेदन सहेजा नहीं गया है। किसी भी परीक्षा कार्ड पर '📌 ट्रैक करें' दबाएँ।",
+      my_apps_empty: "अभी कोई आवेदन सहेजा नहीं गया है। किसी भी परीक्षा कार्ड पर 'ट्रैक करें' दबाएँ।",
       nudge_closes_in: "{exam} {time} में समाप्त हो रहा है।",
       drawer_title: "सारथी से पूछें",
       drawer_sub: "आधिकारिक पृष्ठ उद्धरणों के साथ तत्काल उत्तर",
@@ -876,8 +895,8 @@ document.addEventListener("DOMContentLoaded", () => {
       drawer_input_placeholder: "सारथी से कोई भी नियम प्रश्न पूछें...",
       btn_drawer_send: "भेजें",
       drawer_thinking: "सारथी आधिकारिक नियमों को देख रहा है...",
-      drawer_welcome: "👋 नमस्ते! इस परीक्षा के फ़ॉर्म, फ़ोटो या अंतिम तिथियों के बारे में कुछ भी पूछें। मैं आधिकारिक अधिसूचना से जाँच कर सटीक पेज संख्या बताता हूँ!",
-      drawer_welcome_default: "👋 नमस्ते! आधिकारिक नियमों, फ़ोटो विनिर्देशों या समय-सीमा के बारे में कुछ भी पूछें। प्रत्येक उत्तर पृष्ठ को प्रमाण के रूप में उद्धृत करता है।"
+      drawer_welcome: "नमस्ते! इस परीक्षा के फ़ॉर्म, फ़ोटो या अंतिम तिथियों के बारे में कुछ भी पूछें। मैं आधिकारिक अधिसूचना से जाँच कर सटीक पेज संख्या बताता हूँ!",
+      drawer_welcome_default: "नमस्ते! आधिकारिक नियमों, फ़ोटो विनिर्देशों या समय-सीमा के बारे में कुछ भी पूछें। प्रत्येक उत्तर पृष्ठ को प्रमाण के रूप में उद्धृत करता है।"
     }
   };
 
@@ -980,9 +999,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function applyLanguage(lang) {
     currentLang = lang;
     localStorage.setItem("saarthi_lang", lang);
-    document.documentElement.lang = lang === "hi" ? "hi" : "en";
+    document.documentElement.lang = lang;
 
-    if (langToggleLabel) langToggleLabel.textContent = t("lang_btn");
+    if (langToggleLabel) langToggleLabel.textContent = langNative(lang);
+    syncLangMenu();
 
     // Static text updates by ID
     const mapping = {
@@ -1127,14 +1147,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // Synchronize preferred language selector if default
     const profLang = document.getElementById("prof-lang");
     if (profLang) {
-      if (lang === "hi") profLang.value = "Hindi";
-      else profLang.value = "English";
+      const wanted = langName(lang);
+      if (!Array.from(profLang.options).some((o) => o.value === wanted)) profLang.add(new Option(wanted, wanted));
+      profLang.value = wanted;
     }
 
     // Refresh dynamic content
     resetSaarthiSpeech();
     renderSavedApplications();
     updateHeroLiveLine();
+    loadHeroDeadline();
     renderCatalogCards();
     updateUploadBanner();
     renderPipelineInputPanel();
@@ -1151,11 +1173,84 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Languages: English and Hindi are hand-written; the others load from /static/i18n/<code>.json (machine translated).
+  const LANGS = [
+    ["en", "English", "English"], ["hi", "हिन्दी", "Hindi"], ["mr", "मराठी", "Marathi"],
+    ["bn", "বাংলা", "Bengali"], ["ta", "தமிழ்", "Tamil"], ["te", "తెలుగు", "Telugu"],
+    ["gu", "ગુજરાતી", "Gujarati"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ml", "മലയാളം", "Malayalam"],
+    ["pa", "ਪੰਜਾਬੀ", "Punjabi"], ["or", "ଓଡ଼ିଆ", "Odia"]
+  ];
+  const langName = (code) => (LANGS.find((l) => l[0] === code) || LANGS[0])[2];
+  const langNative = (code) => (LANGS.find((l) => l[0] === code) || LANGS[0])[1];
+
+  async function setLanguage(code) {
+    if (!LANGS.some((l) => l[0] === code)) code = "en";
+    if (!I18N[code]) {
+      try {
+        const r = await fetch(`/static/i18n/${code}.json`);
+        if (!r.ok) throw new Error(r.status);
+        I18N[code] = await r.json();
+      } catch (e) {
+        console.warn("language load failed", code, e);
+        code = "en";
+      }
+    }
+    applyLanguage(code);
+  }
+
+  function buildLangMenu() {
+    if (!btnLangToggle || document.getElementById("lang-menu")) return;
+    btnLangToggle.setAttribute("aria-haspopup", "true");
+    btnLangToggle.setAttribute("aria-expanded", "false");
+    btnLangToggle.setAttribute("aria-label", "Choose language");
+    const menu = document.createElement("div");
+    menu.id = "lang-menu";
+    menu.className = "lang-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    LANGS.forEach(([code, native, english]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "lang-opt";
+      b.setAttribute("role", "menuitemradio");
+      b.dataset.code = code;
+      b.lang = code;
+      b.innerHTML = `<span class="lang-native"></span><span class="lang-en"></span>`;
+      b.querySelector(".lang-native").textContent = native;
+      b.querySelector(".lang-en").textContent = code === "en" ? "" : english;
+      b.addEventListener("click", () => { closeLangMenu(); setLanguage(code); });
+      menu.appendChild(b);
+    });
+    const note = document.createElement("p");
+    note.className = "lang-note";
+    note.textContent = "Languages other than English and Hindi are machine translated. AI answers follow your choice.";
+    menu.appendChild(note);
+    btnLangToggle.parentElement.style.position = "relative";
+    btnLangToggle.insertAdjacentElement("afterend", menu);
+    document.addEventListener("click", (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && !btnLangToggle.contains(e.target)) closeLangMenu();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { closeLangMenu(); btnLangToggle.focus(); } });
+  }
+  function closeLangMenu() {
+    const menu = document.getElementById("lang-menu");
+    if (menu) menu.hidden = true;
+    if (btnLangToggle) btnLangToggle.setAttribute("aria-expanded", "false");
+  }
+  function syncLangMenu() {
+    document.querySelectorAll(".lang-opt").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.code === currentLang)));
+  }
+
   // Language Toggle Button Listener
   if (btnLangToggle) {
-    btnLangToggle.addEventListener("click", () => {
-      const nextLang = currentLang === "en" ? "hi" : "en";
-      applyLanguage(nextLang);
+    buildLangMenu();
+    btnLangToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById("lang-menu");
+      const open = menu.hidden;
+      menu.hidden = !open;
+      btnLangToggle.setAttribute("aria-expanded", String(open));
+      if (open) { syncLangMenu(); (menu.querySelector('[aria-checked="true"]') || menu.querySelector(".lang-opt")).focus(); }
     });
   }
 
@@ -1182,11 +1277,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function getSaarthiGreeting() {
     const name = getUserName();
-    if (name) {
-      return currentLang === "hi"
-        ? `नमस्ते ${name}! नमूना फ़ॉर्म की जाँच देखने के लिए नारंगी बटन दबाएँ, या अपना फ़ॉर्म जाँचें।`
-        : `Hi ${name}! Tap the orange button to watch me check a sample form, or check your own.`;
-    }
+    if (name) return t("mascot_greet_named", { name });
     return t("mascot_speech_default");
   }
 
@@ -1427,7 +1518,7 @@ document.addEventListener("DOMContentLoaded", () => {
     container.innerHTML = "";
     const pill = document.createElement("div");
     pill.className = "toast-pill";
-    pill.innerHTML = `<span>🔔</span> <span>${escapeHtml(msg)}</span>`;
+    pill.innerHTML = `<span>${SI.bell}</span> <span>${escapeHtml(msg)}</span>`;
     container.appendChild(pill);
     setTimeout(() => {
       pill.remove();
@@ -1613,12 +1704,12 @@ document.addEventListener("DOMContentLoaded", () => {
               <span class="status-text">${escapeHtml(statusLabel)}</span>
             </button>
             <span class="app-card-deadline" title="Deadline">
-              ⏰ ${escapeHtml(countdown)}
+              ${escapeHtml(countdown)}
             </span>
           </div>
           <div class="app-card-actions">
             <button type="button" class="btn-app-action btn-app-check" data-id="${escapeHtml(app.id)}">
-              ⚡ ${escapeHtml(t("btn_run_check"))}
+              ${escapeHtml(t("btn_run_check"))}
             </button>
             ${calUrl ? `
               <a href="${calUrl}" target="_blank" rel="noopener noreferrer" class="btn-app-action">
@@ -1760,9 +1851,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="chat-citation-box">
           <p class="chat-citation-quote">"${escapeHtml(citation.quote)}"</p>
           <div class="chat-citation-source">
-            <span>📄 ${escapeHtml(fileName)} · p.${pageNum}</span>
+            <span>${escapeHtml(fileName)} · p.${pageNum}</span>
             <button type="button" class="btn-chat-proof" data-file="${escapeHtml(fileName)}" data-page="${pageNum}" data-quote="${escapeHtml(citation.quote)}">
-              🔍 ${escapeHtml(t("see_official_page"))}
+              ${escapeHtml(t("see_official_page"))}
             </button>
           </div>
         </div>
@@ -1792,7 +1883,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const loadingDiv = document.createElement("div");
     loadingDiv.className = "chat-bubble chat-bubble-saarthi loading-bubble";
-    loadingDiv.textContent = `⏳ ${t("drawer_thinking")}`;
+    loadingDiv.textContent = `${t("drawer_thinking")}`;
     if (drawerMessages) {
       drawerMessages.appendChild(loadingDiv);
       drawerMessages.scrollTop = drawerMessages.scrollHeight;
@@ -1807,7 +1898,7 @@ document.addEventListener("DOMContentLoaded", () => {
           exam_id: examId,
           question: question,
           profile: {
-            lang: currentLang === "hi" ? "Hindi" : "English"
+            lang: langName(currentLang)
           }
         })
       });
@@ -1837,6 +1928,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================================
   function openExamChecklistView(examId) {
     if (!examId) return;
+    if (readinessCard) readinessCard.style.display = "";
 
     if (selectExam) {
       if (!Array.from(selectExam.options).some(o => o.value === examId)) {
@@ -1894,22 +1986,34 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================================
   // HERO LANDING & LIVE COUNTDOWN
   // ========================================================
-  function updateHeroLiveLine() {
-    if (!heroLiveText) return;
-    const targetMs = new Date("2026-11-22T23:50:00+05:30").getTime();
-    const nowMs = Date.now();
-    const diffMs = targetMs - nowMs;
+  // The countdown reads the real deadline from the status API (never a hardcoded date).
+  let heroDeadline = null;
+  async function loadHeroDeadline() {
+    try {
+      const r = await fetch("/api/status/nta_jeemain2027");
+      if (!r.ok) return;
+      const ca = (await r.json()).can_apply || {};
+      const m = /(\d{1,2}) (\w{3})\w* (\d{4})/.exec(ca.deadline_date || "");
+      const months = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+      if (!m || !(m[2] in months)) return;
+      const [hh, mm] = (ca.deadline_time || "23:59").split(":").map(Number);
+      const ms = Date.UTC(+m[3], months[m[2]], +m[1], hh, mm) - 330 * 60000;
+      heroDeadline = { ms, late: /LATE/.test(ca.status || ""), label: `${m[1]} ${m[2]} ${ca.deadline_time || ""}`.trim() };
+      updateHeroLiveLine();
+    } catch (e) { /* keep the static line */ }
+  }
 
-    if (diffMs > 0) {
-      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const timeStr = `${days}d ${hours}h`;
-      heroLiveText.textContent = t("hero_live_line", { time: timeStr });
-    } else {
-      heroLiveText.textContent = currentLang === "hi"
-        ? "JEE Main 2027 सत्र 1 आवेदन समाप्त हो चुका है"
-        : "JEE Main 2027 Session 1 application window is closed";
-    }
+  function updateHeroLiveLine() {
+    const line = document.getElementById("hero-live-line");
+    if (!heroLiveText) return;
+    if (!heroDeadline) { if (line) line.style.display = "none"; return; }
+    const diffMs = heroDeadline.ms - Date.now();
+    if (diffMs <= 0) { if (line) line.style.display = "none"; return; }
+    const days = Math.floor(diffMs / 86400000);
+    const hours = Math.floor((diffMs % 86400000) / 3600000);
+    const params = { time: days > 0 ? `${days}d ${hours}h` : `${hours}h`, date: heroDeadline.label };
+    heroLiveText.textContent = t(heroDeadline.late ? "hero_live_late" : "hero_live_line", params);
+    if (line) line.style.display = "";
   }
 
   // ========================================================
@@ -2258,7 +2362,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!file || !page) return "";
     const exId = examId || currentExamId || "nta_jeemain2027";
     const cleanFile = (file || "").split("/").pop() || "Notification.pdf";
-    return `<button type="button" class="btn btn-proof-link" data-exam="${escapeHtml(exId)}" data-file="${escapeHtml(cleanFile)}" data-page="${escapeHtml(String(page))}" data-quote="${escapeHtml(quote || '')}"><span aria-hidden="true">📄</span> ${t("see_official_page")}</button>`;
+    return `<button type="button" class="btn btn-proof-link" data-exam="${escapeHtml(exId)}" data-file="${escapeHtml(cleanFile)}" data-page="${escapeHtml(String(page))}" data-quote="${escapeHtml(quote || '')}"><span aria-hidden="true">${SI.doc}</span> ${t("see_official_page")}</button>`;
   }
 
   function dataURLtoFile(dataurl, filename) {
@@ -2351,7 +2455,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (isClosed) {
         issues.push({
-          badge: "⏰ " + t("block_apply_title"),
+          badge: "" + t("block_apply_title"),
           title: st.active_window ? `${st.active_window} (${t("status_closed")})` : t("status_closed"),
           issue: st.message || "Online application window is closed.",
           observed_key: "observed_window_closed",
@@ -2393,7 +2497,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (isNotEligible) {
         issues.push({
-          badge: "🎓 " + t("block_eligibility_title"),
+          badge: "" + t("block_eligibility_title"),
           title: t("verdict_not_eligible"),
           issue: lastEligibilityData.explanation || "Does not meet official eligibility criteria.",
           fix: "Ensure educational qualifications, registration cut-offs and reservation criteria match official guidelines.",
@@ -2422,7 +2526,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 3. Photo visual check (when valid)
     if (pipelineProcessState.photo_visual.pass && (pipelineProcessState.photo_visual.status === "done" || sampleFlowState.active || checkedDocs["photo"])) {
       passingChecks.push({
-        title: "📄 " + (t("doc_label_photo") || "Photo") + " visual",
+        title: "" + (t("doc_label_photo") || "Photo") + " visual",
         detail: "80% face coverage, white background, no mask/goggles",
         yourInput: "Color passport photo",
         officialRule: "80% face coverage, white background · Bulletin p.9",
@@ -2446,7 +2550,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const fixedResultCell = `✓ ${t("res_fixed", { size: fixedInfo.after_kb })}`;
 
         issues.push({
-          badge: "📄 " + docTitle,
+          badge: "" + docTitle,
           title: t("title_file_size_max", { max: limitKb }),
           docKey: docKey,
           canFix: true,
@@ -2461,7 +2565,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         passingChecks.push({
-          title: `📄 ${docTitle}`,
+          title: `${docTitle}`,
           detail: t("fixed_badge", { before: fixedInfo.before_kb, after: fixedInfo.after_kb, limit: limitKb }),
           yourInput: fixedYourInput,
           officialRule: fixedRule,
@@ -2479,7 +2583,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const marksheetName = nameCheck?.structured?.marksheet || res.extracted?.name || null;
           const typedProfName = document.getElementById("prof-name")?.value || "";
           issues.push({
-            badge: "📄 " + docTitle,
+            badge: "" + docTitle,
             title: nameCheck ? nameCheck.rule : "Name consistency",
             docKey: docKey,
             canFix: false,
@@ -2507,7 +2611,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const minKb = failedWithStructured?.structured?.min_kb || 10;
           const diffKb = failedWithStructured?.structured?.actual_kb ? `${(failedWithStructured.structured.actual_kb - limitKb).toFixed(1)}` : "157.5";
           issues.push({
-            badge: "📄 " + docTitle,
+            badge: "" + docTitle,
             title: failedChecks.length > 0 ? failedChecks[0].rule : `${docTitle} Specification`,
             docKey: docKey,
             canFix: canFix,
@@ -2533,7 +2637,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const minKb = failedWithStructured?.structured?.min_kb || 10;
           const diffKb = failedWithStructured?.structured?.actual_kb ? `${(failedWithStructured.structured.actual_kb - limitKb).toFixed(1)}` : "338.3";
           issues.push({
-            badge: "📄 " + docTitle,
+            badge: "" + docTitle,
             title: failedChecks.length > 0 ? failedChecks[0].rule : `${docTitle} Specification`,
             docKey: docKey,
             canFix: canFix,
@@ -2551,7 +2655,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
           const failedWithStructured = failedChecks.find(c => c.structured);
           issues.push({
-            badge: "📄 " + docTitle,
+            badge: "" + docTitle,
             title: failedChecks.length > 0 ? failedChecks[0].rule : `${docTitle} Specification`,
             docKey: docKey,
             canFix: canFix,
@@ -2569,7 +2673,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       } else if (res.status === "PASS") {
         passingChecks.push({
-          title: `📄 ${docTitle}`,
+          title: `${docTitle}`,
           detail: t("meets_specs", { page: res.page || 1 }),
           yourInput: "Valid format & size",
           officialRule: `Bulletin p.${res.page || 1}`,
@@ -2598,7 +2702,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (failCount > 0) {
       readinessReportCard.className = "readiness-report-card";
-      if (reportCardIcon) reportCardIcon.textContent = "⚠️";
+      if (reportCardIcon) reportCardIcon.innerHTML = SI.alert;
       if (reportCardHeadline) {
         reportCardHeadline.textContent = failCount === 1
           ? t("report_headline_fail_single")
@@ -2608,14 +2712,14 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (sampleFlowState.active && sampleFlowState.done < sampleFlowState.total) {
       // Still checking, no failures found yet -> NEVER show "Ready to submit" false green!
       readinessReportCard.className = "readiness-report-card report-checking";
-      if (reportCardIcon) reportCardIcon.textContent = "⏳";
+      if (reportCardIcon) reportCardIcon.innerHTML = SI.clock;
       if (reportCardHeadline) {
         reportCardHeadline.textContent = t("report_checking_headline", { done: sampleFlowState.done, total: sampleFlowState.total });
       }
       if (reportCardSub) reportCardSub.textContent = t("report_checking_sub");
     } else {
       readinessReportCard.className = "readiness-report-card report-pass";
-      if (reportCardIcon) reportCardIcon.textContent = "✓";
+      if (reportCardIcon) reportCardIcon.innerHTML = SI.check;
       if (reportCardHeadline) reportCardHeadline.textContent = t("report_headline_pass");
       if (reportCardSub) reportCardSub.textContent = t("report_sub_pass");
     }
@@ -2684,7 +2788,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${iss.canFix ? `
                   <div class="fix-action-box" style="margin-top: 8px;">
                     <button type="button" class="btn btn-fix-doc" data-doc="${escapeHtml(iss.docKey)}" aria-label="${t("btn_fix_it")}">
-                      ⚡ ${t("btn_fix_it")}
+                      ${t("btn_fix_it")}
                     </button>
                     <span class="fix-note text-neutral-mid">${t(iss.docKey === "signature" ? "fix_note_signature" : (iss.docKey === "photo" ? "fix_note_photo" : "fix_note"))}</span>
                   </div>
@@ -2692,7 +2796,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${iss.canFixName && iss.marksheetName ? `
                   <div class="fix-action-box" style="margin-top: 8px;">
                     <button type="button" class="btn btn-fix-marksheet-name btn-primary" id="btn-fix-marksheet-name" data-name="${escapeHtml(iss.marksheetName)}" aria-label="${t("btn_use_marksheet_name", { name: iss.marksheetName })}">
-                      ⚡ ${t("btn_use_marksheet_name", { name: iss.marksheetName })}
+                      ${t("btn_use_marksheet_name", { name: iss.marksheetName })}
                     </button>
                     <span class="fix-note text-neutral-mid">${t("fix_note_name")}</span>
                   </div>
@@ -2823,7 +2927,7 @@ document.addEventListener("DOMContentLoaded", () => {
           };
           proofPageImg.onerror = () => {
             if (proofLoadingSpinner) {
-              proofLoadingSpinner.innerHTML = `<span style="color: #ef4444; font-weight: 600;">⚠️ Could not render page proof. Please confirm directly in ${escapeHtml(cleanFile)}.</span>`;
+              proofLoadingSpinner.innerHTML = `<span style="color: #ef4444; font-weight: 600;">Could not render page proof. Please confirm directly in ${escapeHtml(cleanFile)}.</span>`;
             }
           };
           proofPageImg.src = objUrl;
@@ -2831,7 +2935,7 @@ document.addEventListener("DOMContentLoaded", () => {
       })
       .catch((err) => {
         if (proofLoadingSpinner) {
-          proofLoadingSpinner.innerHTML = `<span style="color: #ef4444; font-weight: 600;">⚠️ Could not render page proof. Please confirm directly in ${escapeHtml(cleanFile)}.</span>`;
+          proofLoadingSpinner.innerHTML = `<span style="color: #ef4444; font-weight: 600;">Could not render page proof. Please confirm directly in ${escapeHtml(cleanFile)}.</span>`;
         }
       });
   }
@@ -2896,7 +3000,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btn.disabled = true;
     narrationQueue.length = 0; // drop stale lines (e.g. the old issue count) so the fix result shows next
-    btn.innerHTML = `⏳ ${t("btn_fixing")}`;
+    btn.innerHTML = `${t("btn_fixing")}`;
 
     try {
       const examId = currentExamId || (selectExam && selectExam.value) || "nta_jeemain2027";
@@ -2980,7 +3084,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       console.error("Fix error:", err);
       btn.disabled = false;
-      btn.innerHTML = `⚡ ${t("btn_fix_it")}`;
+      btn.innerHTML = `${t("btn_fix_it")}`;
     }
   });
 
@@ -2993,7 +3097,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btn.disabled = true;
     narrationQueue.length = 0; // drop stale lines (e.g. the old issue count) so the fix result shows next
-    btn.innerHTML = `⏳ ${t("btn_fixing")}`;
+    btn.innerHTML = `${t("btn_fixing")}`;
 
     // 1. Update form inputs and state
     const profName = document.getElementById("prof-name");
@@ -3058,7 +3162,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       console.warn("Marksheet name fix error:", err);
       btn.disabled = false;
-      btn.innerHTML = `⚡ ${t("btn_use_marksheet_name", { name: newName })}`;
+      btn.innerHTML = `${t("btn_use_marksheet_name", { name: newName })}`;
     }
   });
 
@@ -3302,7 +3406,7 @@ document.addEventListener("DOMContentLoaded", () => {
       class12: "appearing",
       category: "GEN",
       gender: "Male",
-      lang: currentLang === "hi" ? "Hindi" : "English"
+      lang: langName(currentLang)
     };
 
     enqueueNarration(currentLang === "hi"
@@ -3652,6 +3756,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderCatalogCards() {
+  const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    check: ic('<path d="M20 6 9 17l-5-5"/>'),
+    alert: ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'),
+    bolt: ic('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'),
+    clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    list: ic('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),
+    pin: ic('<path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/>'),
+    download: ic('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),
+    upload: ic('<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>'),
+    globe: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>')
+  };
     if (!catalogCardsContainer) return;
 
     let items = [];
@@ -3718,34 +3834,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (bType === "ready") {
         badgeHtml = unverified
-          ? `<span class="catalog-badge badge-auto"><span aria-hidden="true">!</span> ${t("badge_unverified")}</span>`
-          : `<span class="catalog-badge badge-ready"><span aria-hidden="true">✓</span> ${t("badge_ready")}</span>`;
+          ? `<span class="catalog-badge badge-auto" title="${escapeHtml(t("badge_unverified_tip"))}">${ICONS.alert} ${t("badge_unverified")}</span>`
+          : `<span class="catalog-badge badge-ready">${ICONS.check} ${t("badge_ready")}</span>`;
         actionHtml = `
           <button type="button" class="btn btn-primary btn-select-catalog-exam" data-id="${escapeHtml(item.id)}" aria-label="Open Checklist for ${escapeHtml(item.name || item.id)}">
-            <span aria-hidden="true">📋</span> ${t("btn_open_checklist")}
+            ${ICONS.list} ${t("btn_open_checklist")}
           </button>
         `;
       } else if (bType === "auto") {
-        badgeHtml = `<span class="catalog-badge badge-auto"><span aria-hidden="true">⚡</span> ${t("badge_auto")}</span>`;
+        badgeHtml = `<span class="catalog-badge badge-auto">${ICONS.bolt} ${t("badge_auto")}</span>`;
         actionHtml = `
           <button type="button" class="btn btn-outline btn-ingest-catalog" data-id="${escapeHtml(item.id)}" data-name="${escapeHtml(item.name || item.id)}" aria-label="Read notification for ${escapeHtml(item.name || item.id)}">
-            <span aria-hidden="true">📥</span> ${t("btn_read_official")}
+            ${ICONS.download} ${t("btn_read_official")}
           </button>
         `;
       } else if (bType === "manual_upload") {
-        badgeHtml = `<span class="catalog-badge badge-manual"><span aria-hidden="true">⚠️</span> ${t("badge_manual")}</span>`;
+        badgeHtml = `<span class="catalog-badge badge-manual">${ICONS.alert} ${t("badge_manual")}</span>`;
         actionHtml = `
           <div class="manual-upload-box" style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
-            ${/^https?:\/\//i.test(item.official_site || "") ? `<a href="${escapeHtml(item.official_site)}" target="_blank" rel="noopener noreferrer" style="font-size: 14px; font-weight: 700; color: var(--primary);">🌐 Official site &rarr;</a>` : ''}
-            <span class="catalog-note-text"><span aria-hidden="true">⚠️</span> ${t("manual_upload_blocked")}</span>
+            ${/^https?:\/\//i.test(item.official_site || "") ? `<a href="${escapeHtml(item.official_site)}" target="_blank" rel="noopener noreferrer" style="font-size: 14px; font-weight: 700; color: var(--primary);">${ICONS.globe} Official site</a>` : ''}
+            <span class="catalog-note-text">${t("manual_upload_blocked")}</span>
             <label class="btn btn-outline btn-sm" style="margin-top: 4px; cursor: pointer; text-align: center; width: 100%;">
-              <span>📁 ${t("btn_upload_pdf")}</span>
+              ${ICONS.upload} <span>${t("btn_upload_pdf")}</span>
               <input type="file" class="catalog-pdf-input" accept="application/pdf" style="display: none;" data-id="${escapeHtml(item.id)}" data-body="${escapeHtml(item.body || '')}" data-name="${escapeHtml(item.name || '')}" data-session="${escapeHtml(item.cycle || '2026-27')}">
             </label>
           </div>
         `;
       } else {
-        badgeHtml = `<span class="catalog-badge badge-none"><span aria-hidden="true">⏳</span> ${t("badge_none")}</span>`;
+        badgeHtml = `<span class="catalog-badge badge-none">${ICONS.clock} ${t("badge_none")}</span>`;
         actionHtml = `
           <div style="font-size: 14px; color: var(--neutral-mid); padding: 6px 0; font-weight: 600;">
             <span>${t("not_out_yet")}</span> ${item.notes ? `&bull; <span>${escapeHtml(item.notes)}</span>` : ''}
@@ -3768,7 +3884,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div class="catalog-card-actions">
             ${actionHtml}
             <button type="button" class="btn btn-outline btn-sm btn-track-catalog" data-id="${escapeHtml(item.id)}" aria-label="${t("btn_track_this")} ${escapeHtml(item.name || item.id)}">
-              <span>📌</span> <span>${t("btn_track_this")}</span>
+              ${ICONS.pin} <span>${t("btn_track_this")}</span>
             </button>
           </div>
         </div>
@@ -4163,7 +4279,7 @@ document.addEventListener("DOMContentLoaded", () => {
       iconChar = "✎";
       statusClass = "warn";
     } else if (uStatus === "UPCOMING") {
-      iconChar = "⏳";
+      iconChar = SI.clock;
       statusClass = "info";
     }
 
@@ -4191,7 +4307,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 4. Form Traps
     const traps = data.form_traps || [];
-    trapsCountBadge.innerHTML = `<span aria-hidden="true">⚠️</span> ${traps.length} warnings`;
+    trapsCountBadge.innerHTML = `<span aria-hidden="true">${SI.alert}</span> ${traps.length} warnings`;
     renderFormTraps(traps);
 
     // 5. Deadlines
@@ -4209,7 +4325,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const results = Object.values(checkedDocs);
     if (results.length === 0) {
       readinessBanner.className = "document-banner";
-      if (bannerIcon) bannerIcon.textContent = "📁";
+      if (bannerIcon) bannerIcon.innerHTML = SI.folder;
       bannerText.textContent = t("banner_default");
       return;
     }
@@ -4219,7 +4335,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (failCount > 0) {
       readinessBanner.className = "document-banner banner-fail";
-      if (bannerIcon) bannerIcon.textContent = "⚠️";
+      if (bannerIcon) bannerIcon.innerHTML = SI.alert;
       bannerText.textContent = failCount === 1 ? t("banner_fail_single") : t("banner_fail_multi", { n: failCount });
     } else {
       readinessBanner.className = "document-banner banner-pass";
@@ -4267,7 +4383,7 @@ document.addEventListener("DOMContentLoaded", () => {
     eligibilityResult.style.display = "none";
     eligibilityError.style.display = "none";
     eligibilityStatusTag.className = "verdict-tag info";
-    eligibilityStatusTag.innerHTML = `<span class="verdict-icon" aria-hidden="true">⏳</span><span class="verdict-text">${escapeHtml(t("verdict_checking"))}</span>`;
+    eligibilityStatusTag.innerHTML = `<span class="verdict-icon" aria-hidden="true">${SI.clock}</span><span class="verdict-text">${escapeHtml(t("verdict_checking"))}</span>`;
 
     if (currentEligibilityAbort) {
       currentEligibilityAbort.abort();
@@ -4314,7 +4430,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (uv.includes("ELIGIBLE IF") || uv.includes("NOT IN THE NOTIFICATION")) {
       tagClass = "warn";
-      iconChar = "⚠️";
+      iconChar = SI.alert;
     } else if (uv.includes("NOT ELIGIBLE") || uv.includes("NO") || uv.includes("REJECTED")) {
       tagClass = "fail";
       iconChar = "✕";
@@ -4334,7 +4450,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const c = result.citation;
       const tickBadge = c.verified
         ? `<span class="badge-verified-tick"><span aria-hidden="true">✓</span> ${t("verified_cite")}</span>`
-        : `<span class="badge-unverified-tag"><span aria-hidden="true">⚠️</span> ${t("unverified_cite")}</span>`;
+        : `<span class="badge-unverified-tag"><span aria-hidden="true">${SI.alert}</span> ${t("unverified_cite")}</span>`;
 
       eligibilityCitationCard.innerHTML = `
         <div class="citation-header" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -4432,7 +4548,7 @@ document.addEventListener("DOMContentLoaded", () => {
       html += `
         <div class="${cardClass}" id="doc-card-${escapeHtml(docKey)}-${i}">
           <div class="doc-item-title">
-            <span>📄 ${escapeHtml(d.doc.toUpperCase())}</span>
+            <span>${escapeHtml(d.doc.toUpperCase())}</span>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <span class="doc-item-specs">${escapeHtml(formatStr)} &bull; ${escapeHtml(sizeStr)}</span>
               ${statusBadge}
@@ -4524,7 +4640,7 @@ document.addEventListener("DOMContentLoaded", () => {
       html += `
         <div class="trap-item">
           <div class="trap-title">
-            <span aria-hidden="true">⚠️</span>
+            <span aria-hidden="true">${SI.alert}</span>
             <span>${escapeHtml(kindLabel)} &bull; ${t("page_label")} ${trap.page || 'N/A'}</span>
           </div>
           <div class="trap-rule"><strong>${escapeHtml(trap.rule)}</strong></div>
@@ -4563,10 +4679,10 @@ document.addEventListener("DOMContentLoaded", () => {
         badgeIcon = "✕";
         badgeClass = "fail";
       } else if (uStat === "UPCOMING") {
-        badgeIcon = "📅";
+        badgeIcon = SI.cal;
         badgeClass = "info";
       } else {
-        badgeIcon = "⏳";
+        badgeIcon = SI.clock;
         badgeClass = "warn";
       }
 
@@ -4697,7 +4813,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const upperV = verdict.toUpperCase();
     if (upperV.includes("ELIGIBLE IF") || upperV.includes("NOT IN THE NOTIFICATION")) {
       tagClass = "warn";
-      iconChar = "⚠️";
+      iconChar = SI.alert;
     } else if (upperV.includes("NOT ELIGIBLE") || upperV.includes("NO") || upperV.includes("REJECTED")) {
       tagClass = "fail";
       iconChar = "✕";
@@ -4711,7 +4827,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const isVer = citation.verified;
       const verBadge = isVer
         ? `<span class="badge-verified-tick"><span aria-hidden="true">✓</span> ${t("verified_cite")}</span>`
-        : `<span class="badge-unverified-tag"><span aria-hidden="true">⚠️</span> ${t("unverified_cite")}</span>`;
+        : `<span class="badge-unverified-tag"><span aria-hidden="true">${SI.alert}</span> ${t("unverified_cite")}</span>`;
 
       citationHtml = `
         <div class="citation-card">
@@ -4766,7 +4882,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--neutral-mid);">
           <span>Model: <strong>${escapeHtml(model)}</strong> &bull; ${latencySec}s &bull; ${tokens.total || 0} tokens</span>
           <button type="button" class="btn btn-outline btn-sm" id="deep-btn-${id}" aria-label="Deep check over full PDFs with Gemini 4 Hydrogen">
-            <span>🔍 Deep check (Gemini 4 Hydrogen)</span>
+            <span>Deep check (Gemini 4 Hydrogen)</span>
           </button>
         </div>
       </div>
@@ -4810,7 +4926,7 @@ document.addEventListener("DOMContentLoaded", () => {
       console.error(err);
       if (deepBtn) {
         deepBtn.disabled = false;
-        deepBtn.innerHTML = `<span>⚠️ Deep check failed: ${escapeHtml(err.message)}</span>`;
+        deepBtn.innerHTML = `<span>Deep check failed: ${escapeHtml(err.message)}</span>`;
       }
     }
   }
@@ -5061,7 +5177,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const isVer = item.verified;
           const badge = isVer
             ? `<span class="badge-verified-tick"><span aria-hidden="true">✓</span> ${t("verified_cite")}</span>`
-            : (item.quote ? `<span class="badge-unverified-tag"><span aria-hidden="true">⚠️</span> ${t("unverified_cite")}</span>` : '');
+            : (item.quote ? `<span class="badge-unverified-tag"><span aria-hidden="true">${SI.alert}</span> ${t("unverified_cite")}</span>` : '');
 
           let mainText = "";
           if (item.event) mainText = `<strong>${escapeHtml(item.event)}</strong>: ${item.start || ''} ${item.end ? 'to ' + item.end : ''} ${item.time || ''}`;
@@ -5387,6 +5503,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initUserName();
   renderSavedApplications();
   initLucideIcons();
-  applyLanguage(currentLang);
+  const savedLang = currentLang;  // applyLanguage overwrites currentLang, so keep the saved choice first
+  applyLanguage(I18N[savedLang] ? savedLang : "en");
+  if (!I18N[savedLang]) setLanguage(savedLang);
   fetchCatalog();
 });

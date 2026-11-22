@@ -418,3 +418,13 @@ body.acct { background: var(--paper) !important; }
 
 /* The hidden attribute always wins over component display rules */
 [hidden] { display: none !important; }
+
+/* Long words (Tamil, Malayalam, Telugu...) must wrap inside the result card on phones */
+.pipeline-stepper { flex-wrap: wrap; row-gap: 6px; }
+.readiness-report-card, .report-card-header, .report-headline-wrap, .report-card-headline, .report-card-sub { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .readiness-report-card { padding: 14px; }
+  .report-headline-wrap { min-width: 0; flex: 1 1 100%; }
+  .report-card-headline { font-size: 20px; }
+  .readiness-ring-wrap { flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
+}

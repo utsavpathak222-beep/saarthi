@@ -351,7 +351,7 @@ document.addEventListener("DOMContentLoaded", () => {
       deadline_due_in_hours: "DUE IN {n} HOURS",
       // Hero Landing
       hero_headline: "Catch the mistakes that get exam forms rejected, before you submit.",
-      hero_sub: "Filling a JEE, NEET, CA, UPSC, SSC or railway form? SAARTHI checks your photo, signature, name, dates and eligibility against that exam's official notification, fixes what it can, and shows the exact page as proof. 38 exams and jobs, in English and Hindi.",
+      hero_sub: "Filling a JEE, NEET, CA, UPSC, SSC or railway form? SAARTHI checks your photo, signature, name, dates and eligibility against that exam's official notification, fixes what it can, and shows the exact page as proof. Tracks 38 exams and jobs and marks which ones are ready to check. In English and Hindi.",
       hero_btn_sample: "Try with a sample student (JEE Main 2027)",
       hero_btn_catalog: "Check my own form",
       hero_btn_voice: "Ask in Hindi by voice",
@@ -679,7 +679,7 @@ document.addEventListener("DOMContentLoaded", () => {
       deadline_due_in_hours: "{n} घंटों में देय",
       // Hero Landing
       hero_headline: "फ़ॉर्म रिजेक्ट कराने वाली गलतियाँ, सबमिट करने से पहले पकड़िए।",
-      hero_sub: "JEE, NEET, CA, UPSC, SSC या रेलवे का फ़ॉर्म भर रहे हैं? सारथी आपकी फ़ोटो, हस्ताक्षर, नाम, तारीखें और पात्रता उस परीक्षा की आधिकारिक अधिसूचना से जाँचता है, जो ठीक हो सके उसे ठीक करता है, और प्रमाण के रूप में सटीक पृष्ठ दिखाता है। 38 परीक्षाएँ और नौकरियाँ, हिंदी और अंग्रेज़ी में।",
+      hero_sub: "JEE, NEET, CA, UPSC, SSC या रेलवे का फ़ॉर्म भर रहे हैं? सारथी आपकी फ़ोटो, हस्ताक्षर, नाम, तारीखें और पात्रता उस परीक्षा की आधिकारिक अधिसूचना से जाँचता है, जो ठीक हो सके उसे ठीक करता है, और प्रमाण के रूप में सटीक पृष्ठ दिखाता है। 38 परीक्षाएँ और नौकरियाँ ट्रैक करता है और बताता है कि कौन-सी जाँच के लिए तैयार हैं। हिंदी और अंग्रेज़ी में।",
       hero_btn_sample: "नमूना छात्र के साथ आज़माएँ (JEE Main 2027)",
       hero_btn_catalog: "अपना फ़ॉर्म जांचें",
       hero_btn_voice: "हिंदी में बोलकर पूछें",

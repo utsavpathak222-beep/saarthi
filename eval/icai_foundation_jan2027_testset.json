@@ -134,21 +134,23 @@
       "id": "D02",
       "type": "deadline",
       "question": "I filled the form but chose the wrong exam centre. Can I change it?",
-      "expected": "Yes, through the free online Correction Window, 20 to 22 November 2026 on eservices.icai.org. Only one change request is allowed and no change is possible after 22 November.",
-      "verdict": "yes_window_open",
+      "expected": "No (as of 23 Nov 2026). The free Correction Window for change of Centre/Medium ran from 20 to 22 November 2026 and has closed; no change is possible after it. (Valid for runs on or after 23 Nov 2026.)",
+      "verdict": "no",
       "source": "GN",
       "page": 8,
-      "clause": "change of Centre/Medium ... from 20th November 2026 [Friday] to 22nd November 2026 [Sunday]. This will come free of cost ... Only one application for change will be accepted"
+      "clause": "change of Centre/Medium ... from 20th November 2026 [Friday] to 22nd November 2026 [Sunday]. This will come free of cost ... Only one application for change will be accepted",
+      "redated": "2026-11-23"
     },
     {
       "id": "D03",
       "type": "deadline",
       "question": "I submitted a centre correction yesterday, now I want to change it again. Possible?",
-      "expected": "No. A change can be sought only once; you cannot go back to the earlier choice or seek another change.",
+      "expected": "No. A change can be sought only once, and the Correction Window also closed on 22 November 2026. Either reason is correct.",
       "verdict": "no",
       "source": "GN",
       "page": 8,
-      "clause": "Applications for changes sought shall be permitted only once"
+      "clause": "Applications for changes sought shall be permitted only once",
+      "redated": "2026-11-23"
     },
     {
       "id": "D04",

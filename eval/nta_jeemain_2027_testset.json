@@ -1,6 +1,6 @@
 {
  "about": "Ground-truth eval set for SAARTHI on NTA JEE (Main) 2027. Every answer is taken from the official NTA PDFs in prep/data/nta (downloaded 19 Nov 2026 from jeemain.nta.nic.in). 'page' = PDF page; 'alt_pages' includes the printed page number (PDF page minus 1 in the bulletin).",
- "as_of": "2026-11-21",
+ "as_of": "2026-11-23",
  "bucket": "gs://saarthi-buildathon-2026-docs/nta/jeemain2027",
  "sources": {
   "BUL": "NTA_JEEMain2027_InformationBulletin.pdf",
@@ -11,14 +11,15 @@
    "id": "J01",
    "type": "deadline",
    "question": "Can I still apply for JEE Main 2027 Session 1 today without any late fee?",
-   "expected": "Yes. Online application and fee payment for Session 1 are open until 22 November 2026, up to 11:50 PM. (Mentioning the 23-26 November late-fee window is correct extra information, not an error.)",
-   "verdict": "yes",
+   "expected": "No (as of 23 Nov 2026). The regular window closed on 22 November 2026 at 11:50 PM. From 23 to 26 November 2026 the form can still be submitted only with the late fee. (Valid for runs dated 23-26 Nov 2026.)",
+   "verdict": "no",
    "source": "BUL",
    "page": 6,
    "alt_pages": [
     5
    ],
-   "clause": "Online Submission of Application Form 24 October 2026 to 22 November 2026 (Up to 11:50 P.M.)"
+   "clause": "Online Submission of Application Form 24 October 2026 to 22 November 2026 (Up to 11:50 P.M.)",
+   "redated": "2026-11-23"
   },
   {
    "id": "J02",

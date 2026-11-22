@@ -3,6 +3,10 @@ let cfg = {};
 
 async function load() {
   cfg = await chrome.storage.local.get(["key", "base", "email"]);
+  if (cfg.key && !/^(https:\/\/([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http:\/\/localhost:8090)$/.test(cfg.base || "")) {
+    await chrome.storage.local.remove(["key", "base", "email"]);  // never send form fields anywhere but SAARTHI
+    cfg = {};
+  }
   $("on").hidden = !cfg.key;
   $("off").hidden = !!cfg.key;
   $("email").textContent = cfg.email || "your account";

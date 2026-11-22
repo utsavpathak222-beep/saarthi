@@ -47,7 +47,7 @@
       : `<a href="/me">Sign in</a> to fill these from your profile. Below is the field list from the official documents.`;
     $("pf-note").innerHTML = note;
     $("pf-print-note").textContent = "Fill sheet printed from SAARTHI on " + new Date().toLocaleDateString("en-IN") + ". Type these values on the official site. Check each against your certificates.";
-    if (data.official_site) { $("btn-official").href = data.official_site; $("btn-official").hidden = false; }
+    if (/^https?:\/\//i.test(data.official_site || "")) { $("btn-official").href = data.official_site; $("btn-official").hidden = false; }
 
     if (data.signed_in) loadCheck();
     $("pf-sections").innerHTML = data.sections.map((sec) =>

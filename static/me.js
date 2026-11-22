@@ -1,6 +1,7 @@
 /* My profile: sign-in, consent, vault, opt-in documents, tracked exams, export and delete. */
 (function () {
   const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const GROUPS = { personal: "Personal", contact: "Contact and address", education: "Education", identity: "Photo ID", preferences: "Exam preferences" };
   const HINTS = {
     full_name: "Spelling must match your Class 10 certificate letter for letter.",
@@ -137,7 +138,7 @@
     let input;
     if (f.options) {
       input = document.createElement("select");
-      input.innerHTML = '<option value="">Select</option>' + f.options.map((o) => `<option>${o}</option>`).join("");
+      input.innerHTML = '<option value="">Select</option>' + f.options.map((o) => `<option>${esc(o)}</option>`).join("");
       input.value = value || "";
     } else {
       input = document.createElement("input");
@@ -274,7 +275,7 @@
       const a = document.createElement("a");
       a.className = "acct-exam";
       a.href = "/form?exam=" + encodeURIComponent(e.id);
-      a.innerHTML = `<span><b>${e.exam || e.id}</b><small>${e.body || ""} ${e.session || ""}</small></span>
+      a.innerHTML = `<span><b>${esc(e.exam || e.id)}</b><small>${esc(e.body)} ${esc(e.session)}</small></span>
         <span class="acct-pill ${tracked.has(e.id) ? "ok" : ""}">${tracked.has(e.id) ? "Tracking" : "Open form"}</span>`;
       list.appendChild(a);
     });

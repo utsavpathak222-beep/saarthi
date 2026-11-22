@@ -435,8 +435,13 @@ def save_exam_to_firestore(
     now_iso = datetime.now(timezone.utc).isoformat()
     verified_ratio = round(verified_count / total_rules, 4) if total_rules > 0 else 0.0
 
+    carry = {}
+    if doc_snap.exists:
+        # Keep fields set outside the rules pass (official site link); the form schema belongs to the old PDFs.
+        carry = {k: old_data[k] for k in ("official_site",) if old_data.get(k) and not rules.get(k)}
     payload = {
         **rules,
+        **carry,
         "version": new_version,
         "source_files": source_files,
         "ingested_at": now_iso,

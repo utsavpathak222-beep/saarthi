@@ -7,6 +7,7 @@ Pure code execution: under 50ms.
 
 import json
 import logging
+import time
 import os
 import re
 import urllib.parse
@@ -23,13 +24,14 @@ logging.basicConfig(level=logging.INFO)
 IST = timezone(timedelta(hours=5, minutes=30))
 
 # Cache for loaded exam rules
-EXAM_RULES_CACHE: dict[str, dict] = {}
+EXAM_RULES_CACHE: dict[str, tuple[float, dict]] = {}
 
 
 def get_exam_data(exam_id: str, db: Optional[firestore.Client] = None) -> dict:
     """Gets rules dict from memory cache or Firestore, with local file fallback."""
-    if exam_id in EXAM_RULES_CACHE:
-        return EXAM_RULES_CACHE[exam_id]
+    hit = EXAM_RULES_CACHE.get(exam_id)
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
 
     data = None
     try:
@@ -60,7 +62,7 @@ def get_exam_data(exam_id: str, db: Optional[firestore.Client] = None) -> dict:
     if not data:
         raise ValueError(f"Exam '{exam_id}' not found in registry.")
 
-    EXAM_RULES_CACHE[exam_id] = data
+    EXAM_RULES_CACHE[exam_id] = (time.time(), data)
     return data
 
 

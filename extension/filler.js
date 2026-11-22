@@ -2,7 +2,11 @@
 // Reads field labels, then fills values SAARTHI returns. It never clicks submit, pay or any button.
 (function () {
   if (window.__saarthi) return;
-  const SKIP_TYPES = new Set(["hidden", "submit", "button", "image", "reset", "password"]);
+  // Checkboxes are skipped: on exam portals they are declarations the student must tick personally.
+  const SKIP_TYPES = new Set(["hidden", "submit", "button", "image", "reset", "password", "checkbox"]);
+  // Same rule as the server: never read or fill OTP, captcha, PIN, payment or declaration boxes.
+  const SENSITIVE = /captcha|\botp\b|one.?time|password|passcode|\bpin\b(?!\s*code)|\bcvv\b|card.?(no|number)|expiry|\bupi\b|net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer|question)|aadhaar|verif\w*.?code|characters? (shown|in the image)|declar|i agree|undertak|hereby|i accept|i confirm|certify/i;
+  const isSensitive = (label, name) => SENSITIVE.test(String(label).replace(/\([^)]*\)/g, " ")) || SENSITIVE.test(name || "");
 
   function shown(node) {
     if (!node || node.closest("[hidden], [aria-hidden=true]")) return false;
@@ -84,10 +88,13 @@
         if (!el.name || seenRadio.has(el.name)) return;
         seenRadio.add(el.name);
         const group = Array.from(document.querySelectorAll(`input[type=radio][name="${CSS.escape(el.name)}"]`));
+        const gl = groupLabel(group);
+        if (isSensitive(gl, el.name)) return;
         group.forEach((r) => (r.dataset.saarthiIdx = String(idx)));
         fields.push({ index: idx++, label: groupLabel(group), name: el.name, type: "radio", placeholder: "", options: group.map(radioLabel) });
         return;
       }
+      if (isSensitive(labelFor(el) + " " + (el.placeholder || ""), el.name || el.id)) return;
       el.dataset.saarthiIdx = String(idx);
       fields.push({
         index: idx++, label: labelFor(el), name: el.name || el.id || "", type: el.tagName === "SELECT" ? "select" : type,
@@ -118,6 +125,7 @@
       const els = document.querySelectorAll(`[data-saarthi-idx="${f.index}"]`);
       if (!els.length) return;
       const el = els[0];
+      if (el.type === "checkbox" || isSensitive(el.type === "radio" ? "" : labelFor(el), el.name)) return;
       if (el.type === "radio") {
         const target = Array.from(els).find((r) => radioLabel(r) === f.value || r.value === f.value);
         if (target) { target.click(); mark(target.closest("label") || target, f.key); done.push(f.key); }

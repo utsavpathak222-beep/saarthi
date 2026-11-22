@@ -128,3 +128,13 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
 .inst-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6B7280; padding: 8px; border-bottom: 2px solid #E5E7EB; }
 .inst-table td { padding: 10px 8px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
 .join-card { border-color: #6366F1; background: #F8FAFF; }
+
+@media (max-width: 640px) {
+  .acct-summary > div { min-width: 0; max-width: 100%; }
+  .acct-summary .acct-lead { overflow-wrap: anywhere; }
+  .inst-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inst-stat b { font-size: 24px; }
+  .acct-top { flex-wrap: wrap; gap: 8px; }
+  .acct-nav { gap: 12px; }
+}
+.acct-main { width: 100%; box-sizing: border-box; min-width: 0; }

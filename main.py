@@ -6,17 +6,24 @@ Provides the ingest API, background job tracking, exam rules inspection, and bro
 import asyncio
 import logging
 import os
+import re
 import time
 import uuid
 from typing import Any, Optional
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, File, Form, UploadFile, WebSocket
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, File, Form, Request, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from google.cloud import firestore
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+import ratelimit
+from ratelimit import limit
+
+SAARTHI_ORIGIN = re.compile(r"https://([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http://(localhost|127\.0\.0\.1):8090")
+VOICE_MAX_SECONDS = 300
 
 from ingest import PROJECT_ID, ingest_exam
 from answer import ask_exam
@@ -25,6 +32,7 @@ from checker import check_photo_or_signature, check_marksheet, prewarm_samples, 
 from pdf_viewer import render_page_image, render_page_image_with_meta
 from voice_service import handle_voice_session
 import accounts
+from accounts import admin_user
 import forms
 import institute
 from catalog_service import (
@@ -44,13 +52,41 @@ app = FastAPI(
 )
 
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+@app.middleware("http")
+async def revalidate_static(request, call_next):
+    # Static files keep their ETag, but browsers must revalidate so a deploy never serves stale JS/CSS.
+    response = await call_next(request)
+    if request.url.path.startswith(("/static/", "/extension/")):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    return response
+
+
+MAX_PDF_BYTES = 20 * 1024 * 1024
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+async def read_capped(file: UploadFile, cap: int) -> bytes:
+    data = await file.read(cap + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    if len(data) > cap:
+        raise HTTPException(status_code=413, detail=f"File is too large. The limit is {cap // (1024 * 1024)} MB.")
+    return data
+
+
 app.include_router(accounts.router)
 app.include_router(forms.router)
 app.include_router(institute.router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    # Same-origin pages need no CORS; this allows only SAARTHI's own hosts (live, verN tags, local dev).
+    allow_origin_regex=r"https://([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http://localhost:8090",
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -119,9 +155,9 @@ class IngestJobStatus(BaseModel):
 
 
 class AskRequest(BaseModel):
-    exam_id: str
-    profile: dict[str, Any] = {}
-    question: str
+    exam_id: str = Field(max_length=80)
+    profile: dict[str, Any] = Field(default_factory=dict, max_length=40)
+    question: str = Field(min_length=1, max_length=600)
 
 
 class StatusRequest(BaseModel):
@@ -154,8 +190,11 @@ def run_ingest_job(job_id: str, req: IngestRequest):
 
 
 @app.post("/api/ingest", response_model=dict)
-async def start_ingest(req: IngestRequest, background_tasks: BackgroundTasks):
-    """Triggers background ingestion and returns job_id immediately."""
+async def start_ingest(req: IngestRequest, background_tasks: BackgroundTasks, _admin: dict = Depends(admin_user)):
+    """Team-only: ingest PDFs already in the docs bucket. Students use upload-and-ingest or the catalog."""
+    if not req.gcs_paths or any(not g.startswith(f"gs://{BUCKET_NAME}/") or "/vault/" in g or ".." in g
+                                for g in req.gcs_paths):
+        raise HTTPException(status_code=400, detail="Files must be notification PDFs in the SAARTHI docs bucket.")
     job_id = str(uuid.uuid4())
     JOBS[job_id] = {
         "job_id": job_id,
@@ -194,15 +233,17 @@ async def get_catalog_api():
         return get_grouped_catalog()
     except Exception as e:
         logger.exception(f"Failed to fetch catalog: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/catalog/{catalog_id}/ingest")
+@app.post("/api/catalog/{catalog_id}/ingest", dependencies=[Depends(limit("ingest", 4, 3600))])
 async def ingest_catalog_endpoint(catalog_id: str):
     """
     On-demand ingest for a catalog entry with strict HTTPS certificate verification.
     If download fails, switches entry to 'manual_upload' and raises error.
     """
+    if firestore.Client(project=PROJECT_ID).collection("exams").document(catalog_id).get().exists:
+        raise HTTPException(status_code=409, detail="This exam is already checked and ready. Open it from the list.")
     try:
         job_id = ingest_catalog_item(catalog_id, JOBS)
         return {"job_id": job_id, "status": "downloading", "exam_id": catalog_id}
@@ -210,10 +251,10 @@ async def ingest_catalog_endpoint(catalog_id: str):
         raise HTTPException(status_code=400, detail=str(ve))
     except Exception as e:
         logger.exception(f"Catalog ingest failed for {catalog_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Could not start the check. Please try again.")
 
 
-@app.post("/api/upload-and-ingest")
+@app.post("/api/upload-and-ingest", dependencies=[Depends(limit("ingest", 4, 3600))])
 async def upload_and_ingest_endpoint(
     file: UploadFile = File(...),
     body: str = Form(...),
@@ -225,17 +266,20 @@ async def upload_and_ingest_endpoint(
     for anything not in the catalog.
     """
     try:
-        import re
         from google.cloud import storage
 
         clean_slug = re.sub(r"[^a-z0-9]+", "_", f"{body}_{exam}_{session}".lower()).strip("_")
         exam_id = clean_slug[:40] or f"custom_{int(time.time())}"
+        # A student upload never replaces an exam that already exists: it gets its own id.
+        if firestore.Client(project=PROJECT_ID).collection("exams").document(exam_id).get().exists:
+            exam_id = f"{exam_id[:33]}_u{uuid.uuid4().hex[:5]}"
 
-        pdf_bytes = await file.read()
-        if not pdf_bytes:
-            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+        pdf_bytes = await read_capped(file, MAX_PDF_BYTES)
+        if not pdf_bytes.startswith(b"%PDF"):
+            raise HTTPException(status_code=400, detail="Please upload the notification as a PDF file.")
 
-        filename = file.filename or f"{exam_id}.pdf"
+        base = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(file.filename or ""))[:80].strip("._")
+        filename = base if base.lower().endswith(".pdf") else f"{base or exam_id}.pdf"
         storage_client = storage.Client(project=PROJECT_ID)
         bucket = storage_client.bucket(BUCKET_NAME)
         gcs_blob_name = f"{exam_id}/{filename}"
@@ -286,7 +330,7 @@ async def upload_and_ingest_endpoint(
         raise
     except Exception as e:
         logger.exception(f"Manual upload failed: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Upload failed. Please try again.")
 
 
 @app.get("/api/stats")
@@ -296,7 +340,7 @@ async def get_stats_api():
         return get_system_stats()
     except Exception as e:
         logger.exception(f"Failed to get stats: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
 @app.post("/api/status")
@@ -312,7 +356,7 @@ async def get_status_post(req: StatusRequest):
         raise HTTPException(status_code=404, detail=str(ve))
     except Exception as e:
         logger.exception(f"Error building status for {req.exam_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
 @app.get("/api/status/{exam_id}")
@@ -324,7 +368,7 @@ async def get_status_get(exam_id: str):
         raise HTTPException(status_code=404, detail=str(ve))
     except Exception as e:
         logger.exception(f"Error building status for {exam_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
 @app.get("/favicon.ico", include_in_schema=False)
@@ -338,7 +382,7 @@ async def startup_event():
     asyncio.create_task(asyncio.to_thread(prewarm_samples))
 
 
-@app.post("/api/check-doc")
+@app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600))])
 async def check_document_endpoint(
     file: UploadFile = File(...),
     doc_type: str = Form(...),
@@ -356,9 +400,7 @@ async def check_document_endpoint(
     - Never stores files to disk.
     """
     try:
-        content = await file.read()
-        if not content:
-            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+        content = await read_capped(file, MAX_IMAGE_BYTES)
 
         doc_type_clean = doc_type.strip().lower()
         if doc_type_clean in ("photo", "signature"):
@@ -392,10 +434,10 @@ async def check_document_endpoint(
         raise
     except Exception as e:
         logger.exception(f"Error in /api/check-doc: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/fix-doc")
+@app.post("/api/fix-doc", dependencies=[Depends(limit("fixdoc", 40, 600))])
 async def fix_document_endpoint(
     file: UploadFile = File(...),
     doc_type: str = Form(...),
@@ -408,9 +450,7 @@ async def fix_document_endpoint(
     Returns fixed file data_url and before/after KB.
     """
     try:
-        content = await file.read()
-        if not content:
-            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+        content = await read_capped(file, MAX_IMAGE_BYTES)
 
         doc_type_clean = doc_type.strip().lower()
         if doc_type_clean not in ("photo", "signature"):
@@ -431,10 +471,10 @@ async def fix_document_endpoint(
         raise
     except Exception as e:
         logger.exception(f"Error in /api/fix-doc: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.get("/api/page-image")
+@app.get("/api/page-image", dependencies=[Depends(limit("page", 120, 60))])
 async def page_image_endpoint(
     exam_id: str,
     file: str,
@@ -466,11 +506,11 @@ async def page_image_endpoint(
         raise HTTPException(status_code=404, detail=str(fe))
     except Exception as e:
         logger.exception(f"Error rendering page image for {file} p.{page}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/ask")
-async def ask_question_endpoint(req: AskRequest, deep: int = 0):
+@app.post("/api/ask", dependencies=[Depends(limit("ask", 30, 300))])
+async def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
     """
     Answers student questions using the rules JSON and/or official PDFs.
     Fast path: gemini-3.8-flash on rules JSON only.
@@ -479,6 +519,8 @@ async def ask_question_endpoint(req: AskRequest, deep: int = 0):
     """
     try:
         is_deep = bool(deep)
+        if is_deep:
+            ratelimit.check(f"askdeep:{ratelimit.client_ip(request)}", 6, 600)
         result = ask_exam(
             exam_id=req.exam_id,
             profile=req.profile,
@@ -490,7 +532,7 @@ async def ask_question_endpoint(req: AskRequest, deep: int = 0):
         raise HTTPException(status_code=404, detail=str(ve))
     except Exception as e:
         logger.exception(f"Error in /api/ask: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
 @app.get("/api/exams")
@@ -518,7 +560,7 @@ async def list_exams():
         return exams
     except Exception as e:
         logger.exception(f"Failed to list exams: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
 @app.get("/api/exams/{exam_id}")
@@ -534,7 +576,7 @@ async def get_exam(exam_id: str):
         raise
     except Exception as e:
         logger.exception(f"Failed to get exam {exam_id}: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
 @app.websocket("/ws/voice")
@@ -544,7 +586,24 @@ async def websocket_voice_endpoint(websocket: WebSocket, exam_id: Optional[str] 
     Streams 16 kHz PCM16 from browser to Live, streams 24 kHz PCM16 + transcripts back to browser.
     """
     target_exam = exam_id or websocket.query_params.get("exam_id") or "nta_jeemain2027"
-    await handle_voice_session(websocket=websocket, exam_id=target_exam)
+    origin = websocket.headers.get("origin", "")
+    ip = (websocket.headers.get("x-forwarded-for", "").split(",")[0].strip()
+          or (websocket.client.host if websocket.client else "unknown"))
+    try:
+        if not SAARTHI_ORIGIN.fullmatch(origin):
+            raise HTTPException(status_code=403)
+        ratelimit.check(f"voice:{ip}", 6, 600)
+    except HTTPException:
+        await websocket.close(code=1008)
+        return
+    try:
+        # Hard cap per session: a voice call costs money every second it stays open.
+        await asyncio.wait_for(handle_voice_session(websocket=websocket, exam_id=target_exam), VOICE_MAX_SECONDS)
+    except asyncio.TimeoutError:
+        try:
+            await websocket.close(code=1000, reason="Session time limit reached")
+        except Exception:
+            pass
 
 
 @app.get("/api/health")

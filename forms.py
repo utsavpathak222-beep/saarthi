@@ -22,7 +22,7 @@ from google.cloud import firestore
 from google.genai import types
 from pydantic import BaseModel
 
-from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, current_user, db, log_event, optional_user
+from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, today_ist, current_user, full_user, db, log_event, optional_user
 from ingest import PROJECT_ID, download_gcs_pdf, extract_pages_from_pdf_bytes, verify_rule_quote
 
 logger = logging.getLogger("saarthi.forms")
@@ -275,11 +275,13 @@ async def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(option
 
 # ---------- Autofill mapping ----------
 
-SENSITIVE = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bcvv\b|card.?(no|number)|expiry|\bupi\b|"
-                       r"net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer)|aadhaar.?(no|number)|"
-                       r"declar|i agree|undertak|hereby|i accept|terms", re.I)
-
-
+SENSITIVE = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bpin\b(?!\s*code)|\bcvv\b|card.?(no|number)|expiry|\bupi\b|"
+                       r"net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer|question)|aadhaar|"
+                       r"verif\w*.?code|characters? (shown|in the image)|security check|"
+                       r"declar|i agree|undertak|hereby|i accept|terms|i confirm|certify|consent", re.I)
+# Words that always mean "never fill", even when the label also says mobile or email ("Mobile OTP").
+_ALWAYS = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bpin\b(?!\s*code)|verif\w*.?code|characters? shown|"
+                     r"declar|i agree|i confirm|certify|undertak|hereby", re.I)
 _CONTACT = re.compile(r"mobile|phone|e-?mail", re.I)
 
 
@@ -287,8 +289,11 @@ def _is_sensitive(f) -> bool:
     text = " ".join([f.label, f.name, f.placeholder])
     if not SENSITIVE.search(text):
         return False
-    # "Mobile No. (OTP will be sent)" is the mobile field, not the OTP box.
-    return not (_CONTACT.search(f.label) and not re.search(r"captcha|password|enter (the )?otp", text, re.I))
+    label = re.sub(r"\([^)]*\)", " ", f.label)  # "(OTP will be sent)" is a hint, not what the box asks for
+    if _ALWAYS.search(label) or _ALWAYS.search(f.name):
+        return True
+    # "Mobile No. (OTP will be sent)" is the mobile field, not the OTP box: the OTP word is only in the hint.
+    return not _CONTACT.search(f.label)
 
 
 class PageField(BaseModel):
@@ -422,7 +427,9 @@ CHECK_SCHEMA = {
     },
     "required": ["verdict", "reasons", "fee_index", "fee_note"],
 }
-_check_cache: dict[str, dict] = {}
+from ratelimit import BoundedCache
+
+_check_cache: dict[str, dict] = BoundedCache(2000)
 
 
 def _cite(item: dict) -> dict:
@@ -434,12 +441,12 @@ WINDOW_KINDS = ("apply", "late_fee", "correction")
 
 def open_window(exam: dict) -> Optional[dict]:
     """The next window that still closes in the future: regular apply, late fee or correction."""
-    today = datetime.utcnow().date().isoformat()
+    today = today_ist().isoformat()
     live = [k for k in exam.get("key_dates") or [] if k.get("kind") in WINDOW_KINDS and (k.get("end") or "") >= today]
     if not live:
         return None
     k = sorted(live, key=lambda x: x["end"])[0]
-    days = (datetime.strptime(k["end"], "%Y-%m-%d").date() - datetime.utcnow().date()).days
+    days = (datetime.strptime(k["end"], "%Y-%m-%d").date() - today_ist()).days
     return {"kind": k.get("kind"), "event": k.get("event"), "start": k.get("start"), "end": k.get("end"),
             "time": k.get("time"), "days_left": days, **_cite(k)}
 
@@ -449,7 +456,7 @@ def _deadline(exam: dict) -> Optional[dict]:
 
 
 @router.get("/api/forms/{exam_id}/check")
-async def eligibility_check(exam_id: str, user: dict = Depends(current_user)):
+async def eligibility_check(exam_id: str, user: dict = Depends(full_user)):
     snap = db().collection("exams").document(exam_id).get()
     if not snap.exists:
         raise HTTPException(status_code=404, detail="Exam not found.")
@@ -461,13 +468,13 @@ async def eligibility_check(exam_id: str, user: dict = Depends(current_user)):
     facts = {k: profile.get(k) for k in keys if profile.get(k)}
     rules = exam.get("eligibility") or []
     fees = exam.get("fees") or []
-    cache_key = f"{exam_id}:{exam.get('version')}:{json.dumps(facts, sort_keys=True)}"
+    cache_key = f"{exam_id}:{exam.get('version')}:{today_ist()}:{json.dumps(facts, sort_keys=True)}"
     if cache_key not in _check_cache:
         if not facts.get("dob") and not facts.get("class12_status"):
             raise HTTPException(status_code=409, detail="Add your date of birth and education to your profile first.")
         age = age_on(facts.get("dob", ""))
         prompt = (
-            f"Exam: {exam.get('exam')} ({exam.get('body')}). Today: {datetime.utcnow().date().isoformat()}.\n"
+            f"Exam: {exam.get('exam')} ({exam.get('body')}). Today: {today_ist().isoformat()}.\n"
             f"Student facts (from their profile): {json.dumps(facts)}; age today: {age}.\n\n"
             "RULES (eligibility, from the official notification):\n"
             + "\n".join(f"[{i}] ({r.get('kind')}) {r.get('rule')}" for i, r in enumerate(rules))

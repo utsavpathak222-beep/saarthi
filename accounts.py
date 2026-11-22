@@ -10,8 +10,15 @@ import io
 import json
 import secrets
 import logging
+import os
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def today_ist() -> date:
+    return datetime.now(IST).date()
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
@@ -26,7 +33,10 @@ from ingest import PROJECT_ID
 logger = logging.getLogger("saarthi.accounts")
 router = APIRouter()
 
-BUCKET_NAME = f"{PROJECT_ID}-docs"
+# Private vault bucket, separate from the public notifications bucket so no proof-viewer path can reach it.
+BUCKET_NAME = os.environ.get("SAARTHI_VAULT_BUCKET", f"{PROJECT_ID}-vault")
+DEVICE_KEY_DAYS = 90
+ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("SAARTHI_ADMIN_EMAILS", "").split(",") if e.strip()}
 DOC_TYPES = ("photo", "signature", "marksheet")
 CONSENT_VERSION = "2026-11-22"
 DEVICE_PREFIX = "sdk_"  # long-lived, revocable key for the browser extension
@@ -114,6 +124,10 @@ async def current_user(authorization: Optional[str] = Header(None)) -> dict:
         if not snap.exists:
             raise HTTPException(status_code=401, detail="This extension was disconnected. Connect it again from My profile.")
         d = snap.to_dict()
+        created = d.get("created_at")
+        if created and datetime.now(timezone.utc) - created > timedelta(days=DEVICE_KEY_DAYS):
+            snap.reference.delete()
+            raise HTTPException(status_code=401, detail="This extension key expired. Connect it again from My profile.")
         return {"uid": d["uid"], "email": d["email"], "device": True}
     try:
         claims = verify_token(token)
@@ -121,6 +135,19 @@ async def current_user(authorization: Optional[str] = Header(None)) -> dict:
         logger.info(f"Token rejected: {e}")
         raise HTTPException(status_code=401, detail="Your sign-in has expired. Please sign in again.")
     return {"uid": claims["user_id"], "email": claims["email"].lower()}
+
+
+async def full_user(user: dict = Depends(current_user)) -> dict:
+    """A real sign-in. Extension keys can only map and fill fields, never change or delete the account."""
+    if user.get("device"):
+        raise HTTPException(status_code=403, detail="Do this from the SAARTHI site, not the extension.")
+    return user
+
+
+async def admin_user(user: dict = Depends(full_user)) -> dict:
+    if user["email"] not in ADMIN_EMAILS:
+        raise HTTPException(status_code=403, detail="Only the SAARTHI team can do this.")
+    return user
 
 
 async def optional_user(authorization: Optional[str] = Header(None)) -> Optional[dict]:
@@ -137,7 +164,7 @@ def age_on(dob: str, today: Optional[date] = None) -> Optional[int]:
         d = datetime.strptime(dob[:10], "%Y-%m-%d").date()
     except (TypeError, ValueError):
         return None
-    t = today or date.today()
+    t = today or today_ist()
     return t.year - d.year - ((t.month, t.day) < (d.month, d.day))
 
 
@@ -182,7 +209,7 @@ async def profile_schema():
 
 
 @router.get("/api/me")
-async def get_me(user: dict = Depends(current_user)):
+async def get_me(user: dict = Depends(full_user)):
     snap = _user_doc(user["uid"]).get()
     if not snap.exists:
         return {"uid": user["uid"], "email": user["email"], "registered": False}
@@ -199,7 +226,7 @@ class ConsentRequest(BaseModel):
 
 
 @router.post("/api/me/consent")
-async def give_consent(req: ConsentRequest, user: dict = Depends(current_user)):
+async def give_consent(req: ConsentRequest, user: dict = Depends(full_user)):
     if not req.accept_terms:
         raise HTTPException(status_code=400, detail="Please accept how SAARTHI uses your data to continue.")
     ref = _user_doc(user["uid"])
@@ -233,7 +260,7 @@ class ProfileUpdate(BaseModel):
 
 
 @router.put("/api/me/profile")
-async def put_profile(req: ProfileUpdate, user: dict = Depends(current_user)):
+async def put_profile(req: ProfileUpdate, user: dict = Depends(full_user)):
     ref = _user_doc(user["uid"])
     snap = ref.get()
     if not snap.exists:
@@ -245,6 +272,11 @@ async def put_profile(req: ProfileUpdate, user: dict = Depends(current_user)):
             if k == "id_last4":
                 v = "".join(ch for ch in v if ch.isalnum())[-4:]
             current[k] = v
+    age = age_on(current.get("dob", ""))
+    consent = (snap.to_dict() or {}).get("consent") or {}
+    if age is not None and age < 18 and not (consent.get("parent_consent") and consent.get("parent_email")):
+        raise HTTPException(status_code=409, detail="This date of birth is under 18. A parent or guardian must agree first: "
+                            "open 'Your data' on this page, tick 'I am under 18' and add their email.")
     ref.set({"profile": current, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
     if profile_completion(current) == 100:
         log_event("profile_complete", user["uid"])
@@ -256,14 +288,14 @@ class TrackUpdate(BaseModel):
 
 
 @router.put("/api/me/tracked")
-async def put_tracked(req: TrackUpdate, user: dict = Depends(current_user)):
+async def put_tracked(req: TrackUpdate, user: dict = Depends(full_user)):
     ids = sorted({str(x)[:80] for x in req.tracked})[:50]
     _user_doc(user["uid"]).set({"tracked": ids, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
     return {"tracked": ids}
 
 
 @router.post("/api/me/docs/{doc_type}")
-async def upload_doc(doc_type: str, file: UploadFile = File(...), user: dict = Depends(current_user)):
+async def upload_doc(doc_type: str, file: UploadFile = File(...), user: dict = Depends(full_user)):
     if doc_type not in DOC_TYPES:
         raise HTTPException(status_code=400, detail="Unknown document type.")
     snap = _user_doc(user["uid"]).get()
@@ -297,7 +329,7 @@ async def get_doc(doc_type: str, user: dict = Depends(current_user)):
 
 
 @router.delete("/api/me/docs/{doc_type}")
-async def delete_doc(doc_type: str, user: dict = Depends(current_user)):
+async def delete_doc(doc_type: str, user: dict = Depends(full_user)):
     if doc_type not in DOC_TYPES:
         raise HTTPException(status_code=400, detail="Unknown document type.")
     try:
@@ -317,7 +349,7 @@ def _delete_docs(uid: str) -> None:
 
 
 @router.post("/api/me/device-key")
-async def create_device_key(user: dict = Depends(current_user)):
+async def create_device_key(user: dict = Depends(full_user)):
     """Key for the SAARTHI Autofill extension. Stored only as a hash; revoked with one call."""
     if user.get("device"):
         raise HTTPException(status_code=403, detail="Connect from the SAARTHI site.")
@@ -344,16 +376,37 @@ async def revoke_device_keys(user: dict = Depends(current_user)):
 
 
 @router.get("/api/me/export")
-async def export_me(user: dict = Depends(current_user)):
+async def export_me(user: dict = Depends(full_user)):
     snap = _user_doc(user["uid"]).get()
-    data = public_user(snap.to_dict()) if snap.exists else {}
+    raw = snap.to_dict() if snap.exists else {}
+    data = public_user(raw) if snap.exists else {}
+    data["documents_saved"] = {t: {k: str(v) for k, v in (raw.get("docs") or {}).get(t, {}).items()}
+                               for t in (raw.get("docs") or {})}
+    data["activity"] = [{k: str(v) for k, v in e.to_dict().items() if k != "uid"}
+                        for e in db().collection("events").where("uid", "==", user["uid"]).stream()]
+    data["extension_keys"] = sum(1 for _ in db().collection("device_keys").where("uid", "==", user["uid"]).stream())
     body = json.dumps({"uid": user["uid"], **data}, indent=2, ensure_ascii=False, default=str)
     return Response(content=body, media_type="application/json",
                     headers={"Content-Disposition": "attachment; filename=saarthi-my-data.json"})
 
 
+def _delete_auth_account(uid: str) -> None:
+    """Server-side delete of the Firebase login, so it goes even if the browser call fails."""
+    try:
+        import google.auth
+        from google.auth.transport.requests import AuthorizedSession
+        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        r = AuthorizedSession(creds).post(
+            f"https://identitytoolkit.googleapis.com/v1/projects/{PROJECT_ID}/accounts:delete",
+            json={"localId": uid}, headers={"x-goog-user-project": PROJECT_ID}, timeout=10)
+        if r.status_code >= 400 and "USER_NOT_FOUND" not in r.text:
+            logger.warning(f"auth delete for {uid}: {r.status_code} {r.text[:200]}")
+    except Exception as e:
+        logger.warning(f"auth delete failed for {uid}: {e}")
+
+
 @router.delete("/api/me")
-async def delete_me(user: dict = Depends(current_user)):
+async def delete_me(user: dict = Depends(full_user)):
     """Deletes the profile, saved documents and batch memberships. The Firebase login itself
     is deleted by the browser (user.delete()) right after this call."""
     uid = user["uid"]
@@ -366,6 +419,14 @@ async def delete_me(user: dict = Depends(current_user)):
             db().collection("batches").document(batch_id).update({"member_count": firestore.Increment(-1)})
         except Exception as e:
             logger.warning(f"membership cleanup failed for {uid}/{batch_id}: {e}")
+    for b in db().collection("batches").where("owner_uid", "==", uid).stream():
+        for m in b.reference.collection("members").stream():
+            db().collection("users").document(m.id).set({"batches": firestore.ArrayRemove([b.id])}, merge=True)
+            m.reference.delete()
+        b.reference.delete()
+    for e in db().collection("events").where("uid", "==", uid).stream():
+        e.reference.delete()
     _user_doc(uid).delete()
+    _delete_auth_account(uid)
     log_event("account_deleted", None)
     return {"deleted": True}

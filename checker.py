@@ -29,7 +29,23 @@ LOCATION = "global"
 VISION_MODEL = "gemini-3.8-flash"
 
 # In-memory memoization cache
-_DOC_CHECK_CACHE: dict[str, dict] = {}
+from ratelimit import BoundedCache
+
+_DOC_CHECK_CACHE: dict[str, dict] = BoundedCache(1000)
+_SAMPLE_MARKSHEET = "static/samples/marksheet_class10_sample.jpg"
+_sample_hash: Optional[str] = None
+
+
+def _persist_marksheet(file_bytes: bytes) -> bool:
+    """Marksheet results contain a student's name and DOB, so only the bundled sample is cached in Firestore."""
+    global _sample_hash
+    if _sample_hash is None:
+        try:
+            with open(_SAMPLE_MARKSHEET, "rb") as f:
+                _sample_hash = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            _sample_hash = ""
+    return hashlib.sha256(file_bytes).hexdigest() == _sample_hash
 
 
 def get_cache_key(
@@ -43,7 +59,8 @@ def get_cache_key(
     h = hashlib.sha256(file_bytes).hexdigest()
     t_name = (typed_name or "").strip().lower()
     t_dob = (typed_dob or "").strip()
-    return f"{h}_{exam_id}_{doc_type}_{t_name}_{t_dob}_{stage}"
+    # Hashed so typed names and dates never appear in a Firestore document id.
+    return hashlib.sha256(f"{h}|{exam_id}|{doc_type}|{t_name}|{t_dob}|{stage}".encode()).hexdigest()
 
 
 def get_genai_client(timeout_ms: int = 25000) -> genai.Client:
@@ -429,7 +446,7 @@ def check_marksheet(
         logger.info(f"Memory cache HIT for marksheet ({cache_key[:16]})")
         return dict(_DOC_CHECK_CACHE[cache_key])
 
-    if stage == "full":
+    if stage == "full" and _persist_marksheet(file_bytes):
         try:
             target_db = db or firestore.Client(project=PROJECT_ID)
             doc_snap = target_db.collection("doc_check_cache").document(cache_key).get()
@@ -665,11 +682,12 @@ def check_marksheet(
     }
 
     _DOC_CHECK_CACHE[cache_key] = result
-    try:
-        target_db = db or firestore.Client(project=PROJECT_ID)
-        target_db.collection("doc_check_cache").document(cache_key).set(result)
-    except Exception as e:
-        logger.debug(f"Firestore doc_check_cache save failed: {e}")
+    if _persist_marksheet(file_bytes):
+        try:
+            target_db = db or firestore.Client(project=PROJECT_ID)
+            target_db.collection("doc_check_cache").document(cache_key).set(result)
+        except Exception as e:
+            logger.debug(f"Firestore doc_check_cache save failed: {e}")
 
     return result
 

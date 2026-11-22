@@ -433,7 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf_page_label: "PDF page",
       window_closed: "Window closed",
       window_closes: "Open · closes {d}",
-      badge_unverified: "Read · not verified",
+      badge_unverified: "Partly verified · check the PDF",
       report_sub_fail: "Fix these issues according to official notification rules before final submission.",
       report_sub_pass: "All checked items comply with official notification rules.",
       report_ring_label: "{passed} of {total} checks passed",
@@ -761,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf_page_label: "PDF पृष्ठ",
       window_closed: "आवेदन बंद",
       window_closes: "खुला · {d} तक",
-      badge_unverified: "पढ़ा गया · सत्यापित नहीं",
+      badge_unverified: "आंशिक रूप से सत्यापित · PDF देखें",
       report_sub_fail: "अंतिम सबमिशन से पहले आधिकारिक नियमों के अनुसार इन त्रुटियों को सुधारें।",
       report_sub_pass: "सभी जांची गई शर्तें आधिकारिक अधिसूचना के अनुसार सही हैं।",
       report_ring_label: "{total} में से {passed} जाँच सफल",
@@ -3690,9 +3690,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const ex = (allExams || []).find(e => e.id === it.id);
       return ex ? (ex.verified_count || 0) : null;
     };
+    // Fewer than 10 rules, or under 70% of quotes found on the page: shown as partly verified, never "Ready".
+    const weakOf = (it) => {
+      const ex = (allExams || []).find(e => e.id === it.id);
+      if (!ex) return false;
+      const n = ex.rule_count || 0, v = ex.verified_count || 0;
+      return n < 10 || v / Math.max(n, 1) < 0.7;
+    };
     const rank = (it) => {
       if (winOf(it).closed) return 4;
-      if (it.badge === "ready") return verifiedOf(it) === 0 ? 1 : 0;
+      if (it.badge === "ready") return weakOf(it) ? 1 : 0;
       if (it.badge === "auto" || it.badge === "manual_upload") return 2;
       return 3;
     };
@@ -3702,7 +3709,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const isSelected = item.id === currentSelectedId;
       const bType = item.badge || "none";
       const win = winOf(item);
-      const unverified = bType === "ready" && verifiedOf(item) === 0;
+      const unverified = bType === "ready" && weakOf(item);
       const winChip = win.closed
         ? `<span class="catalog-window-chip closed">${t("window_closed")}</span>`
         : (win.closes && bType !== "none" ? `<span class="catalog-window-chip open">${t("window_closes", { d: win.closes.toLocaleDateString(currentLang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) })}</span>` : "");
@@ -3729,7 +3736,7 @@ document.addEventListener("DOMContentLoaded", () => {
         badgeHtml = `<span class="catalog-badge badge-manual"><span aria-hidden="true">⚠️</span> ${t("badge_manual")}</span>`;
         actionHtml = `
           <div class="manual-upload-box" style="display: flex; flex-direction: column; gap: 4px; width: 100%;">
-            ${item.official_site ? `<a href="${item.official_site}" target="_blank" rel="noopener noreferrer" style="font-size: 14px; font-weight: 700; color: var(--primary);">🌐 Official site &rarr;</a>` : ''}
+            ${/^https?:\/\//i.test(item.official_site || "") ? `<a href="${escapeHtml(item.official_site)}" target="_blank" rel="noopener noreferrer" style="font-size: 14px; font-weight: 700; color: var(--primary);">🌐 Official site &rarr;</a>` : ''}
             <span class="catalog-note-text"><span aria-hidden="true">⚠️</span> ${t("manual_upload_blocked")}</span>
             <label class="btn btn-outline btn-sm" style="margin-top: 4px; cursor: pointer; text-align: center; width: 100%;">
               <span>📁 ${t("btn_upload_pdf")}</span>
@@ -4854,6 +4861,9 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify(payload)
       });
 
+      if (res.status === 401 || res.status === 403) {
+        throw new Error("Reading files by Cloud Storage path is for the SAARTHI team. Use \"Add a notification\" above to upload a PDF instead.");
+      }
       if (!res.ok) throw new Error("Failed to start ingestion");
       const data = await res.json();
       const jobId = data.job_id;

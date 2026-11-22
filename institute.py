@@ -13,7 +13,9 @@ from fastapi.responses import Response
 from google.cloud import firestore
 from pydantic import BaseModel, Field
 
-from accounts import current_user, db, log_event, profile_completion
+from ratelimit import limit
+
+from accounts import full_user, db, log_event, profile_completion, today_ist
 from forms import open_window
 
 logger = logging.getLogger("saarthi.institute")
@@ -54,9 +56,7 @@ class JoinIn(BaseModel):
 
 
 @router.post("/api/batches")
-async def create_batch(req: BatchIn, user: dict = Depends(current_user)):
-    if user.get("device"):
-        raise HTTPException(status_code=403, detail="Create batches from the SAARTHI site.")
+async def create_batch(req: BatchIn, user: dict = Depends(full_user)):
     code = _new_code()
     db().collection("batches").document(code).set({
         "code": code, "institute": req.institute.strip(), "name": req.name.strip(),
@@ -67,21 +67,21 @@ async def create_batch(req: BatchIn, user: dict = Depends(current_user)):
 
 
 @router.get("/api/batches")
-async def my_batches(user: dict = Depends(current_user)):
+async def my_batches(user: dict = Depends(full_user)):
     q = db().collection("batches").where("owner_uid", "==", user["uid"]).stream()
     out = [{k: d.to_dict().get(k) for k in ("code", "institute", "name", "member_count")} for d in q]
     return {"batches": sorted(out, key=lambda b: b["name"] or "")}
 
 
-@router.get("/api/batches/lookup")
+@router.get("/api/batches/lookup", dependencies=[Depends(limit("batchcode", 20, 600))])
 async def lookup(code: str):
     """Public: lets a student see which institute a code belongs to before agreeing to join."""
     code, b = _batch(code)
     return {"code": code, "institute": b.get("institute"), "name": b.get("name")}
 
 
-@router.post("/api/batches/join")
-async def join(req: JoinIn, user: dict = Depends(current_user)):
+@router.post("/api/batches/join", dependencies=[Depends(limit("batchcode", 20, 600))])
+async def join(req: JoinIn, user: dict = Depends(full_user)):
     code, b = _batch(req.code)
     ref = db().collection("users").document(user["uid"])
     snap = ref.get()
@@ -97,18 +97,18 @@ async def join(req: JoinIn, user: dict = Depends(current_user)):
 
 
 @router.delete("/api/batches/{code}/membership")
-async def leave(code: str, user: dict = Depends(current_user)):
+async def leave(code: str, user: dict = Depends(full_user)):
     code, _ = _batch(code)
     member = db().collection("batches").document(code).collection("members").document(user["uid"])
     if member.get().exists:
         member.delete()
         db().collection("batches").document(code).update({"member_count": firestore.Increment(-1)})
-    db().collection("users").document(user["uid"]).update({"batches": firestore.ArrayRemove([code])})
+    db().collection("users").document(user["uid"]).set({"batches": firestore.ArrayRemove([code])}, merge=True)
     return {"left": code}
 
 
 @router.get("/api/me/batches")
-async def my_memberships(user: dict = Depends(current_user)):
+async def my_memberships(user: dict = Depends(full_user)):
     snap = db().collection("users").document(user["uid"]).get()
     codes = (snap.to_dict() or {}).get("batches") or [] if snap.exists else []
     out = []
@@ -143,7 +143,7 @@ def _readiness(code: str) -> list[dict]:
         upcoming = sorted((exams[t]["apply_by"], exams[t]["name"], exams[t]["kind"]) for t in tracked if exams[t]["apply_by"])
         days = None
         if upcoming:
-            days = (datetime.strptime(upcoming[0][0], "%Y-%m-%d").date() - datetime.utcnow().date()).days
+            days = (datetime.strptime(upcoming[0][0], "%Y-%m-%d").date() - today_ist()).days
         rows.append({
             "name": p.get("full_name") or "", "email": u.get("email") or m.to_dict().get("email"),
             "profile_pct": profile_completion(p),
@@ -157,7 +157,7 @@ def _readiness(code: str) -> list[dict]:
 
 
 @router.get("/api/batches/{code}")
-async def batch_detail(code: str, user: dict = Depends(current_user)):
+async def batch_detail(code: str, user: dict = Depends(full_user)):
     code, b = _owned(code, user)
     rows = _readiness(code)
     n = len(rows)
@@ -171,15 +171,17 @@ async def batch_detail(code: str, user: dict = Depends(current_user)):
 
 
 @router.get("/api/batches/{code}/export.csv")
-async def batch_csv(code: str, user: dict = Depends(current_user)):
+async def batch_csv(code: str, user: dict = Depends(full_user)):
     code, b = _owned(code, user)
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["Name", "Email", "Profile %", "Photo", "Signature", "Marksheet", "Exams tracked", "Next exam", "Apply by", "Days left"])
     yn = lambda v: "Yes" if v else "No"
+    # A name like =HYPERLINK(...) must open as text in Excel, never as a formula.
+    safe = lambda v: "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r") else v
     for r in _readiness(code):
-        w.writerow([r["name"], r["email"], r["profile_pct"], yn(r["photo"]), yn(r["signature"]), yn(r["marksheet"]),
-                    r["tracked"], r["next_exam"] or "", r["next_deadline"] or "", "" if r["days_left"] is None else r["days_left"]])
+        w.writerow([safe(r["name"]), safe(r["email"]), r["profile_pct"], yn(r["photo"]), yn(r["signature"]), yn(r["marksheet"]),
+                    r["tracked"], safe(r["next_exam"] or ""), r["next_deadline"] or "", "" if r["days_left"] is None else r["days_left"]])
     log_event("batch_exported", user["uid"], code=code)
     return Response(buf.getvalue(), media_type="text/csv",
                     headers={"Content-Disposition": f'attachment; filename="saarthi-{code}.csv"'})

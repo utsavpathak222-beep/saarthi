@@ -28,13 +28,15 @@ FAST_MODEL = "gemini-3.8-flash"
 DEEP_MODEL = "gemini-4-hydrogen"
 
 # In-memory cache for loaded exam rules
-RULES_CACHE: dict[str, dict] = {}
+RULES_CACHE: dict[str, tuple[float, dict]] = {}
+RULES_TTL_S = 60  # a re-ingest or rollback shows up within a minute on every instance
 
 
 def get_exam_rules(exam_id: str, db: Optional[firestore.Client] = None) -> dict:
     """Retrieves rules JSON for an exam from in-memory cache or Firestore."""
-    if exam_id in RULES_CACHE:
-        return RULES_CACHE[exam_id]
+    hit = RULES_CACHE.get(exam_id)
+    if hit and time.time() - hit[0] < RULES_TTL_S:
+        return hit[1]
 
     if db is None:
         db = firestore.Client(project=PROJECT_ID)
@@ -45,7 +47,7 @@ def get_exam_rules(exam_id: str, db: Optional[firestore.Client] = None) -> dict:
         raise ValueError(f"Exam '{exam_id}' not found in Firestore. Please ingest it first.")
 
     data = doc_snap.to_dict() or {}
-    RULES_CACHE[exam_id] = data
+    RULES_CACHE[exam_id] = (time.time(), data)
     return data
 
 

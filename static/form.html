@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your form, pre-filled | SAARTHI</title>
+  <meta name="theme-color" content="#312E81">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body class="acct">
+  <header class="acct-top">
+    <a href="/" class="acct-brand"><span class="acct-logo">S</span> SAARTHI</a>
+    <nav class="acct-nav">
+      <a href="/">Check a form</a>
+      <a href="/me">My profile</a>
+    </nav>
+  </header>
+  <main class="acct-main" id="main-content">
+    <section class="acct-card">
+      <div class="pf-head">
+        <div>
+          <p class="acct-kicker" id="pf-body"></p>
+          <h1 id="pf-title">Your form, pre-filled</h1>
+          <div class="pf-counts" id="pf-counts"></div>
+        </div>
+        <div class="acct-row pf-noprint">
+          <button class="btn btn-outline" id="btn-print" type="button">Print fill sheet</button>
+          <a class="btn btn-primary" id="btn-official" target="_blank" rel="noopener" hidden>Open official site</a>
+        </div>
+      </div>
+      <p class="acct-lead pf-noprint" id="pf-note"></p>
+      <p class="pf-print-only acct-fine" id="pf-print-note"></p>
+    </section>
+    <div id="pf-sections"><p class="acct-loading">Loading…</p></div>
+    <section class="acct-card" id="pf-uploads" hidden>
+      <h2>Uploads this form asks for</h2>
+      <div id="pf-upload-list"></div>
+    </section>
+    <section class="acct-card pf-noprint">
+      <h2>Fill it on the official site</h2>
+      <p class="acct-lead">With the SAARTHI Autofill extension, open the official form, log in and solve the captcha yourself, then click <b>Fill this page</b>. SAARTHI fills what it can and highlights every field. It never submits or pays. Review each field before you submit.</p>
+      <p class="acct-fine">On a phone, use the copy buttons above.</p>
+    </section>
+  </main>
+  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. Always confirm on the official site.</footer>
+  <script src="/static/auth.js"></script>
+  <script src="/static/form.js"></script>
+</body>
+</html>

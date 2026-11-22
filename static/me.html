@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My SAARTHI profile</title>
+  <meta name="theme-color" content="#312E81">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body class="acct">
+  <header class="acct-top">
+    <a href="/" class="acct-brand"><span class="acct-logo">S</span> SAARTHI</a>
+    <nav class="acct-nav">
+      <a href="/">Check a form</a>
+      <a href="/me" aria-current="page">My profile</a>
+      <button id="btn-signout" class="acct-link" hidden>Sign out</button>
+    </nav>
+  </header>
+
+  <main class="acct-main" id="main-content">
+    <!-- Signed out -->
+    <section id="view-signin" class="acct-card" hidden>
+      <h1>Fill your details once. Use them for every form.</h1>
+      <p class="acct-lead">Sign in to save your profile. SAARTHI pre-fills each exam form from it, checks it against the official rules, and fills the official site for you to review.</p>
+      <form id="form-email" class="acct-row">
+        <label for="in-email" class="sr-only">Email</label>
+        <input id="in-email" type="email" required placeholder="you@example.com" autocomplete="email">
+        <button class="btn btn-primary" type="submit">Email me a sign-in link</button>
+      </form>
+      <p id="email-sent" class="acct-ok" hidden>Check your inbox for a sign-in link. Open it on this device.</p>
+      <button id="btn-google" class="btn btn-outline acct-google" type="button">Continue with Google</button>
+      <p class="acct-fine">No password. Checking a form without signing in still works on the home page.</p>
+    </section>
+
+    <!-- Consent (first sign-in) -->
+    <section id="view-consent" class="acct-card" hidden>
+      <h1>How SAARTHI uses your data</h1>
+      <ul class="acct-list">
+        <li><b>What we save:</b> your email, the profile you type, the exams you track, and (only if you turn it on) your photo, signature and marksheet.</li>
+        <li><b>Why:</b> to pre-fill and check your exam forms and remind you of deadlines. Nothing else.</li>
+        <li><b>Never:</b> we don't sell your data, show ads, or ask for your Aadhaar number or image.</li>
+        <li><b>Your control:</b> download or delete everything at any time from this page.</li>
+      </ul>
+      <form id="form-consent" class="acct-stack">
+        <label class="acct-check"><input type="checkbox" id="c-terms" required> I agree to SAARTHI saving my details for the purpose above.</label>
+        <label class="acct-check"><input type="checkbox" id="c-docs"> Save my photo, signature and marksheet so forms can be filled in one tap (optional).</label>
+        <label class="acct-check"><input type="checkbox" id="c-marketing"> Email me exam deadlines and new notifications (optional).</label>
+        <div id="minor-box" class="acct-minor">
+          <label class="acct-check"><input type="checkbox" id="c-minor"> I am under 18.</label>
+          <div id="minor-fields" hidden>
+            <label for="c-parent-email">Parent or guardian's email</label>
+            <input id="c-parent-email" type="email" placeholder="parent@example.com">
+            <label class="acct-check"><input type="checkbox" id="c-parent"> My parent or guardian has agreed to this.</label>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Continue</button>
+        <p id="consent-err" class="acct-err" hidden></p>
+      </form>
+    </section>
+
+    <!-- Profile -->
+    <section id="view-profile" hidden>
+      <div class="acct-card acct-summary">
+        <div>
+          <p class="acct-kicker">Signed in as <span id="who"></span></p>
+          <h1>Your profile</h1>
+          <p class="acct-lead">Type names exactly as printed on your Class 10 certificate. Every exam form is filled from here.</p>
+        </div>
+        <div class="acct-meter" aria-label="Profile completion">
+          <div class="acct-ring" id="ring"><span id="pct">0%</span></div>
+          <small>complete</small>
+        </div>
+      </div>
+
+      <form id="form-profile" class="acct-card acct-grid" novalidate></form>
+      <div class="acct-save">
+        <button form="form-profile" class="btn btn-primary" type="submit" id="btn-save">Save profile</button>
+        <span id="save-msg" class="acct-ok" hidden>Saved</span>
+      </div>
+
+      <div class="acct-card" id="docs-card">
+        <h2>Photo, signature, marksheet</h2>
+        <p id="docs-off" class="acct-lead">Saving documents is off. <button class="acct-link" id="btn-docs-on" type="button">Turn it on</button> to fill upload fields in one tap.</p>
+        <div id="docs-on" class="acct-docs" hidden></div>
+      </div>
+
+      <div class="acct-card">
+        <h2>Forms ready to fill</h2>
+        <p class="acct-lead">Open an exam to see your form pre-filled and checked.</p>
+        <div id="exam-list" class="acct-exams"></div>
+      </div>
+
+      <div class="acct-card">
+        <h2>Your data</h2>
+        <div class="acct-row">
+          <button class="btn btn-outline" id="btn-export" type="button">Download my data</button>
+          <button class="btn btn-danger" id="btn-delete" type="button">Delete my account</button>
+        </div>
+        <p class="acct-fine">Delete removes your profile, saved documents and login permanently.</p>
+      </div>
+    </section>
+
+    <p id="loading" class="acct-loading">Loading…</p>
+  </main>
+  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. Always confirm on the official site.</footer>
+  <script src="/static/auth.js"></script>
+  <script src="/static/me.js"></script>
+</body>
+</html>

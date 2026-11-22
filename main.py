@@ -24,6 +24,8 @@ from status import build_status_summary
 from checker import check_photo_or_signature, check_marksheet, prewarm_samples, fix_document
 from pdf_viewer import render_page_image, render_page_image_with_meta
 from voice_service import handle_voice_session
+import accounts
+import forms
 from catalog_service import (
     get_grouped_catalog,
     ingest_catalog_item,
@@ -41,6 +43,8 @@ app = FastAPI(
 )
 
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.include_router(accounts.router)
+app.include_router(forms.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -507,6 +511,7 @@ async def list_exams():
                 "verified_ratio": data.get("verified_ratio", 0.0),
                 "ingested_at": data.get("ingested_at"),
                 "official_site": data.get("official_site"),
+                "has_form": bool((data.get("form_schema") or {}).get("found")),
             })
         return exams
     except Exception as e:
@@ -553,6 +558,15 @@ if os.path.exists(static_dir):
     @app.get("/")
     async def serve_index():
         return FileResponse(os.path.join(static_dir, "index.html"))
+
+    def _page(name: str):
+        async def handler():
+            return FileResponse(os.path.join(static_dir, name), headers={"Cache-Control": "no-cache"})
+        return handler
+
+    for _route, _file in (("/me", "me.html"), ("/form", "form.html"),
+                          ("/demo-portal", "demo-portal.html"), ("/institute", "institute.html")):
+        app.add_api_route(_route, _page(_file), methods=["GET"], include_in_schema=False)
 
     @app.get("/stats")
     async def serve_stats_page():

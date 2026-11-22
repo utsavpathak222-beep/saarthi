@@ -1,0 +1,328 @@
+"""
+Student accounts: Firebase sign-in, DPDP consent, the profile vault and opt-in documents.
+
+Only the server touches Firestore and Cloud Storage. The browser sends a Firebase ID token,
+which is verified here with google-auth (no extra SDK).
+"""
+
+import io
+import json
+import logging
+import time
+from datetime import date, datetime
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
+from fastapi.responses import Response
+from google.auth.transport import requests as ga_requests
+from google.cloud import firestore, storage
+from google.oauth2 import id_token
+from pydantic import BaseModel
+
+from ingest import PROJECT_ID
+
+logger = logging.getLogger("saarthi.accounts")
+router = APIRouter()
+
+BUCKET_NAME = f"{PROJECT_ID}-docs"
+DOC_TYPES = ("photo", "signature", "marksheet")
+CONSENT_VERSION = "2026-11-22"
+
+# The canonical vault. Autofill maps any portal's labels onto these keys.
+PROFILE_FIELDS: list[dict[str, Any]] = [
+    # Personal
+    {"key": "full_name", "label": "Full name (exactly as on Class 10 marksheet)", "group": "personal"},
+    {"key": "father_name", "label": "Father's name", "group": "personal"},
+    {"key": "mother_name", "label": "Mother's name", "group": "personal"},
+    {"key": "dob", "label": "Date of birth", "group": "personal", "type": "date"},
+    {"key": "gender", "label": "Gender", "group": "personal", "options": ["Male", "Female", "Transgender"]},
+    {"key": "category", "label": "Category", "group": "personal", "options": ["General", "Gen-EWS", "OBC-NCL", "SC", "ST"]},
+    {"key": "pwd", "label": "Person with disability (PwD)", "group": "personal", "options": ["No", "Yes"]},
+    {"key": "nationality", "label": "Nationality", "group": "personal", "options": ["Indian", "OCI/PIO", "Foreign"]},
+    # Contact
+    {"key": "email", "label": "Email", "group": "contact", "type": "email"},
+    {"key": "mobile", "label": "Mobile number", "group": "contact", "type": "tel"},
+    {"key": "address_line1", "label": "Address line 1", "group": "contact"},
+    {"key": "address_line2", "label": "Address line 2", "group": "contact"},
+    {"key": "city", "label": "City / town", "group": "contact"},
+    {"key": "district", "label": "District", "group": "contact"},
+    {"key": "state", "label": "State", "group": "contact"},
+    {"key": "pincode", "label": "PIN code", "group": "contact"},
+    # Education
+    {"key": "class10_board", "label": "Class 10 board", "group": "education"},
+    {"key": "class10_year", "label": "Class 10 passing year", "group": "education"},
+    {"key": "class10_roll", "label": "Class 10 roll number", "group": "education"},
+    {"key": "class10_percent", "label": "Class 10 percentage / CGPA", "group": "education"},
+    {"key": "class12_status", "label": "Class 12 status", "group": "education", "options": ["Passed", "Appearing"]},
+    {"key": "class12_board", "label": "Class 12 board", "group": "education"},
+    {"key": "class12_year", "label": "Class 12 passing year", "group": "education"},
+    {"key": "class12_roll", "label": "Class 12 roll number", "group": "education"},
+    {"key": "class12_percent", "label": "Class 12 percentage", "group": "education"},
+    {"key": "grad_degree", "label": "Graduation degree", "group": "education"},
+    {"key": "grad_university", "label": "Graduation university", "group": "education"},
+    {"key": "grad_year", "label": "Graduation year", "group": "education"},
+    {"key": "grad_percent", "label": "Graduation percentage", "group": "education"},
+    # Identity (never the full number, never an image)
+    {"key": "id_type", "label": "Photo ID type", "group": "identity", "options": ["Aadhaar", "PAN", "Passport", "Voter ID", "Driving licence"]},
+    {"key": "id_last4", "label": "Photo ID, last 4 digits only", "group": "identity"},
+    # Exam preferences
+    {"key": "exam_city_1", "label": "Exam city, choice 1", "group": "preferences"},
+    {"key": "exam_city_2", "label": "Exam city, choice 2", "group": "preferences"},
+    {"key": "paper_language", "label": "Question paper language", "group": "preferences"},
+]
+PROFILE_KEYS = {f["key"] for f in PROFILE_FIELDS}
+
+_db: Optional[firestore.Client] = None
+_gcs: Optional[storage.Client] = None
+_req = ga_requests.Request()
+
+
+def db() -> firestore.Client:
+    global _db
+    if _db is None:
+        _db = firestore.Client(project=PROJECT_ID)
+    return _db
+
+
+def bucket():
+    global _gcs
+    if _gcs is None:
+        _gcs = storage.Client(project=PROJECT_ID)
+    return _gcs.bucket(BUCKET_NAME)
+
+
+def verify_token(token: str) -> dict:
+    claims = id_token.verify_firebase_token(token, _req, audience=PROJECT_ID)
+    if not claims or not claims.get("email"):
+        raise ValueError("Token has no email")
+    return claims
+
+
+async def current_user(authorization: Optional[str] = Header(None)) -> dict:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Sign in to use this.")
+    try:
+        claims = verify_token(authorization.split(" ", 1)[1].strip())
+    except Exception as e:
+        logger.info(f"Token rejected: {e}")
+        raise HTTPException(status_code=401, detail="Your sign-in has expired. Please sign in again.")
+    return {"uid": claims["user_id"], "email": claims["email"].lower()}
+
+
+async def optional_user(authorization: Optional[str] = Header(None)) -> Optional[dict]:
+    if not authorization:
+        return None
+    try:
+        return await current_user(authorization)
+    except HTTPException:
+        return None
+
+
+def age_on(dob: str, today: Optional[date] = None) -> Optional[int]:
+    try:
+        d = datetime.strptime(dob[:10], "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return None
+    t = today or date.today()
+    return t.year - d.year - ((t.month, t.day) < (d.month, d.day))
+
+
+def profile_completion(profile: dict) -> int:
+    core = [f["key"] for f in PROFILE_FIELDS if f["group"] in ("personal", "contact")]
+    core += ["class10_board", "class10_year", "class12_status", "class12_board"]
+    filled = sum(1 for k in core if str(profile.get(k) or "").strip())
+    return round(100 * filled / len(core))
+
+
+def log_event(kind: str, uid: Optional[str] = None, **extra) -> None:
+    """Counts for /stats. Never blocks the request."""
+    try:
+        db().collection("events").add({"kind": kind, "uid": uid, "at": firestore.SERVER_TIMESTAMP, **extra})
+    except Exception as e:
+        logger.debug(f"event log failed: {e}")
+
+
+def _user_doc(uid: str):
+    return db().collection("users").document(uid)
+
+
+def public_user(snap_dict: dict) -> dict:
+    out = dict(snap_dict)
+    for k in ("created_at", "updated_at", "consent_at"):
+        if hasattr(out.get(k), "isoformat"):
+            out[k] = out[k].isoformat()
+    profile = out.get("profile") or {}
+    out["completion"] = profile_completion(profile)
+    out["age"] = age_on(profile.get("dob", ""))
+    docs = out.get("docs") or {}
+    out["docs"] = {t: {"kb": docs[t].get("kb"), "content_type": docs[t].get("type")}
+                   for t in DOC_TYPES if isinstance(docs.get(t), dict)}
+    return out
+
+
+# ---------- Routes ----------
+
+@router.get("/api/profile-schema")
+async def profile_schema():
+    return {"fields": PROFILE_FIELDS, "consent_version": CONSENT_VERSION}
+
+
+@router.get("/api/me")
+async def get_me(user: dict = Depends(current_user)):
+    snap = _user_doc(user["uid"]).get()
+    if not snap.exists:
+        return {"uid": user["uid"], "email": user["email"], "registered": False}
+    return {**public_user(snap.to_dict()), "uid": user["uid"], "registered": True}
+
+
+class ConsentRequest(BaseModel):
+    accept_terms: bool
+    marketing: bool = False
+    store_documents: bool = False
+    parent_email: Optional[str] = None
+    parent_consent: bool = False
+    source: Optional[str] = None  # "direct" or an institute join code
+
+
+@router.post("/api/me/consent")
+async def give_consent(req: ConsentRequest, user: dict = Depends(current_user)):
+    if not req.accept_terms:
+        raise HTTPException(status_code=400, detail="Please accept how SAARTHI uses your data to continue.")
+    ref = _user_doc(user["uid"])
+    snap = ref.get()
+    data = {
+        "email": user["email"],
+        "consent": {
+            "version": CONSENT_VERSION,
+            "terms": True,
+            "marketing": bool(req.marketing),
+            "store_documents": bool(req.store_documents),
+            "parent_email": (req.parent_email or "").strip().lower() or None,
+            "parent_consent": bool(req.parent_consent),
+        },
+        "consent_at": firestore.SERVER_TIMESTAMP,
+        "updated_at": firestore.SERVER_TIMESTAMP,
+    }
+    if not snap.exists:
+        data.update({"created_at": firestore.SERVER_TIMESTAMP, "source": req.source or "direct",
+                     "profile": {"email": user["email"]}, "tracked": [], "docs": {}})
+        log_event("signup", user["uid"], source=req.source or "direct")
+    ref.set(data, merge=True)
+    if not req.store_documents:
+        _delete_docs(user["uid"])
+        ref.update({"docs": {}})
+    return await get_me(user)
+
+
+class ProfileUpdate(BaseModel):
+    profile: dict[str, Any]
+
+
+@router.put("/api/me/profile")
+async def put_profile(req: ProfileUpdate, user: dict = Depends(current_user)):
+    ref = _user_doc(user["uid"])
+    snap = ref.get()
+    if not snap.exists:
+        raise HTTPException(status_code=409, detail="Accept the data notice first.")
+    current = (snap.to_dict() or {}).get("profile") or {}
+    for k, v in req.profile.items():
+        if k in PROFILE_KEYS:
+            v = str(v).strip()[:200] if v is not None else ""
+            if k == "id_last4":
+                v = "".join(ch for ch in v if ch.isalnum())[-4:]
+            current[k] = v
+    ref.set({"profile": current, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
+    if profile_completion(current) == 100:
+        log_event("profile_complete", user["uid"])
+    return await get_me(user)
+
+
+class TrackUpdate(BaseModel):
+    tracked: list[str]
+
+
+@router.put("/api/me/tracked")
+async def put_tracked(req: TrackUpdate, user: dict = Depends(current_user)):
+    ids = sorted({str(x)[:80] for x in req.tracked})[:50]
+    _user_doc(user["uid"]).set({"tracked": ids, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
+    return {"tracked": ids}
+
+
+@router.post("/api/me/docs/{doc_type}")
+async def upload_doc(doc_type: str, file: UploadFile = File(...), user: dict = Depends(current_user)):
+    if doc_type not in DOC_TYPES:
+        raise HTTPException(status_code=400, detail="Unknown document type.")
+    snap = _user_doc(user["uid"]).get()
+    if not snap.exists or not ((snap.to_dict() or {}).get("consent") or {}).get("store_documents"):
+        raise HTTPException(status_code=403, detail="Turn on 'Save my photo and signature' first.")
+    content = await file.read()
+    if not content or len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File must be under 5 MB.")
+    ctype = file.content_type or "application/octet-stream"
+    if ctype not in ("image/jpeg", "image/png", "application/pdf"):
+        raise HTTPException(status_code=400, detail="Use a JPG, PNG or PDF.")
+    blob = bucket().blob(f"vault/{user['uid']}/{doc_type}")
+    blob.upload_from_string(content, content_type=ctype)
+    _user_doc(user["uid"]).set({"docs": {doc_type: {"kb": round(len(content) / 1024, 1), "type": ctype,
+                                                     "name": (file.filename or doc_type)[:80],
+                                                     "at": time.time()}}}, merge=True)
+    log_event("doc_saved", user["uid"], doc_type=doc_type)
+    return {"saved": doc_type, "kb": round(len(content) / 1024, 1)}
+
+
+@router.get("/api/me/docs/{doc_type}")
+async def get_doc(doc_type: str, user: dict = Depends(current_user)):
+    if doc_type not in DOC_TYPES:
+        raise HTTPException(status_code=400, detail="Unknown document type.")
+    blob = bucket().blob(f"vault/{user['uid']}/{doc_type}")
+    if not blob.exists():
+        raise HTTPException(status_code=404, detail="Not saved.")
+    data = blob.download_as_bytes()
+    return Response(content=data, media_type=blob.content_type or "application/octet-stream",
+                    headers={"Cache-Control": "no-store"})
+
+
+@router.delete("/api/me/docs/{doc_type}")
+async def delete_doc(doc_type: str, user: dict = Depends(current_user)):
+    if doc_type not in DOC_TYPES:
+        raise HTTPException(status_code=400, detail="Unknown document type.")
+    try:
+        bucket().blob(f"vault/{user['uid']}/{doc_type}").delete()
+    except Exception:
+        pass
+    _user_doc(user["uid"]).set({"docs": {doc_type: firestore.DELETE_FIELD}}, merge=True)
+    return {"deleted": doc_type}
+
+
+def _delete_docs(uid: str) -> None:
+    try:
+        for b in bucket().list_blobs(prefix=f"vault/{uid}/"):
+            b.delete()
+    except Exception as e:
+        logger.warning(f"vault cleanup failed for {uid}: {e}")
+
+
+@router.get("/api/me/export")
+async def export_me(user: dict = Depends(current_user)):
+    snap = _user_doc(user["uid"]).get()
+    data = public_user(snap.to_dict()) if snap.exists else {}
+    body = json.dumps({"uid": user["uid"], **data}, indent=2, ensure_ascii=False, default=str)
+    return Response(content=body, media_type="application/json",
+                    headers={"Content-Disposition": "attachment; filename=saarthi-my-data.json"})
+
+
+@router.delete("/api/me")
+async def delete_me(user: dict = Depends(current_user)):
+    """Deletes the profile, saved documents and batch memberships. The Firebase login itself
+    is deleted by the browser (user.delete()) right after this call."""
+    uid = user["uid"]
+    _delete_docs(uid)
+    snap = _user_doc(uid).get()
+    for batch_id in ((snap.to_dict() or {}).get("batches") or []) if snap.exists else []:
+        try:
+            db().collection("batches").document(batch_id).collection("members").document(uid).delete()
+        except Exception as e:
+            logger.warning(f"membership cleanup failed for {uid}/{batch_id}: {e}")
+    _user_doc(uid).delete()
+    log_event("account_deleted", None)
+    return {"deleted": True}

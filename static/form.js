@@ -1,0 +1,83 @@
+/* Pre-filled form view: every field from the profile, code checks, proof links, copy buttons, print sheet. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const examId = new URLSearchParams(location.search).get("exam") || "";
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function proofLink(item) {
+    if (!item.source || !item.page) return "";
+    const url = `/api/page-image?exam_id=${encodeURIComponent(examId)}&file=${encodeURIComponent(item.source)}&page=${item.page}` +
+      (item.verified && item.quote ? "&quote=" + encodeURIComponent(item.quote) : "");
+    const tag = item.verified ? "Source" : item.on_image ? "Seen on page image" : "Source (check)";
+    return ` <a class="pf-proof" href="${url}" target="_blank" rel="noopener">${tag}: p.${item.page}</a>`;
+  }
+
+  function row(f) {
+    const valueHtml = f.status === "filled"
+      ? `<div class="pf-value">${esc(f.display || f.value)}${(f.issues || []).map((i) => `<span class="pf-issue">${esc(i)}</span>`).join("")}</div>`
+      : f.status === "manual"
+        ? `<div class="pf-value manual">Fill on the site</div>`
+        : `<div class="pf-value missing">Missing in your profile <a class="acct-link pf-noprint" href="/me">Add it</a></div>`;
+    const tools = f.status === "filled" ? `<div class="pf-tools"><button class="btn btn-outline pf-copy" type="button" data-copy="${esc(f.display || f.value)}">Copy</button></div>` : "<div></div>";
+    return `<div class="pf-row">
+      <div class="pf-label">${esc(f.label)}${f.required ? " *" : ""}
+        <small>${f.constraint ? esc(f.constraint) : ""}${proofLink(f)}</small></div>
+      ${valueHtml}${tools}</div>`;
+  }
+
+  async function render() {
+    if (!examId) { $("pf-sections").innerHTML = '<p class="acct-err">No exam selected. <a href="/me">Pick one</a>.</p>'; return; }
+    let data;
+    try {
+      data = await SA.api("/api/forms/" + encodeURIComponent(examId));
+    } catch (err) {
+      $("pf-sections").innerHTML = `<div class="acct-card"><p class="acct-err">${esc(err.message)}</p></div>`;
+      return;
+    }
+    document.title = (data.exam || examId) + " form, pre-filled | SAARTHI";
+    $("pf-body").textContent = data.body || "";
+    $("pf-title").textContent = (data.exam || examId) + ": your form, pre-filled";
+    const s = data.summary;
+    $("pf-counts").innerHTML =
+      `<span class="acct-pill ok">${s.filled} filled</span>` +
+      `<span class="acct-pill ${s.missing ? "bad" : "ok"}">${s.missing} missing</span>` +
+      `<span class="acct-pill ${s.problems ? "warn" : "ok"}">${s.problems} to fix</span>`;
+    const note = data.signed_in
+      ? `Fields come from your profile. Field list read from the official documents: ${data.verified_count || 0} quoted from text, ${data.image_count || 0} read from scanned page images (open the page to check).`
+      : `<a href="/me">Sign in</a> to fill these from your profile. Below is the field list from the official documents.`;
+    $("pf-note").innerHTML = note;
+    $("pf-print-note").textContent = "Fill sheet printed from SAARTHI on " + new Date().toLocaleDateString("en-IN") + ". Type these values on the official site. Check each against your certificates.";
+    if (data.official_site) { $("btn-official").href = data.official_site; $("btn-official").hidden = false; }
+
+    $("pf-sections").innerHTML = data.sections.map((sec) =>
+      `<section class="acct-card pf-section"><h2>${esc(sec.title)}</h2>${sec.fields.map(row).join("")}</section>`).join("");
+
+    if (data.uploads && data.uploads.length) {
+      $("pf-uploads").hidden = false;
+      const UP = {
+        saved: () => "Saved in your profile",
+        at_site: () => "Taken live on the site, nothing to upload",
+        not_needed: () => "Not needed for your profile",
+        needed: () => (data.signed_in && /photo|signature|marksheet/.test(u_doc) ? 'Not saved. <a class="acct-link pf-noprint" href="/me">Add it</a>' : "Keep a scan ready to upload on the site"),
+      };
+      let u_doc = "";
+      $("pf-upload-list").innerHTML = data.uploads.map((u) => { u_doc = u.doc || ""; return `<div class="pf-row">
+        <div class="pf-label">${esc(u.label)}<small>${proofLink(u)}</small></div>
+        <div class="pf-value ${u.status === "saved" ? "" : "manual"}">${(UP[u.status] || UP.needed)()}</div>
+        <div></div></div>`; }).join("");
+    }
+  }
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch (err) { return; }
+    const t = b.textContent;
+    b.textContent = "Copied";
+    setTimeout(() => (b.textContent = t), 1200);
+  });
+  $("btn-print").addEventListener("click", () => window.print());
+
+  let started = false;
+  SA.onChange(() => { if (!started) { started = true; render(); } else render(); });
+})();

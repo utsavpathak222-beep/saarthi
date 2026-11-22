@@ -1,0 +1,389 @@
+"""
+Per-exam application form fields, the pre-filled form, and autofill mapping for any portal.
+
+- extract_form_schema(): Gemini 3.1 Pro reads the notification PDFs and lists the application
+  form's fields, each with page and quote (verified against the PDF text like the rules are).
+- /api/forms/{exam_id}: the student's vault laid onto that form, with code checks.
+- /api/autofill/map: the extension sends a page's field labels; Gemini Flash maps them to vault
+  keys. Code fills values, formats dates and picks options. It never submits anything.
+"""
+
+import json
+import logging
+import os
+import re
+import time
+from datetime import datetime
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from google import genai
+from google.cloud import firestore
+from google.genai import types
+from pydantic import BaseModel
+
+from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, current_user, db, log_event, optional_user
+from ingest import PROJECT_ID, download_gcs_pdf, extract_pages_from_pdf_bytes, verify_rule_quote
+
+logger = logging.getLogger("saarthi.forms")
+router = APIRouter()
+
+SCHEMA_MODEL = "gemini-3.1-pro-preview"
+MAP_MODEL = "gemini-3.8-flash"
+_client: Optional[genai.Client] = None
+
+
+def client() -> genai.Client:
+    global _client
+    if _client is None:
+        _client = genai.Client(vertexai=True, project=PROJECT_ID, location="global",
+                               http_options=types.HttpOptions(timeout=600000))
+    return _client
+
+
+def _usage(kind: str, exam_id: str, resp, seconds: float, model: str) -> None:
+    um = getattr(resp, "usage_metadata", None)
+    if not um:
+        return
+    try:
+        db().collection("usage").add({
+            "kind": kind, "exam_id": exam_id, "model": model, "seconds": round(seconds, 2),
+            "prompt_tokens": getattr(um, "prompt_token_count", 0) or 0,
+            "candidates_tokens": getattr(um, "candidates_token_count", 0) or 0,
+            "total_tokens": getattr(um, "total_token_count", 0) or 0,
+            "at": firestore.SERVER_TIMESTAMP,
+        })
+    except Exception as e:
+        logger.debug(f"usage log failed: {e}")
+
+
+# ---------- Form schema extraction ----------
+
+KEY_ENUM = sorted(PROFILE_KEYS) + ["none"]
+FORM_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "found": {"type": "BOOLEAN", "description": "False if the documents do not describe the application form at all."},
+        "sections": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "title": {"type": "STRING"},
+                    "fields": {
+                        "type": "ARRAY",
+                        "items": {
+                            "type": "OBJECT",
+                            "properties": {
+                                "label": {"type": "STRING"},
+                                "profile_key": {"type": "STRING", "enum": KEY_ENUM},
+                                "required": {"type": "BOOLEAN"},
+                                "constraint": {"type": "STRING", "description": "Any limit or instruction for this field from the document, else empty."},
+                                "source": {"type": "STRING"},
+                                "page": {"type": "INTEGER"},
+                                "quote": {"type": "STRING"},
+                            },
+                            "required": ["label", "profile_key", "required", "constraint", "source", "page", "quote"],
+                        },
+                    },
+                },
+                "required": ["title", "fields"],
+            },
+        },
+        "uploads": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "doc": {"type": "STRING", "enum": ["photo", "signature", "marksheet", "category_certificate", "pwd_certificate", "id_proof", "other"]},
+                    "label": {"type": "STRING"},
+                    "source": {"type": "STRING"},
+                    "page": {"type": "INTEGER"},
+                    "quote": {"type": "STRING"},
+                },
+                "required": ["doc", "label", "source", "page", "quote"],
+            },
+        },
+    },
+    "required": ["found", "sections", "uploads"],
+}
+
+SCHEMA_PROMPT = """You read an official Indian exam or recruitment notification and list the fields a candidate fills in the ONLINE APPLICATION FORM.
+Rules:
+- Only fields the documents actually mention or clearly imply for the application form (registration, personal, contact, education, exam centre choices, declarations). Never invent fields.
+- Group them into the sections the documents use (for example Registration, Personal details, Contact, Academic details, Exam city choice).
+- profile_key: the closest key from the enum; use "none" when no key fits. A "result mode" or "grading type" field (percentage vs CGPA) is "none", not the marks key (for example a declaration checkbox or a field specific to this exam).
+- constraint: the document's own limit or warning for that field (for example "Name must match Class 10 certificate"), else "".
+- source = the exact file name given before the document; page = PDF page number; quote = ONE contiguous span copied exactly from that page that mentions the field.
+- uploads: documents the candidate uploads in the form, with page and quote.
+- If the documents do not describe the application form at all, return found=false and empty lists."""
+
+
+def _text_poor(page_text: str | None) -> bool:
+    """True for scanned pages: only a running header/footer survives text extraction."""
+    return len(re.sub(r"\s+", " ", page_text or "").strip()) < 120
+
+
+def extract_form_schema(exam_id: str) -> dict:
+    snap = db().collection("exams").document(exam_id).get()
+    if not snap.exists:
+        raise ValueError(f"Unknown exam {exam_id}")
+    exam = snap.to_dict()
+    paths = exam.get("source_files") or []
+    contents: list[Any] = []
+    pages_map: dict[str, list[str]] = {}
+    for p in paths:
+        name = os.path.basename(p)
+        contents.append(types.Part.from_text(text=f"Document: {name}"))
+        contents.append(types.Part.from_uri(file_uri=p, mime_type="application/pdf"))
+        try:
+            pages_map[name] = extract_pages_from_pdf_bytes(download_gcs_pdf(p))
+        except Exception as e:
+            logger.warning(f"could not read {p} for quote checks: {e}")
+    contents.append(f"List the application form fields for {exam.get('exam') or exam_id}.")
+    t0 = time.time()
+    resp = client().models.generate_content(
+        model=SCHEMA_MODEL, contents=contents,
+        config=types.GenerateContentConfig(temperature=0, system_instruction=SCHEMA_PROMPT,
+                                           response_mime_type="application/json", response_schema=FORM_SCHEMA))
+    _usage("form_schema", exam_id, resp, time.time() - t0, SCHEMA_MODEL)
+    schema = json.loads(resp.text)
+    total = verified = image_only = 0
+    for item in [f for s in schema.get("sections", []) for f in s.get("fields", [])] + schema.get("uploads", []):
+        total += 1
+        page_no = int(item.get("page") or 0)
+        ok, _ = verify_rule_quote(item.get("quote", ""), page_no, pages_map, item.get("source"))
+        src_pages = pages_map.get(item.get("source") or "", [])
+        on_image = 0 < page_no <= len(src_pages) and _text_poor(src_pages[page_no - 1])
+        item["verified"] = bool(ok)
+        item["on_image"] = bool(on_image and not ok)  # scanned page: no text layer to match against
+        verified += int(ok)
+        image_only += int(item["on_image"])
+    schema.update({"verified_count": verified, "image_count": image_only, "total": total, "model": SCHEMA_MODEL,
+                   "extracted_at": datetime.utcnow().isoformat() + "Z"})
+    db().collection("exams").document(exam_id).set({"form_schema": schema}, merge=True)
+    logger.info(f"form schema for {exam_id}: {total} items, {verified} verified")
+    return schema
+
+
+# ---------- Pre-filled form with code checks ----------
+
+def _checks(key: str, value: str, profile: dict) -> list[str]:
+    """Hard checks in code. Returns plain-language problems."""
+    v = (value or "").strip()
+    out = []
+    if not v:
+        return out
+    if key == "pincode" and not re.fullmatch(r"\d{6}", v):
+        out.append("PIN code must be 6 digits.")
+    if key == "mobile" and not re.fullmatch(r"(\+91[- ]?)?[6-9]\d{9}", v):
+        out.append("Mobile must be a 10-digit Indian number.")
+    if key == "email" and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", v):
+        out.append("Email looks wrong.")
+    if key in ("full_name", "father_name", "mother_name"):
+        if re.search(r"[^A-Za-z .'ऀ-ॿ-]", v):
+            out.append("Use letters only, as printed on the certificate.")
+        if v != v.upper() and key == "full_name":
+            out.append("Many forms print names in capitals; type it exactly as on the Class 10 certificate.")
+    if key == "dob":
+        a = age_on(v)
+        if a is None:
+            out.append("Use the date format YYYY-MM-DD.")
+        elif a < 13 or a > 70:
+            out.append("Check the date of birth.")
+    if key == "id_last4" and len(v) != 4:
+        out.append("Only the last 4 characters are kept.")
+    return out
+
+
+_NOT_A_VALUE = re.compile(r"result mode|mode of result|grading (type|system)|cgpa or percentage", re.I)
+_LIVE = re.compile(r"\blive\b|captured at|webcam", re.I)
+
+
+def _fix_field(f: dict) -> dict:
+    """Corrects mappings the extractor commonly gets wrong, so stored schemas need no re-run."""
+    if _NOT_A_VALUE.search(f.get("label") or ""):
+        f = {**f, "profile_key": "none", "constraint": f.get("constraint") or "Choose Percentage or CGPA on the site."}
+    return f
+
+
+def _display(key: str, value: str) -> str:
+    if key == "dob" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value or ""):
+        y, m, d = value.split("-")
+        return f"{d}/{m}/{y}"
+    return value
+
+
+def _upload_status(u: dict, profile: dict, docs: dict) -> str:
+    label = (u.get("label") or "").lower()
+    doc = u.get("doc")
+    if _LIVE.search(label):
+        return "at_site"
+    if doc == "pwd_certificate" or re.search(r"disab|udid|pwbd|pwd", label):
+        if profile and profile.get("pwd") != "Yes":
+            return "not_needed"
+    if doc == "category_certificate" or re.search(r"caste|category cert|ews cert|obc cert", label):
+        if profile and profile.get("category") == "General":
+            return "not_needed"
+    return "saved" if docs.get(doc) else "needed"
+
+
+@router.get("/api/forms/{exam_id}")
+async def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(optional_user)):
+    snap = db().collection("exams").document(exam_id).get()
+    if not snap.exists:
+        raise HTTPException(status_code=404, detail="Exam not found.")
+    exam = snap.to_dict()
+    schema = exam.get("form_schema")
+    if not schema:
+        raise HTTPException(status_code=404, detail="Form fields for this exam are not read yet.")
+    profile, docs = {}, {}
+    if user:
+        us = db().collection("users").document(user["uid"]).get()
+        if us.exists:
+            u = us.to_dict()
+            profile, docs = u.get("profile") or {}, u.get("docs") or {}
+    sections, filled, missing, problems = [], 0, 0, 0
+    for s in schema.get("sections", []):
+        rows = []
+        for f in s.get("fields", []):
+            f = _fix_field(f)
+            key = f.get("profile_key")
+            value = profile.get(key, "") if key and key != "none" else ""
+            issues = _checks(key, value, profile) if key else []
+            status = "filled" if value else ("manual" if key == "none" else "missing")
+            filled += status == "filled"
+            missing += status == "missing"
+            problems += bool(issues)
+            rows.append({**f, "value": value, "display": _display(key, value), "status": status, "issues": issues})
+        sections.append({"title": s.get("title"), "fields": rows})
+    uploads = []
+    for u in schema.get("uploads", []):
+        st = _upload_status(u, profile, docs)
+        uploads.append({**u, "status": st, "saved": st == "saved"})
+    if user:
+        log_event("form_prefilled", user["uid"], exam_id=exam_id)
+    return {
+        "exam_id": exam_id, "exam": exam.get("exam"), "body": exam.get("body"),
+        "official_site": exam.get("official_site"), "signed_in": bool(user),
+        "sections": sections, "uploads": uploads,
+        "summary": {"filled": filled, "missing": missing, "problems": problems},
+        "verified_count": schema.get("verified_count"), "image_count": schema.get("image_count"),
+        "total": schema.get("total"),
+    }
+
+
+# ---------- Autofill mapping ----------
+
+SENSITIVE = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bcvv\b|card.?(no|number)|expiry|\bupi\b|"
+                       r"net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer)|aadhaar.?(no|number)",
+                       re.I)
+
+
+class PageField(BaseModel):
+    index: int
+    label: str = ""
+    name: str = ""
+    type: str = "text"
+    placeholder: str = ""
+    options: list[str] = []
+
+
+class MapRequest(BaseModel):
+    exam_id: Optional[str] = None
+    page_title: str = ""
+    fields: list[PageField]
+
+
+MAP_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"mappings": {"type": "ARRAY", "items": {
+        "type": "OBJECT",
+        "properties": {
+            "index": {"type": "INTEGER"},
+            "profile_key": {"type": "STRING", "enum": KEY_ENUM},
+            "date_format": {"type": "STRING", "description": "If the field wants a date: the format, e.g. DD/MM/YYYY. Else empty."},
+        },
+        "required": ["index", "profile_key", "date_format"]}}},
+    "required": ["mappings"],
+}
+
+
+def _format_date(iso: str, fmt: str, input_type: str) -> str:
+    try:
+        d = datetime.strptime(iso[:10], "%Y-%m-%d")
+    except ValueError:
+        return iso
+    if input_type == "date" or not fmt:
+        return d.strftime("%Y-%m-%d")
+    f = fmt.upper().replace("YYYY", "%Y").replace("YY", "%y").replace("MM", "%m").replace("DD", "%d")
+    return d.strftime(f)
+
+
+def _pick_option(value: str, options: list[str]) -> Optional[str]:
+    v = value.strip().lower()
+    if not v:
+        return None
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    for o in options:
+        if o.strip().lower() == v or norm(o) == norm(value):
+            return o
+    aliases = {"general": ["gen", "ur", "unreserved", "general"], "gen-ews": ["ews"], "obc-ncl": ["obc"],
+               "male": ["m", "male"], "female": ["f", "female"], "no": ["no", "n"], "yes": ["yes", "y"],
+               "passed": ["passed", "pass"], "appearing": ["appearing", "appeared", "awaited"]}
+    for o in options:
+        no = norm(o)
+        for alias in aliases.get(v, []):
+            if no == alias or no.startswith(alias):
+                return o
+    for o in options:
+        if norm(value) and norm(value) in norm(o):
+            return o
+    return None
+
+
+@router.post("/api/autofill/map")
+async def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
+    us = db().collection("users").document(user["uid"]).get()
+    profile = (us.to_dict() or {}).get("profile", {}) if us.exists else {}
+    if not profile:
+        raise HTTPException(status_code=409, detail="Fill your SAARTHI profile first.")
+    fields = [f for f in req.fields[:120] if not SENSITIVE.search(" ".join([f.label, f.name, f.placeholder]))
+              and f.type not in ("password", "file", "submit", "button", "hidden")]
+    skipped = len(req.fields) - len(fields)
+    if not fields:
+        return {"fills": [], "skipped": skipped}
+    keys = "\n".join(f"- {f['key']}: {f['label']}" for f in PROFILE_FIELDS)
+    page = "\n".join(
+        f"[{f.index}] label={f.label!r} name={f.name!r} type={f.type} placeholder={f.placeholder!r}"
+        + (f" options={f.options[:12]}" if f.options else "") for f in fields)
+    prompt = (f"Page: {req.page_title}\nMap each form field on this page to one profile key, or 'none' if no key fits "
+              f"or you are unsure. Never map a field to a key with a different meaning (father's name is not the "
+              f"candidate's name).\nProfile keys:\n{keys}\n\nPage fields:\n{page}")
+    t0 = time.time()
+    resp = client().models.generate_content(
+        model=MAP_MODEL, contents=[prompt],
+        config=types.GenerateContentConfig(temperature=0, response_mime_type="application/json",
+                                           response_schema=MAP_SCHEMA,
+                                           thinking_config=types.ThinkingConfig(thinking_level="LOW")))
+    _usage("autofill_map", req.exam_id or "", resp, time.time() - t0, MAP_MODEL)
+    by_index = {f.index: f for f in fields}
+    fills = []
+    for m in json.loads(resp.text).get("mappings", []):
+        f = by_index.get(m.get("index"))
+        key = m.get("profile_key")
+        if not f or key not in PROFILE_KEYS:
+            continue
+        value = str(profile.get(key) or "")
+        if not value:
+            continue
+        if key == "dob":
+            value = _format_date(value, m.get("date_format", ""), f.type)
+        if f.options:
+            picked = _pick_option(value, f.options)
+            if not picked:
+                continue
+            value = picked
+        fills.append({"index": f.index, "key": key, "value": value})
+    log_event("autofill_run", user["uid"], exam_id=req.exam_id, filled=len(fills), fields=len(req.fields))
+    return {"fills": fills, "skipped": skipped, "seconds": round(time.time() - t0, 2)}

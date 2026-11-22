@@ -547,7 +547,7 @@ async def list_exams():
             exams.append({
                 "id": d.id,
                 "body": data.get("body", ""),
-                "exam": data.get("exam", ""),
+                "exam": data.get("display_name") or data.get("exam", ""),
                 "session": data.get("session", ""),
                 "version": data.get("version", 1),
                 "rule_count": data.get("rule_count", len(data.get("key_dates", []))),

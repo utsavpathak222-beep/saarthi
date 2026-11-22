@@ -69,12 +69,15 @@
     }
   }
 
+  const isHindi = () => { try { return localStorage.getItem("saarthi_lang") === "hi"; } catch (e) { return false; } };
+  window.addEventListener("saarthi-lang", () => { if (!$("pf-check").hidden) loadCheck(); });
+
   async function loadCheck() {
     const box = $("pf-check");
     box.hidden = false;
     box.innerHTML = '<h2>Eligibility, fee and deadline</h2><p class="acct-loading">Checking your profile against the official rules…</p>';
     let c;
-    try { c = await SA.api("/api/forms/" + encodeURIComponent(examId) + "/check"); }
+    try { c = await SA.api("/api/forms/" + encodeURIComponent(examId) + "/check" + (isHindi() ? "?lang=hi" : "")); }
     catch (err) { box.innerHTML = `<h2>Eligibility, fee and deadline</h2><p class="acct-err">${esc(err.message)}</p>`; return; }
     const V = { eligible: ["ok", "You look eligible"], not_eligible: ["bad", "You may not be eligible"], check: ["warn", "Check these points"] };
     const [cls, head] = V[c.verdict] || V.check;

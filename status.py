@@ -680,7 +680,7 @@ def build_status_summary(exam_id: str, db: Optional[firestore.Client] = None) ->
     return {
         "exam_id": exam_id,
         "body": rules_data.get("body", ""),
-        "exam": rules_data.get("exam", ""),
+        "exam": rules_data.get("display_name") or rules_data.get("exam", ""),
         "session": rules_data.get("session", ""),
         "official_site": rules_data.get("official_site", ""),
         "as_of_date": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),

@@ -264,7 +264,7 @@ async def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(option
     if user:
         log_event("form_prefilled", user["uid"], exam_id=exam_id)
     return {
-        "exam_id": exam_id, "exam": exam.get("exam"), "body": exam.get("body"),
+        "exam_id": exam_id, "exam": exam.get("display_name") or exam.get("exam"), "body": exam.get("body"),
         "official_site": exam.get("official_site"), "signed_in": bool(user),
         "sections": sections, "uploads": uploads,
         "summary": {"filled": filled, "missing": missing, "problems": problems},
@@ -456,7 +456,8 @@ def _deadline(exam: dict) -> Optional[dict]:
 
 
 @router.get("/api/forms/{exam_id}/check")
-async def eligibility_check(exam_id: str, user: dict = Depends(full_user)):
+async def eligibility_check(exam_id: str, lang: str = "en", user: dict = Depends(full_user)):
+    hindi = lang == "hi"
     snap = db().collection("exams").document(exam_id).get()
     if not snap.exists:
         raise HTTPException(status_code=404, detail="Exam not found.")
@@ -468,7 +469,7 @@ async def eligibility_check(exam_id: str, user: dict = Depends(full_user)):
     facts = {k: profile.get(k) for k in keys if profile.get(k)}
     rules = exam.get("eligibility") or []
     fees = exam.get("fees") or []
-    cache_key = f"{exam_id}:{exam.get('version')}:{today_ist()}:{json.dumps(facts, sort_keys=True)}"
+    cache_key = f"{exam_id}:{exam.get('version')}:{today_ist()}:{'hi' if hindi else 'en'}:{json.dumps(facts, sort_keys=True)}"
     if cache_key not in _check_cache:
         if not facts.get("dob") and not facts.get("class12_status"):
             raise HTTPException(status_code=409, detail="Add your date of birth and education to your profile first.")
@@ -484,7 +485,9 @@ async def eligibility_check(exam_id: str, user: dict = Depends(full_user)):
               "given. If a needed fact is missing, or a rule depends on something not in the facts (for example the "
               "age limit's cut-off date or attempts already used), say what to check and use verdict 'check'. "
               "Never invent a rule. Pick the one fee row for this student's category and gender for the main paper "
-              "at centres in India.")
+              "at centres in India."
+            + (" Write every reason text and the fee note in simple Hindi (Devanagari); keep numbers, dates and "
+               "exam names as they are." if hindi else ""))
         t0 = time.time()
         resp = None
         for attempt in range(2):

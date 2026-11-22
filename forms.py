@@ -429,14 +429,23 @@ def _cite(item: dict) -> dict:
     return {k: item.get(k) for k in ("source", "page", "quote", "verified")}
 
 
-def _deadline(exam: dict) -> Optional[dict]:
+WINDOW_KINDS = ("apply", "late_fee", "correction")
+
+
+def open_window(exam: dict) -> Optional[dict]:
+    """The next window that still closes in the future: regular apply, late fee or correction."""
     today = datetime.utcnow().date().isoformat()
-    upcoming = [k for k in exam.get("key_dates") or [] if k.get("kind") == "apply" and (k.get("end") or "") >= today]
-    if not upcoming:
+    live = [k for k in exam.get("key_dates") or [] if k.get("kind") in WINDOW_KINDS and (k.get("end") or "") >= today]
+    if not live:
         return None
-    k = sorted(upcoming, key=lambda x: x.get("end"))[0]
+    k = sorted(live, key=lambda x: x["end"])[0]
     days = (datetime.strptime(k["end"], "%Y-%m-%d").date() - datetime.utcnow().date()).days
-    return {"event": k.get("event"), "end": k.get("end"), "time": k.get("time"), "days_left": days, **_cite(k)}
+    return {"kind": k.get("kind"), "event": k.get("event"), "start": k.get("start"), "end": k.get("end"),
+            "time": k.get("time"), "days_left": days, **_cite(k)}
+
+
+def _deadline(exam: dict) -> Optional[dict]:
+    return open_window(exam)
 
 
 @router.get("/api/forms/{exam_id}/check")

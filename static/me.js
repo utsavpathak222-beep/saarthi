@@ -69,8 +69,11 @@
         source: new URLSearchParams(location.search).get("join") || "direct",
       } });
       await migrateLocal();
+      const next = new URLSearchParams(location.search).get("next");
+      if (next === "/institute") { location.href = next; return; }
       await joinIfCode();
       renderProfile();
+      renderInstitutes();
     } catch (err) {
       flash($("consent-err"), err.message, false);
     }
@@ -94,13 +97,39 @@
   }
 
   async function joinIfCode() {
-    const code = new URLSearchParams(location.search).get("join");
+    const params = new URLSearchParams(location.search);
+    const code = params.get("join");
     if (!code) return;
     try {
-      const r = await SA.api("/api/batches/join", { method: "POST", json: { code } });
-      flash($("save-msg"), "Joined " + (r.institute || "your institute") + "'s batch.");
+      const b = await SA.api("/api/batches/lookup?code=" + encodeURIComponent(code));
+      $("join-inst").textContent = b.institute;
+      $("join-batch").textContent = b.name;
+      $("join-card").hidden = false;
+      const done = () => { $("join-card").hidden = true; history.replaceState(null, "", "/me"); };
+      $("btn-join").onclick = async () => {
+        await SA.api("/api/batches/join", { method: "POST", json: { code } });
+        done();
+        flash($("save-msg"), "Joined " + b.institute + "'s batch.");
+        renderInstitutes();
+      };
+      $("btn-join-no").onclick = done;
     } catch (e) { console.warn("join", e); }
   }
+
+  async function renderInstitutes() {
+    try {
+      const { batches } = await SA.api("/api/me/batches");
+      $("inst-card").hidden = !batches.length;
+      $("inst-list").innerHTML = batches.map((b) => `<div class="acct-row"><span><b>${b.institute.replace(/</g, "&lt;")}</b>, ${b.name.replace(/</g, "&lt;")}</span>
+        <button class="acct-link" type="button" data-leave="${b.code}">Leave</button></div>`).join("");
+    } catch (e) { console.warn("institutes", e); }
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-leave]");
+    if (!b || !confirm("Leave this batch? The institute will stop seeing your readiness.")) return;
+    await SA.api("/api/batches/" + encodeURIComponent(b.dataset.leave) + "/membership", { method: "DELETE" });
+    renderInstitutes();
+  });
 
   // ---- Profile ----
   function fieldInput(f, value) {
@@ -310,8 +339,11 @@
         show("view-consent");
         return;
       }
+      const next = new URLSearchParams(location.search).get("next");
+      if (next === "/institute") { location.href = next; return; }
       await joinIfCode();
       renderProfile();
+      renderInstitutes();
     } catch (err) {
       show("view-signin");
       flash($("email-sent"), "Could not load your account: " + err.message, false);

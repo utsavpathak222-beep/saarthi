@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAARTHI for institutes</title>
+  <meta name="theme-color" content="#312E81">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body class="acct">
+  <header class="acct-top">
+    <a href="/" class="acct-brand"><span class="acct-logo">S</span> SAARTHI</a>
+    <nav class="acct-nav">
+      <a href="/">Check a form</a>
+      <a href="/me">My profile</a>
+      <a href="/institute" aria-current="page">Institutes</a>
+    </nav>
+  </header>
+
+  <main class="acct-main acct-wide" id="main-content">
+    <section id="view-signin" class="acct-card" hidden>
+      <h1>See which students are ready before the deadline</h1>
+      <p class="acct-lead">Create a batch, share the join code in class, and see each student's profile, photo and signature status and the next form deadline. You never see marks, ID numbers or document images.</p>
+      <a class="btn btn-primary" href="/me?next=/institute">Sign in to continue</a>
+    </section>
+
+    <section id="view-list" hidden>
+      <div class="acct-card">
+        <h1>Your batches</h1>
+        <div id="batch-list" class="inst-batches"></div>
+        <form id="form-batch" class="acct-row inst-new">
+          <label for="in-inst" class="sr-only">Institute name</label>
+          <input id="in-inst" required minlength="2" maxlength="80" placeholder="Institute name">
+          <label for="in-name" class="sr-only">Batch name</label>
+          <input id="in-name" required minlength="2" maxlength="80" placeholder="Batch, e.g. JEE 2027 Morning">
+          <button class="btn btn-primary" type="submit">Create batch</button>
+        </form>
+        <p id="list-err" class="acct-err" hidden></p>
+      </div>
+    </section>
+
+    <section id="view-batch" hidden>
+      <div class="acct-card acct-summary">
+        <div>
+          <p class="acct-kicker"><a class="acct-link" href="/institute">All batches</a> · <span id="b-inst"></span></p>
+          <h1 id="b-name"></h1>
+          <p class="acct-lead">Students join at <b id="b-link"></b> with code <b id="b-code" class="inst-code"></b>
+            <button class="btn btn-outline" id="btn-copy-link" type="button">Copy link</button></p>
+        </div>
+        <a class="btn btn-outline" id="btn-csv" href="#">Download CSV</a>
+      </div>
+      <div class="inst-stats" id="b-stats"></div>
+      <div class="acct-card inst-table-wrap">
+        <table class="inst-table">
+          <thead><tr><th>Student</th><th>Profile</th><th>Photo</th><th>Signature</th><th>Marksheet</th><th>Exams</th><th>Next deadline</th></tr></thead>
+          <tbody id="b-rows"></tbody>
+        </table>
+        <p id="b-empty" class="acct-fine" hidden>No students yet. Share the code in class; students who join appear here.</p>
+      </div>
+      <p class="acct-fine">Students agree to share this when they join and can leave the batch from their profile at any time.</p>
+    </section>
+
+    <p id="loading" class="acct-loading">Loading…</p>
+  </main>
+  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. Always confirm on the official site.</footer>
+  <script src="/static/auth.js"></script>
+  <script src="/static/institute.js"></script>
+</body>
+</html>

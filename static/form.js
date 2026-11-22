@@ -84,8 +84,8 @@
       : `<p><b>Fee:</b> ${esc(c.fee_note || "Check the fee table on the official site.")}</p>`;
     const d = c.deadline;
     const dl = d
-      ? `<p><b>Apply by ${esc(new Date(d.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</b>${d.time ? " " + esc(d.time) : ""} <span class="acct-pill ${d.days_left <= 7 ? "bad" : "ok"}">${d.days_left === 0 ? "Closes today" : d.days_left + " day" + (d.days_left === 1 ? "" : "s") + " left"}</span>${proofLink(d)}</p>`
-      : `<p class="acct-fine">No open application window found in the notification.</p>`;
+      ? `<p><b>${({ late_fee: "With late fee, apply by", correction: "Corrections close" })[d.kind] || "Apply by"} ${esc(new Date(d.end + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))}</b>${d.time ? " " + esc(d.time) : ""} <span class="acct-pill ${d.days_left <= 7 ? "bad" : "ok"}">${d.days_left === 0 ? "Closes today" : d.days_left + " day" + (d.days_left === 1 ? "" : "s") + " left"}</span>${proofLink(d)}</p>`
+      : `<p class="acct-fine">No open application, late-fee or correction window left in this notification.</p>`;
     box.innerHTML = `<h2>Eligibility, fee and deadline</h2>
       <p><span class="acct-pill ${cls}">${head}</span></p><ul class="pf-reasons">${reasons}</ul>${fee}${dl}
       <p class="acct-fine">Based on your profile and the rules quoted from the official notification. Confirm on the official site.</p>`;

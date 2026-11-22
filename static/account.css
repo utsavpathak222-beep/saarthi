@@ -106,3 +106,25 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
 .pf-reasons li { margin: 6px 0; }
 .pf-reasons li.warn::marker { color: #B45309; }
 .pf-reasons li.ok::marker { color: #15803D; }
+
+/* Institute dashboard */
+.acct-main.acct-wide { max-width: 1080px; }
+.inst-batches { display: grid; gap: 10px; margin: 12px 0 18px; }
+.inst-batch { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; align-items: center; padding: 14px 16px; border: 1px solid #E5E7EB; border-radius: 12px; text-decoration: none; color: inherit; }
+.inst-batch:hover { border-color: #6366F1; background: #F8FAFF; }
+.inst-batch span:nth-child(2) { grid-column: 1; color: #6B7280; font-size: 14px; }
+.inst-batch .acct-pill { grid-row: 1; grid-column: 2; }
+.inst-batch .inst-code { grid-row: 1 / span 2; grid-column: 3; }
+.inst-code { font: 700 16px ui-monospace, Consolas, monospace; letter-spacing: 2px; background: #EEF2FF; color: #312E81; padding: 3px 8px; border-radius: 6px; }
+.inst-new input { flex: 1 1 200px; }
+.inst-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.inst-stat { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.inst-stat b { font: 800 28px "Bricolage Grotesque", sans-serif; color: #312E81; }
+.inst-stat span { color: #4B5563; font-size: 14px; }
+.inst-stat.warn b { color: #B45309; }
+.inst-stat.bad b { color: #B91C1C; }
+.inst-table-wrap { overflow-x: auto; }
+.inst-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.inst-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6B7280; padding: 8px; border-bottom: 2px solid #E5E7EB; }
+.inst-table td { padding: 10px 8px; border-bottom: 1px solid #F1F5F9; vertical-align: top; }
+.join-card { border-color: #6366F1; background: #F8FAFF; }

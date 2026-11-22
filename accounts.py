@@ -363,6 +363,7 @@ async def delete_me(user: dict = Depends(current_user)):
     for batch_id in ((snap.to_dict() or {}).get("batches") or []) if snap.exists else []:
         try:
             db().collection("batches").document(batch_id).collection("members").document(uid).delete()
+            db().collection("batches").document(batch_id).update({"member_count": firestore.Increment(-1)})
         except Exception as e:
             logger.warning(f"membership cleanup failed for {uid}/{batch_id}: {e}")
     _user_doc(uid).delete()

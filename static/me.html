@@ -64,6 +64,14 @@
 
     <!-- Profile -->
     <section id="view-profile" hidden>
+      <div class="acct-card join-card" id="join-card" hidden>
+        <h2>Join <span id="join-inst"></span>'s batch?</h2>
+        <p class="acct-lead"><span id="join-batch"></span>. They will see your name, email, how complete your profile is, whether your photo, signature and marksheet are saved, and your next form deadline. Never your marks, ID digits or document images. You can leave at any time.</p>
+        <div class="acct-row">
+          <button class="btn btn-primary" id="btn-join" type="button">Join batch</button>
+          <button class="btn btn-outline" id="btn-join-no" type="button">Not now</button>
+        </div>
+      </div>
       <div class="acct-card acct-summary">
         <div>
           <p class="acct-kicker">Signed in as <span id="who"></span></p>
@@ -112,6 +120,11 @@
             <li>Reload this page and click Connect extension.</li>
           </ol>
         </details>
+      </div>
+
+      <div class="acct-card" id="inst-card" hidden>
+        <h2>Your institutes</h2>
+        <div id="inst-list" class="acct-stack"></div>
       </div>
 
       <div class="acct-card">

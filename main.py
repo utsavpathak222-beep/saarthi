@@ -26,6 +26,7 @@ from pdf_viewer import render_page_image, render_page_image_with_meta
 from voice_service import handle_voice_session
 import accounts
 import forms
+import institute
 from catalog_service import (
     get_grouped_catalog,
     ingest_catalog_item,
@@ -45,6 +46,7 @@ app = FastAPI(
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.include_router(accounts.router)
 app.include_router(forms.router)
+app.include_router(institute.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

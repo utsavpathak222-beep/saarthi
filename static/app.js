@@ -1434,6 +1434,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2500);
   }
 
+  // All-day Google Calendar range (YYYYMMDD/YYYYMMDD+1) from the tracked app's real deadline.
+  function calDates(app) {
+    const src = String(app.deadline_date || app.deadline_text || "");
+    const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    let d = null;
+    let m = src.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m) d = new Date(+m[1], +m[2] - 1, +m[3]);
+    else if ((m = src.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/)) && months.includes(m[2].toLowerCase())) d = new Date(+m[3], months.indexOf(m[2].toLowerCase()), +m[1]);
+    if (!d || isNaN(d)) return "";
+    const f = (x) => `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, "0")}${String(x.getDate()).padStart(2, "0")}`;
+    const next = new Date(d); next.setDate(d.getDate() + 1);
+    return `${f(d)}/${f(next)}`;
+  }
+
   function parseDeadlineString(rawStr) {
     if (!rawStr || typeof rawStr !== "string") return null;
     const str = rawStr.trim();
@@ -1584,7 +1598,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const statusClass = `status-${(app.status || "Not started").toLowerCase().replace(/\s+/g, "-")}`;
       const statusLabel = t(`status_${(app.status || "not_started").toLowerCase().replace(/\s+/g, "_")}`) || app.status;
       const calUrl = hasDate
-        ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(app.title + " Application Deadline")}&dates=20261122T182000Z/20261122T182000Z&details=${encodeURIComponent("Final deadline for " + app.title + " online application submission")}`
+        ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(app.title + " Application Deadline")}&dates=${calDates(app)}&details=${encodeURIComponent("Final deadline for " + app.title + " online application submission")}`
         : null;
 
       return `

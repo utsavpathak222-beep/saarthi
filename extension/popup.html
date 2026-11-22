@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><span class="logo">S</span><b>SAARTHI Autofill</b></header>
+  <section id="off" hidden>
+    <p>Connect your SAARTHI profile first.</p>
+    <ol>
+      <li>Open SAARTHI and sign in.</li>
+      <li>On <b>My profile</b>, click <b>Connect extension</b>.</li>
+    </ol>
+    <button id="open-site" class="primary">Open SAARTHI</button>
+  </section>
+  <section id="on" hidden>
+    <p class="muted">Connected as <span id="email"></span></p>
+    <ol class="steps">
+      <li>Log in to the official form yourself.</li>
+      <li>Solve the captcha or OTP yourself.</li>
+      <li>Click below on each page of the form.</li>
+    </ol>
+    <button id="fill" class="primary">Fill this page</button>
+    <label class="check"><input type="checkbox" id="docs" checked> Also attach my saved photo and signature</label>
+    <div id="result" hidden></div>
+    <p class="rule">SAARTHI never submits, pays, ticks declarations or touches captcha, OTP and password fields. Review every field before you submit.</p>
+    <button id="disconnect" class="link">Disconnect</button>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -5,8 +5,10 @@ Only the server touches Firestore and Cloud Storage. The browser sends a Firebas
 which is verified here with google-auth (no extra SDK).
 """
 
+import hashlib
 import io
 import json
+import secrets
 import logging
 import time
 from datetime import date, datetime
@@ -27,6 +29,7 @@ router = APIRouter()
 BUCKET_NAME = f"{PROJECT_ID}-docs"
 DOC_TYPES = ("photo", "signature", "marksheet")
 CONSENT_VERSION = "2026-11-22"
+DEVICE_PREFIX = "sdk_"  # long-lived, revocable key for the browser extension
 
 # The canonical vault. Autofill maps any portal's labels onto these keys.
 PROFILE_FIELDS: list[dict[str, Any]] = [
@@ -98,11 +101,22 @@ def verify_token(token: str) -> dict:
     return claims
 
 
+def _key_hash(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
 async def current_user(authorization: Optional[str] = Header(None)) -> dict:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Sign in to use this.")
+    token = authorization.split(" ", 1)[1].strip()
+    if token.startswith(DEVICE_PREFIX):
+        snap = db().collection("device_keys").document(_key_hash(token)).get()
+        if not snap.exists:
+            raise HTTPException(status_code=401, detail="This extension was disconnected. Connect it again from My profile.")
+        d = snap.to_dict()
+        return {"uid": d["uid"], "email": d["email"], "device": True}
     try:
-        claims = verify_token(authorization.split(" ", 1)[1].strip())
+        claims = verify_token(token)
     except Exception as e:
         logger.info(f"Token rejected: {e}")
         raise HTTPException(status_code=401, detail="Your sign-in has expired. Please sign in again.")
@@ -302,6 +316,33 @@ def _delete_docs(uid: str) -> None:
         logger.warning(f"vault cleanup failed for {uid}: {e}")
 
 
+@router.post("/api/me/device-key")
+async def create_device_key(user: dict = Depends(current_user)):
+    """Key for the SAARTHI Autofill extension. Stored only as a hash; revoked with one call."""
+    if user.get("device"):
+        raise HTTPException(status_code=403, detail="Connect from the SAARTHI site.")
+    if not _user_doc(user["uid"]).get().exists:
+        raise HTTPException(status_code=409, detail="Accept the data notice first.")
+    key = DEVICE_PREFIX + secrets.token_urlsafe(32)
+    db().collection("device_keys").document(_key_hash(key)).set(
+        {"uid": user["uid"], "email": user["email"], "created_at": firestore.SERVER_TIMESTAMP})
+    log_event("extension_connected", user["uid"])
+    return {"key": key}
+
+
+def _revoke_device_keys(uid: str) -> int:
+    n = 0
+    for d in db().collection("device_keys").where("uid", "==", uid).stream():
+        d.reference.delete()
+        n += 1
+    return n
+
+
+@router.delete("/api/me/device-keys")
+async def revoke_device_keys(user: dict = Depends(current_user)):
+    return {"revoked": _revoke_device_keys(user["uid"])}
+
+
 @router.get("/api/me/export")
 async def export_me(user: dict = Depends(current_user)):
     snap = _user_doc(user["uid"]).get()
@@ -317,6 +358,7 @@ async def delete_me(user: dict = Depends(current_user)):
     is deleted by the browser (user.delete()) right after this call."""
     uid = user["uid"]
     _delete_docs(uid)
+    _revoke_device_keys(uid)
     snap = _user_doc(uid).get()
     for batch_id in ((snap.to_dict() or {}).get("batches") or []) if snap.exists else []:
         try:

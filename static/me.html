@@ -94,6 +94,26 @@
         <div id="exam-list" class="acct-exams"></div>
       </div>
 
+      <div class="acct-card" id="ext-card">
+        <h2>Autofill on the official site</h2>
+        <p class="acct-lead">The SAARTHI Autofill extension for Chrome fills the official form from this profile. You log in, solve the captcha and submit yourself.</p>
+        <div class="acct-row">
+          <button class="btn btn-primary" id="btn-ext-connect" type="button">Connect extension</button>
+          <button class="btn btn-outline" id="btn-ext-revoke" type="button">Disconnect all</button>
+          <a class="acct-link" href="/demo-portal" target="_blank" rel="noopener">Try it on the sample form</a>
+        </div>
+        <p id="ext-msg" class="acct-fine"></p>
+        <details class="acct-fine">
+          <summary>Install the extension (Chrome, 1 minute)</summary>
+          <ol>
+            <li><a href="/static/saarthi-autofill.zip" download>Download the extension</a> and unzip it.</li>
+            <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
+            <li>Click Load unpacked and pick the <code>saarthi-autofill</code> folder.</li>
+            <li>Reload this page and click Connect extension.</li>
+          </ol>
+        </details>
+      </div>
+
       <div class="acct-card">
         <h2>Your data</h2>
         <div class="acct-row">

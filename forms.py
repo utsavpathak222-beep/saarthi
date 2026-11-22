@@ -276,8 +276,19 @@ async def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(option
 # ---------- Autofill mapping ----------
 
 SENSITIVE = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bcvv\b|card.?(no|number)|expiry|\bupi\b|"
-                       r"net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer)|aadhaar.?(no|number)",
-                       re.I)
+                       r"net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer)|aadhaar.?(no|number)|"
+                       r"declar|i agree|undertak|hereby|i accept|terms", re.I)
+
+
+_CONTACT = re.compile(r"mobile|phone|e-?mail", re.I)
+
+
+def _is_sensitive(f) -> bool:
+    text = " ".join([f.label, f.name, f.placeholder])
+    if not SENSITIVE.search(text):
+        return False
+    # "Mobile No. (OTP will be sent)" is the mobile field, not the OTP box.
+    return not (_CONTACT.search(f.label) and not re.search(r"captcha|password|enter (the )?otp", text, re.I))
 
 
 class PageField(BaseModel):
@@ -348,8 +359,8 @@ async def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
     profile = (us.to_dict() or {}).get("profile", {}) if us.exists else {}
     if not profile:
         raise HTTPException(status_code=409, detail="Fill your SAARTHI profile first.")
-    fields = [f for f in req.fields[:120] if not SENSITIVE.search(" ".join([f.label, f.name, f.placeholder]))
-              and f.type not in ("password", "file", "submit", "button", "hidden")]
+    fields = [f for f in req.fields[:120] if not _is_sensitive(f)
+              and f.type not in ("password", "file", "submit", "button", "hidden", "checkbox", "reset", "image")]
     skipped = len(req.fields) - len(fields)
     if not fields:
         return {"fills": [], "skipped": skipped}
@@ -361,11 +372,17 @@ async def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
               f"or you are unsure. Never map a field to a key with a different meaning (father's name is not the "
               f"candidate's name).\nProfile keys:\n{keys}\n\nPage fields:\n{page}")
     t0 = time.time()
-    resp = client().models.generate_content(
-        model=MAP_MODEL, contents=[prompt],
-        config=types.GenerateContentConfig(temperature=0, response_mime_type="application/json",
-                                           response_schema=MAP_SCHEMA,
-                                           thinking_config=types.ThinkingConfig(thinking_level="LOW")))
+    cfg = types.GenerateContentConfig(temperature=0, response_mime_type="application/json", response_schema=MAP_SCHEMA,
+                                      thinking_config=types.ThinkingConfig(thinking_level="LOW"))
+    resp = None
+    for attempt in range(2):  # one retry for transient network resets
+        try:
+            resp = client().models.generate_content(model=MAP_MODEL, contents=[prompt], config=cfg)
+            break
+        except Exception as e:
+            logger.warning(f"autofill map attempt {attempt + 1} failed: {e}")
+    if resp is None:
+        raise HTTPException(status_code=503, detail="Could not reach the matching service. Try again in a moment.")
     _usage("autofill_map", req.exam_id or "", resp, time.time() - t0, MAP_MODEL)
     by_index = {f.index: f for f in fields}
     fills = []

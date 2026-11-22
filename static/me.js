@@ -253,6 +253,28 @@
     if (others.length) list.insertAdjacentHTML("beforeend", `<p class="acct-fine">Rules checks are ready for ${others.length} more exams on the home page. Their form fields are being mapped.</p>`);
   }
 
+  // ---- Extension ----
+  function extMsg(t, ok = true) { const el = $("ext-msg"); el.textContent = t; el.className = ok ? "acct-fine acct-ok" : "acct-fine acct-err"; }
+  function hasExtension() { return document.documentElement.dataset.saarthiExt === "1"; }
+  $("btn-ext-connect").addEventListener("click", async () => {
+    if (!hasExtension()) { extMsg("Install the SAARTHI Autofill extension in Chrome first, then reload this page.", false); return; }
+    try {
+      const { key } = await SA.api("/api/me/device-key", { method: "POST" });
+      const done = new Promise((res) => {
+        const on = (e) => { if (e.source === window && e.data && e.data.source === "saarthi-ext" && e.data.type === "connected") { window.removeEventListener("message", on); res(true); } };
+        window.addEventListener("message", on);
+        setTimeout(() => res(false), 3000);
+      });
+      window.postMessage({ source: "saarthi-page", type: "connect", key, email: me.email }, location.origin);
+      extMsg((await done) ? "Extension connected. Open an exam form and click the SAARTHI icon." : "The extension did not answer. Reload this page and try again.", true);
+    } catch (err) { extMsg(err.message, false); }
+  });
+  $("btn-ext-revoke").addEventListener("click", async () => {
+    const r = await SA.api("/api/me/device-keys", { method: "DELETE" });
+    window.postMessage({ source: "saarthi-page", type: "disconnect" }, location.origin);
+    extMsg(`Disconnected ${r.revoked} extension${r.revoked === 1 ? "" : "s"}.`);
+  });
+
   // ---- Data rights ----
   $("btn-export").addEventListener("click", async () => {
     const res = await SA.api("/api/me/export");

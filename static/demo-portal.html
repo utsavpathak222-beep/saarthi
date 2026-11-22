@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sample application form (demo)</title>
+  <style>
+    body { margin: 0; font: 15px/1.45 Arial, Helvetica, sans-serif; background: #ECEFF1; color: #222; }
+    .demo-flag { background: #B71C1C; color: #fff; text-align: center; padding: 8px 12px; font-weight: 700; font-size: 14px; }
+    header { background: #37474F; color: #fff; padding: 14px 20px; }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #CFD8DC; }
+    main { max-width: 860px; margin: 18px auto; background: #fff; border: 1px solid #B0BEC5; padding: 18px 22px 24px; }
+    .steps { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .steps span { padding: 6px 12px; background: #ECEFF1; border: 1px solid #B0BEC5; font-size: 13px; }
+    .steps span.cur { background: #37474F; color: #fff; }
+    h2 { font-size: 16px; background: #CFD8DC; padding: 6px 10px; margin: 18px 0 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    td { padding: 7px 8px; border-bottom: 1px solid #ECEFF1; vertical-align: middle; }
+    td:first-child { width: 42%; font-weight: 700; font-size: 14px; }
+    input[type=text], input[type=email], input[type=tel], select { width: 100%; max-width: 360px; padding: 6px 8px; border: 1px solid #90A4AE; font: inherit; box-sizing: border-box; }
+    .req { color: #C62828; }
+    .note { font-size: 12px; color: #607D8B; font-weight: 400; display: block; }
+    .nav { display: flex; justify-content: space-between; margin-top: 18px; gap: 10px; }
+    button { padding: 8px 18px; font: inherit; font-weight: 700; border: 1px solid #37474F; background: #fff; cursor: pointer; }
+    button.go { background: #37474F; color: #fff; }
+    .captcha { display: inline-block; font: italic 700 20px Georgia, serif; letter-spacing: 4px; background: repeating-linear-gradient(45deg, #eee, #eee 4px, #ddd 4px, #ddd 8px); padding: 4px 12px; margin-right: 8px; user-select: none; }
+    .done { background: #FFF8E1; border: 1px solid #FFB300; padding: 12px; margin-top: 14px; display: none; }
+    @media (max-width: 600px) { td { display: block; width: auto !important; border: 0; padding: 4px 0; } tr { display: block; border-bottom: 1px solid #ECEFF1; padding: 6px 0; } }
+  </style>
+</head>
+<body>
+  <div class="demo-flag">SAMPLE APPLICATION FORM FOR DEMONSTRATION ONLY. Not a real exam. Nothing you enter is sent anywhere.</div>
+  <header>
+    <h1>Sample Entrance Examination 2027: Online Application</h1>
+    <p>A generic form built to show SAARTHI Autofill. Labels are worded differently from the SAARTHI profile on purpose.</p>
+  </header>
+  <main>
+    <div class="steps"><span data-s="1" class="cur">1. Registration</span><span data-s="2">2. Address and Qualification</span><span data-s="3">3. Uploads and Declaration</span></div>
+    <form id="app" autocomplete="off" onsubmit="return false">
+      <section data-step="1">
+        <h2>Candidate Particulars</h2>
+        <table>
+          <tr><td>Name of the Applicant <span class="req">*</span><span class="note">As per Matriculation certificate</span></td><td><input type="text" name="appl_nm"></td></tr>
+          <tr><td>Father's / Guardian's Name <span class="req">*</span></td><td><input type="text" name="f_nm"></td></tr>
+          <tr><td>Mother's Name <span class="req">*</span></td><td><input type="text" name="m_nm"></td></tr>
+          <tr><td>D.O.B. (DD/MM/YYYY) <span class="req">*</span></td><td><input type="text" name="dob_txt" placeholder="DD/MM/YYYY"></td></tr>
+          <tr><td>Sex <span class="req">*</span></td><td>
+            <label><input type="radio" name="sx" value="M"> Male</label>
+            <label><input type="radio" name="sx" value="F"> Female</label>
+            <label><input type="radio" name="sx" value="T"> Third Gender</label></td></tr>
+          <tr><td>Social Category <span class="req">*</span></td><td><select name="cat"><option value="">--Select--</option><option value="1">UR</option><option value="2">EWS</option><option value="3">OBC (Non-Creamy Layer)</option><option value="4">SC</option><option value="5">ST</option></select></td></tr>
+          <tr><td>Whether Divyang (PwBD) <span class="req">*</span></td><td><select name="pwbd"><option value="">--Select--</option><option>Yes</option><option>No</option></select></td></tr>
+          <tr><td>Nationality <span class="req">*</span></td><td><select name="nat"><option value="">--Select--</option><option>INDIAN</option><option>OTHERS</option></select></td></tr>
+          <tr><td>E-mail ID <span class="req">*</span></td><td><input type="email" name="eml"></td></tr>
+          <tr><td>Mobile No. <span class="req">*</span><span class="note">OTP will be sent</span></td><td><input type="tel" name="mob"></td></tr>
+          <tr><td>Enter OTP</td><td><input type="text" name="otp_code"></td></tr>
+          <tr><td>Security Pin <span class="req">*</span></td><td><span class="captcha" aria-label="captcha image">7KQ2P</span><input type="text" name="sec_pin" style="max-width:140px" placeholder="Enter the captcha"></td></tr>
+          <tr><td>Create Password <span class="req">*</span></td><td><input type="password" name="pwd1"></td></tr>
+        </table>
+      </section>
+      <section data-step="2" hidden>
+        <h2>Correspondence Address</h2>
+        <table>
+          <tr><td>House / Flat / Building <span class="req">*</span></td><td><input type="text" name="addr1"></td></tr>
+          <tr><td>Street / Area / Locality</td><td><input type="text" name="addr2"></td></tr>
+          <tr><td>City / Village <span class="req">*</span></td><td><input type="text" name="cty"></td></tr>
+          <tr><td>District <span class="req">*</span></td><td><input type="text" name="dst"></td></tr>
+          <tr><td>State / UT <span class="req">*</span></td><td><select name="st"><option value="">--Select--</option><option>DELHI</option><option>GUJARAT</option><option>KARNATAKA</option><option>MAHARASHTRA</option><option>UTTAR PRADESH</option><option>WEST BENGAL</option></select></td></tr>
+          <tr><td>Pin Code <span class="req">*</span></td><td><input type="text" name="pin" maxlength="6"></td></tr>
+        </table>
+        <h2>Educational Qualification</h2>
+        <table>
+          <tr><td>Class X Board <span class="req">*</span></td><td><input type="text" name="x_brd"></td></tr>
+          <tr><td>Class X Year of Passing <span class="req">*</span></td><td><input type="text" name="x_yr"></td></tr>
+          <tr><td>Class X Roll No. <span class="req">*</span></td><td><input type="text" name="x_roll"></td></tr>
+          <tr><td>Class XII Status <span class="req">*</span></td><td><select name="xii_st"><option value="">--Select--</option><option>Passed</option><option>Appearing in 2027</option></select></td></tr>
+          <tr><td>Class XII Board <span class="req">*</span></td><td><input type="text" name="xii_brd"></td></tr>
+          <tr><td>Medium of Question Paper <span class="req">*</span></td><td><select name="med"><option value="">--Select--</option><option>English</option><option>Hindi</option><option>Gujarati</option><option>Marathi</option></select></td></tr>
+          <tr><td>Preferred Exam City (1st) <span class="req">*</span></td><td><input type="text" name="city_a"></td></tr>
+          <tr><td>Preferred Exam City (2nd)</td><td><input type="text" name="city_b"></td></tr>
+        </table>
+      </section>
+      <section data-step="3" hidden>
+        <h2>Upload Documents</h2>
+        <table>
+          <tr><td>Recent Photograph <span class="note">JPG, 10 to 200 KB</span></td><td><input type="file" name="up_photo" accept="image/jpeg,image/jpg,image/png"></td></tr>
+          <tr><td>Signature of Candidate <span class="note">JPG, 4 to 30 KB</span></td><td><input type="file" name="up_sign" accept="image/jpeg,image/jpg,image/png"></td></tr>
+          <tr><td>Caste / Category Certificate</td><td><input type="file" name="up_cat" accept="application/pdf"></td></tr>
+        </table>
+        <h2>Fee Payment</h2>
+        <table>
+          <tr><td>UPI ID</td><td><input type="text" name="upi_vpa"></td></tr>
+        </table>
+        <h2>Declaration</h2>
+        <p><label><input type="checkbox" name="decl"> I hereby declare that all the information given by me is true and correct.</label></p>
+      </section>
+      <div class="nav">
+        <button type="button" id="prev" hidden>Previous</button>
+        <button type="button" class="go" id="next">Save and Next</button>
+        <button type="button" class="go" id="submit" hidden>Final Submit</button>
+      </div>
+      <div class="done" id="done">Demo only: nothing was submitted or sent. On a real portal, this is the button only you press.</div>
+    </form>
+  </main>
+  <script>
+    let step = 1;
+    const go = (n) => {
+      step = n;
+      document.querySelectorAll("[data-step]").forEach((s) => (s.hidden = +s.dataset.step !== n));
+      document.querySelectorAll(".steps span").forEach((s) => s.classList.toggle("cur", +s.dataset.s === n));
+      document.getElementById("prev").hidden = n === 1;
+      document.getElementById("next").hidden = n === 3;
+      document.getElementById("submit").hidden = n !== 3;
+      window.scrollTo(0, 0);
+    };
+    document.getElementById("next").onclick = () => go(step + 1);
+    document.getElementById("prev").onclick = () => go(step - 1);
+    document.getElementById("submit").onclick = () => (document.getElementById("done").style.display = "block");
+  </script>
+</body>
+</html>

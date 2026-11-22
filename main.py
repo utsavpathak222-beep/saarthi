@@ -554,6 +554,9 @@ async def health_check():
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
+    ext_dir = os.path.join(os.path.dirname(__file__), "extension")
+    if os.path.isdir(ext_dir):
+        app.mount("/extension", StaticFiles(directory=ext_dir), name="extension")
 
     @app.get("/")
     async def serve_index():

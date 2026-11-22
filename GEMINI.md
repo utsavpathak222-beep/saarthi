@@ -36,7 +36,10 @@ Every answer cites the document, page and a verbatim quote.
 
 ## Rules for the agent
 - Small steps. After each step, run the app locally, test it in the browser, and show me before moving on.
-- One service. No auth system, no ADK, no LangChain, no React. Plain HTML and vanilla JS in `static/`, mobile-first, large text.
+- One service. No ADK, no LangChain, no React. Plain HTML and vanilla JS in `static/`, mobile-first, large text.
+- **Accounts (since Nov 2026):** Firebase Auth (email link + Google). The server verifies ID tokens in `accounts.current_user`; the browser never touches Firestore. Guest checks on the home page still work without sign-in. Photos and signatures are stored only on opt-in (`vault/{uid}/`), and delete is one tap. Never store Aadhaar images or full ID numbers (last 4 digits only).
+- **Autofill extension (`extension/`):** fills fields from the profile using revocable `sdk_` device keys. It never clicks submit or pay and never touches captcha, OTP, password, payment or declaration fields.
+- **Institutes (`institute.py`):** batches with join codes. Students confirm what is shared before joining; institutes see readiness only, never marks, ID digits or document images.
 - Never hardcode exam facts in code or UI. Every fact comes from a rules JSON or a PDF, with page and quote.
 - Hard checks (file size, format, date comparisons) are done in code. The model judges only visual and language tasks.
 - Never store uploaded images. Never ask for an Aadhaar image.

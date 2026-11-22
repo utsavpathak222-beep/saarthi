@@ -509,7 +509,7 @@ async def page_image_endpoint(
         raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/ask", dependencies=[Depends(limit("ask", 30, 300))])
+@app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120))])
 async def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
     """
     Answers student questions using the rules JSON and/or official PDFs.
@@ -629,7 +629,8 @@ if os.path.exists(static_dir):
         return handler
 
     for _route, _file in (("/me", "me.html"), ("/form", "form.html"),
-                          ("/demo-portal", "demo-portal.html"), ("/institute", "institute.html")):
+                          ("/demo-portal", "demo-portal.html"), ("/institute", "institute.html"),
+                          ("/privacy", "privacy.html")):
         app.add_api_route(_route, _page(_file), methods=["GET"], include_in_schema=False)
 
     @app.get("/stats")

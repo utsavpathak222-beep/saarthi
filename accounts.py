@@ -78,6 +78,7 @@ PROFILE_FIELDS: list[dict[str, Any]] = [
     # Identity (never the full number, never an image)
     {"key": "id_type", "label": "Photo ID type", "group": "identity", "options": ["Aadhaar", "PAN", "Passport", "Voter ID", "Driving licence"]},
     {"key": "id_last4", "label": "Photo ID, last 4 digits only", "group": "identity"},
+    {"key": "apaar_id", "label": "APAAR / ABC ID (if you have one)", "group": "identity"},
     # Exam preferences
     {"key": "exam_city_1", "label": "Exam city, choice 1", "group": "preferences"},
     {"key": "exam_city_2", "label": "Exam city, choice 2", "group": "preferences"},

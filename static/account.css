@@ -138,3 +138,7 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
   .acct-nav { gap: 12px; }
 }
 .acct-main { width: 100%; box-sizing: border-box; min-width: 0; }
+
+.acct-legal h2 { font-size: 17px; margin: 22px 0 8px; }
+.acct-legal p { line-height: 1.6; color: #374151; }
+.acct-foot a { color: inherit; }

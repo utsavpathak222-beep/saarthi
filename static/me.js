@@ -184,6 +184,30 @@
     setMeter(me.completion || 0);
     renderDocs();
     renderExams();
+    renderForYou();
+  }
+
+  // ---- Exams and jobs for you (from the education answers in the profile) ----
+  let guideCatalog = null;
+  async function renderForYou() {
+    const G = window.SaarthiGuide, box = $("foryou-list");
+    if (!G || !box) return;
+    const profile = me.profile || {};
+    G.remember(profile);
+    try {
+      if (!guideCatalog) {
+        await G.load();
+        const r = await fetch("/api/catalog");
+        guideCatalog = await r.json();
+        $("foryou-title").textContent = G.tr("gd_title");
+        $("foryou-sub").textContent = G.tr("gd_sub");
+      }
+    } catch (e) { box.innerHTML = '<p class="acct-fine">Could not load suggestions. Reload the page.</p>'; return; }
+    if (!G.levelOf(profile)) {
+      box.innerHTML = `<p class="acct-fine">${G.esc(G.tr("gd_empty"))} <a href="#pf-highest_qualification">${G.esc(G.tr("gd_q_level"))}</a></p>`;
+      return;
+    }
+    box.innerHTML = G.renderList(G.recommend(guideCatalog, profile), guideCatalog, (e) => "/?exam=" + encodeURIComponent(e.id));
   }
 
   function setMeter(p) {
@@ -203,6 +227,7 @@
       setMeter(me.completion || 0);
       flash($("save-msg"), "Saved. " + (me.completion || 0) + "% complete.");
       renderExams();
+      renderForYou();
     } catch (err) {
       flash($("save-msg"), err.message, false);
     } finally {

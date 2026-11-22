@@ -342,10 +342,13 @@ document.addEventListener("DOMContentLoaded", () => {
       suffix_correction_window: "(CORRECTION WINDOW)",
       suffix_next_soon: "(NEXT WINDOW SOON)",
       // Voice Assistant
-      voice_btn_label: "Ask in Hindi by voice",
-      voice_stop_label: "Stop Voice",
-      voice_listening: "सुन रहा हूँ…",
-      voice_preparing: "जवाब तैयार हो रहा है…",
+      voice_btn_label: "Ask by voice",
+      voice_you: "You:",
+      voice_saarthi: "SAARTHI:",
+      voice_hint: "Speak in your language",
+      voice_stop_label: "Stop voice",
+      voice_listening: "Listening…",
+      voice_preparing: "Preparing your answer…",
       voice_fallback: "Voice is unavailable right now, please type your question",
       // Verdict labels
       verdict_pass: "PASS",
@@ -368,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mascot_greet_named: "Hi {name}! Tap \"See it work\" to watch me check a sample form, or pick your exam below.",
       hero_btn_sample: "Try with a sample student (JEE Main 2027)",
       hero_btn_catalog: "Check my own form",
-      hero_btn_voice: "Ask in Hindi by voice",
+      hero_btn_voice: "Ask by voice",
       hero_live_line: "JEE Main 2027 applications close in {time} ({date} IST)",
       hero_live_late: "JEE Main 2027 late-fee window closes in {time} ({date} IST)",
       hero_tag_text: "For students applying to exams and government jobs · Free",
@@ -673,11 +676,14 @@ document.addEventListener("DOMContentLoaded", () => {
       suffix_correction_window: "(सुधार विंडो)",
       suffix_next_soon: "(शीघ्र ही अगला विंडो)",
       // Voice Assistant
-      voice_btn_label: "हिंदी में पूछें",
+      voice_btn_label: "बोलकर पूछें",
+      voice_you: "आप:",
+      voice_saarthi: "सारथी:",
+      voice_hint: "अपनी भाषा में बोलें",
       voice_stop_label: "आवाज़ रोकें",
       voice_listening: "सुन रहा हूँ…",
       voice_preparing: "जवाब तैयार हो रहा है…",
-      voice_fallback: "Voice is unavailable right now, please type your question",
+      voice_fallback: "अभी आवाज़ उपलब्ध नहीं है, कृपया अपना सवाल लिखें",
       // Verdict labels
       verdict_pass: "उत्तीर्ण",
       verdict_fail: "सुधार आवश्यक",
@@ -699,7 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mascot_greet_named: "नमस्ते {name}! नमूना फ़ॉर्म की जाँच देखने के लिए ऊपर वाला बटन दबाएँ, या नीचे अपनी परीक्षा चुनें।",
       hero_btn_sample: "नमूना छात्र के साथ आज़माएँ (JEE Main 2027)",
       hero_btn_catalog: "अपना फ़ॉर्म जांचें",
-      hero_btn_voice: "हिंदी में बोलकर पूछें",
+      hero_btn_voice: "बोलकर पूछें",
       hero_live_line: "JEE Main 2027 के आवेदन {time} में बंद होंगे ({date} IST)",
       hero_live_late: "JEE Main 2027 लेट फीस विंडो {time} में बंद होगी ({date} IST)",
       hero_tag_text: "परीक्षा और सरकारी नौकरी के आवेदकों के लिए · मुफ़्त",
@@ -1059,6 +1065,8 @@ document.addEventListener("DOMContentLoaded", () => {
       "i18n-ingest-desc": "ingest_desc",
       "i18n-btn-start-ingest": "btn_start_ingest",
       "voice-btn-label": "voice_btn_label",
+      "voice-you-badge": "voice_you",
+      "voice-saarthi-badge": "voice_saarthi",
       "i18n-footer-disclaimer": "footer_disclaimer",
       "i18n-footer-stack": "footer_stack",
       // Hero Landing
@@ -1196,6 +1204,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     applyLanguage(code);
+    if (window.SaarthiGuide && catalogData && (catalogData.exams || []).length) {
+      await window.SaarthiGuide.load(code);
+      renderCatalogCards();
+      renderGuidePanel();
+    }
   }
 
   function buildLangMenu() {
@@ -1954,6 +1967,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    renderAlsoConsider(examId);
     loadReadinessCard();
     updateDrawerChips();
 
@@ -3696,6 +3710,88 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================================
   // CATALOG RETRIEVAL & RENDERING
   // ========================================================
+
+  // Scroll to one catalog card; clears the search and tab filter first if the card is hidden.
+  function gotoCatalogCard(id) {
+    let card = catalogCardsContainer && catalogCardsContainer.querySelector(`.catalog-item-card[data-id="${CSS.escape(id)}"]`);
+    if (!card) {
+      currentSearchQuery = "";
+      if (catalogSearchInput) catalogSearchInput.value = "";
+      currentCatalogFilter = "all";
+      document.querySelectorAll(".catalog-tab-btn").forEach(b => {
+        const on = b.getAttribute("data-filter") === "all";
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderCatalogCards();
+      card = catalogCardsContainer.querySelector(`.catalog-item-card[data-id="${CSS.escape(id)}"]`);
+    }
+    if (!card) return;
+    expandCatalogView();
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.remove("catalog-flash");
+    void card.offsetWidth;
+    card.classList.add("catalog-flash");
+  }
+
+  function openCatalogEntry(id) {
+    const entry = (catalogData.exams || []).concat(catalogData.jobs || []).find(x => x.id === id);
+    if (entry && entry.badge === "ready") openExamChecklistView(id);
+    else gotoCatalogCard(id);
+  }
+
+  // "Find exams and jobs for me": four questions, answers kept on this device (and filled from the profile).
+  function renderGuidePanel() {
+    const G = window.SaarthiGuide;
+    const box = document.getElementById("guide-panel");
+    if (!G || !box) return;
+    const answers = G.recall();
+    const open = box.dataset.open === "1";
+    box.innerHTML = `
+      <button type="button" class="guide-toggle" id="guide-toggle" aria-expanded="${open}">${G.esc(G.tr(open ? "gd_hide" : "gd_btn"))}</button>
+      <div class="guide-body" ${open ? "" : "hidden"}>
+        <div class="guide-qs">${G.questionsHtml(answers, "gq-")}</div>
+        <div class="guide-actions"><button type="button" class="btn btn-primary" id="guide-show">${G.esc(G.tr("gd_show"))}</button>
+          <a class="guide-fine" href="/me">${G.esc(G.tr("gd_saved_tip"))}</a></div>
+        <div id="guide-results" aria-live="polite"></div>
+      </div>`;
+    const show = () => {
+      const p = G.readQuestions("gq-");
+      G.remember(p);
+      const out = document.getElementById("guide-results");
+      if (!G.levelOf(p)) { out.innerHTML = `<p class="gd-none">${G.esc(G.tr("gd_empty"))}</p>`; return; }
+      out.innerHTML = `<p class="gd-sub">${G.esc(G.tr("gd_sub"))}</p>` + G.renderList(G.recommend(catalogData, p), catalogData, e => `/?exam=${encodeURIComponent(e.id)}`);
+      out.querySelectorAll("a.gd-name").forEach(a => a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        openCatalogEntry(new URL(a.href).searchParams.get("exam"));
+      }));
+    };
+    document.getElementById("guide-toggle").addEventListener("click", () => {
+      box.dataset.open = open ? "0" : "1";
+      renderGuidePanel();
+      if (!open && G.levelOf(G.recall())) show();
+    });
+    document.getElementById("guide-show").addEventListener("click", show);
+    if (open && G.levelOf(answers)) show();
+  }
+
+  function renderAlsoConsider(examId) {
+    const G = window.SaarthiGuide;
+    const box = document.getElementById("collapsed-also");
+    if (!G || !box) return;
+    const sims = G.similar(catalogData, examId, 4);
+    box.innerHTML = sims.length ? `<span>${G.esc(G.tr("gd_also"))}:</span> ${sims.map(x => `<button type="button" class="catalog-sim-link" data-goto="${G.esc(x.id)}">${G.esc(x.name)}</button>`).join("")}` : "";
+    box.querySelectorAll(".catalog-sim-link").forEach(b => b.addEventListener("click", () => openCatalogEntry(b.getAttribute("data-goto"))));
+  }
+
+  let deepLinkDone = false;
+  function handleDeepLink() {
+    if (deepLinkDone) return;
+    deepLinkDone = true;
+    const id = new URLSearchParams(location.search).get("exam");
+    if (id && /^[a-z0-9_]{3,60}$/.test(id)) setTimeout(() => openCatalogEntry(id), 300);
+  }
+
   async function fetchCatalog() {
     try {
       if (catalogCardsContainer) {
@@ -3711,8 +3807,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!res.ok) throw new Error("Failed to load catalog");
       catalogData = await res.json();
 
+      if (window.SaarthiGuide) await window.SaarthiGuide.load(currentLang);
       updateCatalogCounts();
       renderCatalogCards();
+      renderGuidePanel();
+      handleDeepLink();
 
       const readyExams = (catalogData.exams || []).concat(catalogData.jobs || []).filter(e => e.badge === "ready");
       populateExamSelect(readyExams);
@@ -3821,7 +3920,14 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     items = items.map((it, i) => ({ it, i })).sort((a, b) => (rank(a.it) - rank(b.it)) || (a.i - b.i)).map(x => x.it);
 
-    catalogCardsContainer.innerHTML = items.map(item => {
+    const G = window.SaarthiGuide;
+    const simHtml = (item) => {
+      if (!G) return "";
+      const sims = G.similar(catalogData, item.id, 3);
+      if (!sims.length) return "";
+      return `<div class="catalog-similar"><span>${escapeHtml(G.tr("gd_similar"))}</span> ${sims.map(x => `<button type="button" class="catalog-sim-link" data-goto="${escapeHtml(x.id)}">${escapeHtml(x.name)}</button>`).join("")}</div>`;
+    };
+    const cardHtml = (item) => {
       const isSelected = item.id === currentSelectedId;
       const bType = item.badge || "none";
       const win = winOf(item);
@@ -3880,6 +3986,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ${winChip}
             <div class="catalog-item-cycle">Cycle: ${escapeHtml(item.cycle || '2026-27')}</div>
             ${item.apply_window ? `<div class="catalog-item-cycle">Window: ${escapeHtml(item.apply_window)}</div>` : ''}
+            ${simHtml(item)}
           </div>
           <div class="catalog-card-actions">
             ${actionHtml}
@@ -3889,7 +3996,15 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
       `;
-    }).join("");
+    };
+    // Grouped by category (engineering, banking, ...) so students can scan a field at a glance.
+    catalogCardsContainer.innerHTML = G
+      ? G.grouped(items, catalogData).map(sec => `<h3 class="catalog-group-title">${escapeHtml(sec.label)} <small>${sec.items.length}</small></h3>${sec.items.map(cardHtml).join("")}`).join("")
+      : items.map(cardHtml).join("");
+
+    catalogCardsContainer.querySelectorAll(".catalog-sim-link").forEach(btn => {
+      btn.addEventListener("click", (e) => { e.stopPropagation(); gotoCatalogCard(btn.getAttribute("data-goto")); });
+    });
 
     catalogCardsContainer.querySelectorAll(".btn-select-catalog-exam").forEach(btn => {
       btn.addEventListener("click", (e) => {
@@ -5362,7 +5477,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
       const host = window.location.host;
-      const wsUrl = `${proto}//${host}/ws/voice?exam_id=${encodeURIComponent(examId)}`;
+      const wsUrl = `${proto}//${host}/ws/voice?exam_id=${encodeURIComponent(examId)}&lang=${encodeURIComponent(currentLang || "hi")}`;
 
       voiceWs = new WebSocket(wsUrl);
       voiceWs.binaryType = "arraybuffer";

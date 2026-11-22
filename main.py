@@ -30,7 +30,7 @@ from answer import ask_exam
 from status import build_status_summary
 from checker import check_photo_or_signature, check_marksheet, prewarm_samples, fix_document
 from pdf_viewer import render_page_image, render_page_image_with_meta
-from voice_service import handle_voice_session
+from voice_service import handle_voice_session, VOICE_LANGS
 import accounts
 from accounts import admin_user
 import forms
@@ -598,7 +598,9 @@ async def websocket_voice_endpoint(websocket: WebSocket, exam_id: Optional[str] 
         return
     try:
         # Hard cap per session: a voice call costs money every second it stays open.
-        await asyncio.wait_for(handle_voice_session(websocket=websocket, exam_id=target_exam), VOICE_MAX_SECONDS)
+        lang = websocket.query_params.get("lang", "hi")
+        lang = lang if lang in VOICE_LANGS else "hi"
+        await asyncio.wait_for(handle_voice_session(websocket=websocket, exam_id=target_exam, lang=lang), VOICE_MAX_SECONDS)
     except asyncio.TimeoutError:
         try:
             await websocket.close(code=1000, reason="Session time limit reached")

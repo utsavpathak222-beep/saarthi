@@ -69,6 +69,21 @@ def get_ready_exam_ids(db: Optional[firestore.Client] = None, force_refresh: boo
     return ids
 
 
+_META_PATH = os.path.join(os.path.dirname(__file__), "config", "catalog_meta.json")
+_META_CACHE: dict = {}
+
+
+def get_catalog_meta() -> dict:
+    """Groups, usual minimum qualification and similar options (config/catalog_meta.json). Guidance only."""
+    if not _META_CACHE:
+        try:
+            with open(_META_PATH, encoding="utf-8") as fh:
+                _META_CACHE.update(json.load(fh))
+        except Exception as e:  # the catalog still works without it
+            logger.warning(f"catalog_meta.json not loaded: {e}")
+    return _META_CACHE
+
+
 def get_catalog_entries(db: Optional[firestore.Client] = None) -> list[dict]:
     """
     Returns all catalog entries with live computed badges:
@@ -104,6 +119,9 @@ def get_catalog_entries(db: Optional[firestore.Client] = None) -> list[dict]:
                 item["badge"] = "none"
                 item["badge_label"] = "Not released"
 
+        meta = get_catalog_meta().get("items", {}).get(eid)
+        if meta:
+            item["guide"] = meta
         entries.append(item)
 
     # Sort: ready first, then auto, then manual_upload, then none; then by name
@@ -130,6 +148,8 @@ def get_grouped_catalog(db: Optional[firestore.Client] = None) -> dict:
         "jobs": jobs_group,
         "total": len(entries),
         "ready_count": sum(1 for e in entries if e.get("badge") == "ready"),
+        "groups": get_catalog_meta().get("groups", {}),
+        "group_order": get_catalog_meta().get("order", []),
     }
 
 

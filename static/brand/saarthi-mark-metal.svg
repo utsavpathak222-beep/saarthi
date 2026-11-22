@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-label="SAARTHI">
+<defs>
+ <linearGradient id="sm-tile" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#2E2585"/><stop offset=".5" stop-color="#141142"/><stop offset="1" stop-color="#08081E"/></linearGradient>
+ <linearGradient id="sm-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9C0FF" stop-opacity=".75"/><stop offset=".45" stop-color="#6D5BFF" stop-opacity=".18"/><stop offset="1" stop-color="#6D5BFF" stop-opacity=".04"/></linearGradient>
+ <radialGradient id="sm-glow" cx=".5" cy=".46" r=".55"><stop offset="0" stop-color="#FFB547" stop-opacity=".28"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>
+ <linearGradient id="sm-gold" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#F7DE9A"/><stop offset=".35" stop-color="#D9A441"/><stop offset=".55" stop-color="#B9802A"/><stop offset=".78" stop-color="#E2B55A"/><stop offset="1" stop-color="#7A4A12"/></linearGradient>
+ <linearGradient id="sm-tireG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E5A3C"/><stop offset=".5" stop-color="#3A2C1B"/><stop offset="1" stop-color="#1C140B"/></linearGradient>
+ <linearGradient id="sm-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5A3508"/><stop offset="1" stop-color="#2A1704"/></linearGradient>
+ <radialGradient id="sm-gem" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#F1EEFF"/><stop offset=".22" stop-color="#A193FF"/><stop offset=".62" stop-color="#3C2DC2"/><stop offset="1" stop-color="#120C55"/></radialGradient>
+ <radialGradient id="sm-bead" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFF8E0"/><stop offset=".5" stop-color="#E7B95C"/><stop offset="1" stop-color="#7A4A12"/></radialGradient>
+ <radialGradient id="sm-floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <filter id="sm-metal" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="bump"/>
+  <feDiffuseLighting in="bump" surfaceScale="3.2" diffuseConstant="1.05" lighting-color="#ffffff" result="dif"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+  <feSpecularLighting in="bump" surfaceScale="3.2" specularConstant="1.25" specularExponent="22" lighting-color="#FFF3D1" result="spec"><fePointLight x="26" y="10" z="70"/></feSpecularLighting>
+  <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.4 0.06" numOctaves="2" seed="7" result="grain"/>
+  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .22 0" result="grainA"/>
+  <feComposite in="SourceGraphic" in2="dif" operator="arithmetic" k1="1.15" k2="0" k3="0" k4="0" result="lit"/>
+  <feBlend in="lit" in2="grainA" mode="overlay" result="litG"/>
+  <feComposite in="litG" in2="SourceAlpha" operator="in" result="litIn"/>
+  <feComposite in="litIn" in2="specIn" operator="arithmetic" k2="1" k3=".85"/>
+ </filter>
+ <filter id="sm-ds" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.4" stdDeviation="1.8" flood-color="#05040F" flood-opacity=".75"/></filter>
+</defs>
+<rect x="4" y="8" width="104" height="100" rx="26" fill="#05050F"/>
+<rect x="4" y="4" width="104" height="100" rx="26" fill="url(#sm-tile)"/>
+<rect x="4" y="4" width="104" height="100" rx="26" fill="url(#sm-glow)"/>
+<rect x="4.6" y="4.6" width="102.8" height="98.8" rx="25.4" fill="none" stroke="url(#sm-edge)" stroke-width="1.1"/>
+<ellipse cx="58" cy="93.2" rx="29.0" ry="3.6" fill="url(#sm-floor)"/>
+<g filter="url(#sm-ds)" transform="translate(56 54) scale(.86 1) translate(-56 -54)">
+ <circle cx="60.40" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="59.85" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="59.30" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="58.75" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="58.20" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="57.65" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="57.10" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/><circle cx="56.55" cy="54" r="31.60" fill="none" stroke="url(#sm-side)" stroke-width="9.20"/>
+ <circle cx="56" cy="54" r="34.80" fill="none" stroke="url(#sm-tireG)" stroke-width="2.80" filter="url(#sm-metal)"/>
+ <g fill="url(#sm-gold)" filter="url(#sm-metal)">
+  <path fill-rule="evenodd" d="M90,54 A34,34 0 1,0 22,54 A34,34 0 1,0 90,54 Z M83,54 A27,27 0 1,1 29,54 A27,27 0 1,1 83,54 Z"/>
+  <polygon points="63.48,60.78 66.86,61.21 70.65,63.53 80.92,66.49 82.45,62.79 73.10,57.62 68.78,56.59 66.08,54.49"/><polygon points="56.49,64.08 58.59,66.78 59.62,71.10 64.79,80.45 68.49,78.92 65.53,68.65 63.21,64.86 62.78,61.48"/><polygon points="49.22,61.48 48.79,64.86 46.47,68.65 43.51,78.92 47.21,80.45 52.38,71.10 53.41,66.78 55.51,64.08"/><polygon points="45.92,54.49 43.22,56.59 38.90,57.62 29.55,62.79 31.08,66.49 41.35,63.53 45.14,61.21 48.52,60.78"/><polygon points="48.52,47.22 45.14,46.79 41.35,44.47 31.08,41.51 29.55,45.21 38.90,50.38 43.22,51.41 45.92,53.51"/><polygon points="55.51,43.92 53.41,41.22 52.38,36.90 47.21,27.55 43.51,29.08 46.47,39.35 48.79,43.14 49.22,46.52"/><polygon points="62.78,46.52 63.21,43.14 65.53,39.35 68.49,29.08 64.79,27.55 59.62,36.90 58.59,41.22 56.49,43.92"/><polygon points="66.08,53.51 68.78,51.41 73.10,50.38 82.45,45.21 80.92,41.51 70.65,44.47 66.86,46.79 63.48,47.22"/>
+  <circle cx="56" cy="54" r="10.5"/>
+ </g>
+ <circle cx="56" cy="54" r="27.2" fill="none" stroke="#3B2205" stroke-opacity=".55" stroke-width=".8"/>
+ <circle cx="56" cy="54" r="8.3" fill="none" stroke="#5A3508" stroke-opacity=".6" stroke-width=".7"/>
+ <g fill="url(#sm-bead)" stroke="#6B3F0A" stroke-width=".4"><circle cx="86.50" cy="54.00" r="1.15"/><circle cx="84.18" cy="65.67" r="1.15"/><circle cx="77.57" cy="75.57" r="1.15"/><circle cx="67.67" cy="82.18" r="1.15"/><circle cx="56.00" cy="84.50" r="1.15"/><circle cx="44.33" cy="82.18" r="1.15"/><circle cx="34.43" cy="75.57" r="1.15"/><circle cx="27.82" cy="65.67" r="1.15"/><circle cx="25.50" cy="54.00" r="1.15"/><circle cx="27.82" cy="42.33" r="1.15"/><circle cx="34.43" cy="32.43" r="1.15"/><circle cx="44.33" cy="25.82" r="1.15"/><circle cx="56.00" cy="23.50" r="1.15"/><circle cx="67.67" cy="25.82" r="1.15"/><circle cx="77.57" cy="32.43" r="1.15"/><circle cx="84.18" cy="42.33" r="1.15"/></g>
+ <circle cx="56" cy="54" r="5.6" fill="url(#sm-gem)" stroke="#1E1580" stroke-width=".6"/>
+ <path d="M52.6,52.8 A3.8,3.8 0 0,1 56.6,50.1" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.1" stroke-linecap="round"/>
+ <circle cx="58.4" cy="56.6" r=".7" fill="#C9C0FF" opacity=".8"/>
+</g>
+</svg>

@@ -1,5 +1,5 @@
 """
-SAARTHI Hindi Voice Assistant (Gemini Live)
+SAARTHI Voice Assistant (Gemini Live), in every site language
 Location: asia-south1
 Model: gemini-3.8-live
 Client: genai.Client(vertexai=True, project="saarthi-buildathon-2026", location="asia-south1")
@@ -31,6 +31,15 @@ LOCATION = "asia-south1"
 MODEL_NAME = "gemini-3.8-live"
 
 
+# Site language code -> (Gemini Live speech code, language name for the prompt).
+VOICE_LANGS = {
+    "en": ("en-IN", "English"), "hi": ("hi-IN", "Hindi"), "mr": ("mr-IN", "Marathi"),
+    "bn": ("bn-IN", "Bengali"), "ta": ("ta-IN", "Tamil"), "te": ("te-IN", "Telugu"),
+    "gu": ("gu-IN", "Gujarati"), "kn": ("kn-IN", "Kannada"), "ml": ("ml-IN", "Malayalam"),
+    "pa": ("pa-IN", "Punjabi"), "or": ("or-IN", "Odia"),
+}
+
+
 def get_live_client() -> genai.Client:
     """Returns dedicated google-genai Vertex AI client in asia-south1 for Gemini Live."""
     return genai.Client(
@@ -60,7 +69,7 @@ def log_voice_usage(exam_id: str, duration_seconds: float, db: Optional[firestor
         logger.warning(f"Failed to log voice usage for {exam_id}: {e}")
 
 
-def build_voice_system_instruction(exam_id: str, db: Optional[firestore.Client] = None) -> str:
+def build_voice_system_instruction(exam_id: str, db: Optional[firestore.Client] = None, lang: str = "hi") -> str:
     """
     Constructs the system instruction per prompts/prompts.md section 5:
     - Base prompt in Hindi/English
@@ -126,9 +135,10 @@ def build_voice_system_instruction(exam_id: str, db: Optional[firestore.Client] 
         )
     traps_text = "\n".join(form_rules_lines) if form_rules_lines else "None provided."
 
-    instruction = f"""You are SAARTHI, speaking with an Indian student about an official form. Speak in the language they use (Hindi, English or Hinglish).
+    lang_name = VOICE_LANGS.get(lang, VOICE_LANGS["hi"])[1]
+    instruction = f"""You are SAARTHI, speaking with an Indian student about an official form. Start in {lang_name}. If the student speaks a different language, switch to their language. Keep exam names, dates and numbers exactly as written.
 Keep each answer under 30 seconds. Give the verdict first, then the reason, then the source document and page.
-Only use the facts below. Answer only from these rules, say the page number, and say "notification mein yeh nahi likha" when the rules don't cover it. If unsure, say so and point to the official site ({official_site}).
+Only use the facts below. Answer only from these rules, say the page number, and say "the notification does not say this" (in the student's language) when the rules don't cover it. If unsure, say so and point to the official site ({official_site}).
 
 TODAY'S COMPUTED STATUS FOR THIS EXAM (Asia/Kolkata):
 - Can student apply today?: {status_tag}
@@ -159,7 +169,7 @@ FORM RULES & REJECTION TRAPS:
     return instruction.strip()
 
 
-async def handle_voice_session(websocket: WebSocket, exam_id: str):
+async def handle_voice_session(websocket: WebSocket, exam_id: str, lang: str = "hi"):
     """
     Handles live bidirectional audio streaming between browser and Gemini Live:
     Browser sends: 16 kHz PCM16 chunks (binary) or JSON control messages.
@@ -170,18 +180,18 @@ async def handle_voice_session(websocket: WebSocket, exam_id: str):
     logger.info(f"WebSocket /ws/voice connected for exam_id='{exam_id}'")
 
     try:
-        system_instruction = build_voice_system_instruction(exam_id)
+        system_instruction = build_voice_system_instruction(exam_id, lang=lang)
     except Exception as e:
         logger.exception(f"Error building voice system instruction for {exam_id}: {e}")
         system_instruction = (
             f"You are SAARTHI, speaking with an Indian student about exam {exam_id}. "
-            "Speak in Hindi or English. Answer briefly and say the page number."
+            f"Speak in {VOICE_LANGS.get(lang, VOICE_LANGS['hi'])[1]}. Answer briefly and say the page number."
         )
 
     client = get_live_client()
     config = types.LiveConnectConfig(
         response_modalities=[types.Modality.AUDIO],
-        speech_config=types.SpeechConfig(language_code="hi-IN"),
+        speech_config=types.SpeechConfig(language_code=VOICE_LANGS.get(lang, VOICE_LANGS["hi"])[0]),
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
         system_instruction=system_instruction,

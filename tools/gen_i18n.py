@@ -16,6 +16,7 @@ PROJECT_ID = "saarthi-buildathon-2026"
 MODEL = "gemini-3.8-flash"
 ROOT = os.path.join(os.path.dirname(__file__), "..", "static", "i18n")
 LANGS = {
+    "hi": "Hindi",
     "mr": "Marathi", "bn": "Bengali", "ta": "Tamil", "te": "Telugu", "gu": "Gujarati",
     "kn": "Kannada", "ml": "Malayalam", "pa": "Punjabi (Gurmukhi)", "or": "Odia",
 }

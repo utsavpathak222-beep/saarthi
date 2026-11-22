@@ -325,7 +325,7 @@ def main():
                 f"| {it['id']} | {set_abbr} | `{it.get('type')}` | {corr_mark} | {cite_mark} | {ver_mark} | {r['latency']:.2f} | ₹{r['cost_inr']:.3f} | {reason_clean} |"
             )
 
-    output_path = os.path.join(HERE, "results_2026-11-20.md")
+    output_path = os.path.join(HERE, os.environ.get("SAARTHI_EVAL_OUT", "results_2026-11-20.md"))
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(md_lines))
         

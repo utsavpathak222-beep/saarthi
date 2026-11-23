@@ -117,3 +117,9 @@
 .num-big { font-family: var(--font-display, "Sora", sans-serif); font-weight: 700; font-size: 30px; color: #3730A3; letter-spacing: -0.5px; }
 .num-label { font-size: 14.5px; line-height: 1.5; color: #44445A; }
 @media (max-width: 760px) { .num-grid { grid-template-columns: 1fr; } }
+
+/* Guided tour on a wide screen: the page moves left so the tour card never covers a table. */
+html.st-side .how-main { max-width: none; margin: 0; padding-right: 400px; padding-left: 24px; }
+/* Tables with long text in the second column (Google services, who pays) wrap normally. */
+.stack-table.plain-table td:nth-child(2) { color: var(--ink-2); font-weight: 400; white-space: normal; }
+.stack-table.plain-table td:nth-child(3) { color: var(--indigo-deep); font-weight: 600; white-space: nowrap; }

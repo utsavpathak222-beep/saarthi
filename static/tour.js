@@ -84,24 +84,24 @@
     { core: true, page: "/institute", target: ["#view-list", "#view-batch", "#view-signin"], title: "For coaching institutes",
       body: "This is who pays. An institute creates a batch and shares a join link. It sees each student's profile progress, documents ready and next deadline, and exports a CSV. One rejected form costs an institute a result, so it pays per student per season; students never pay.",
       missing: "Sign in to show this part live." },
-    { core: true, page: "/how-it-works", target: ["#arch-title"], targetUp: "section", title: "Where the data comes from",
+    { core: true, page: "/how-it-works", side: true, target: ["#arch-title"], targetUp: "section", title: "Where the data comes from",
       body: "The only source is the exam body's own notification PDF. When it is published, Gemini 3.1 Pro on Vertex AI reads every page once and saves each rule and form field to Firestore with its page and exact quote. Student checks then run against those rules on Cloud Run, with Gemini 3.8 Flash for answers, photos and form labels. Tap any box for detail." },
-    { core: true, page: "/how-it-works", target: ["#proof-title"], targetUp: "section", title: "Why not just ask a chatbot?",
+    { core: true, page: "/how-it-works", side: true, target: ["#proof-title"], targetUp: "section", title: "Why not just ask a chatbot?",
       body: "A chatbot can summarise a PDF. It cannot measure a file, resize it to spec, check this student's documents, fill the form or prove where a rule came from. And we measure it: 49 of 53 graded questions right, 15 of 15 JEE answers on the right page, 5 of 5 out-of-scope questions refused, about ₹0.92 per answer." },
-    { core: true, page: "/how-it-works", target: ["#scale-title"], targetUp: "section", title: "Built on Google Cloud",
+    { core: true, page: "/how-it-works", side: true, target: ["#scale-title"], targetUp: "section", title: "Built on Google Cloud",
       body: "Four Gemini models on Vertex AI, Cloud Run, Firestore, Cloud Storage, Firebase Authentication, Cloud Build and Cloud Scheduler. The app and all student data stay in Mumbai; Gemini is called through Vertex AI. The expensive read happens once per notification, not per student; repeat questions are cached; every paid step has a daily cap." },
-    { core: true, page: "/how-it-works", target: ["#biz-title"], targetUp: "section", title: "Who pays",
+    { core: true, page: "/how-it-works", side: true, target: ["#biz-title"], targetUp: "section", title: "Who pays",
       body: "Students never pay. Coaching institutes pay per student per season, cyber cafes and CSC operators pay per form, and edtech apps license the rules as an API. These are pilot prices; we have no paying customers yet. Next is a free season for institutes in Ahmedabad and Mumbai during the JEE and NEET windows." },
-    { page: "/how-it-works", target: ["#cost-title"], targetUp: "section", title: "Every step, its tech and its cost",
+    { page: "/how-it-works", side: true, target: ["#cost-title"], targetUp: "section", title: "Every step, its tech and its cost",
       body: "Each step of the pipeline with the tool behind it and whether it costs us anything. Most steps are plain code and free; Gemini calls are paid per use and capped daily." },
-    { page: "/how-it-works", target: ["#reach-title"], targetUp: "section", title: "How details reach the official site",
+    { page: "/how-it-works", side: true, target: ["#reach-title"], targetUp: "section", title: "How details reach the official site",
       body: "SAARTHI has no link to any government system. Details travel through the student's own browser: autofill on a laptop, copy buttons on a phone, or a printed sheet for a cyber cafe." },
-    { page: "/how-it-works", target: ["#scope-title"], targetUp: "section", title: "What we do, and what the student does",
+    { page: "/how-it-works", side: true, target: ["#scope-title"], targetUp: "section", title: "What we do, and what the student does",
       body: "SAARTHI never submits, pays, logs in or handles OTPs. The student registers, checks every field, pays and submits. Their responsibility for the form stays with them." },
     { page: "/stats", target: [".metrics-grid", "main"], title: "Live numbers",
       body: "Exams ready, verified rules, answers served, response time and cost per answer, read from live logs. Nothing on this page is typed in by hand." },
-    { core: true, page: "/stats", target: ["#students-card"], title: "That is SAARTHI",
-      body: "These numbers are live from the database. SAARTHI checks, fixes and fills exam forms with every rule traced to the official page. It works for any exam with a published notification, and it is not an official NTA, ICAI or UPSC service: the student always checks and submits.", last: true },
+    { core: true, page: "/stats", target: [".metrics-grid", "main"], title: "That is SAARTHI",
+      body: "Exams ready, rules matched to a page, answers given and cost per answer, all live from the database. SAARTHI checks, fixes and fills exam forms with every rule traced to the official page. It works for any exam with a published notification, and it is not an official NTA, ICAI or UPSC service: the student always checks and submits.", last: true },
   ];
 
   const MODE_KEY = "saarthi_tour_mode";
@@ -296,6 +296,7 @@
   function render(step, el) {
     card.querySelector(".st-count").textContent = `${idx + 1} of ${STEPS.length}`;
     card.querySelector(".st-bar i").style.width = `${((idx + 1) / STEPS.length) * 100}%`;
+    document.documentElement.classList.toggle("st-side", !!step.side && window.innerWidth > 1100);
     card.querySelector(".st-title").textContent = step.title;
     card.querySelector(".st-body").textContent = step.body;
     const note = card.querySelector(".st-note");
@@ -338,7 +339,10 @@
       const top = Math.max(r.top - pad, 6), bottom = Math.min(r.bottom + pad, vh - 6);
       const left = Math.max(r.left - pad, 6), right = Math.min(r.right + pad, vw - 6);
       Object.assign(hole.style, { top: `${top}px`, left: `${left}px`, width: `${Math.max(0, right - left)}px`, height: `${Math.max(0, bottom - top)}px` });
-      if (vw > 640) placeCard({ top, bottom, left, right }, vw, vh);
+      // side: the page is shifted left (html.st-side), so the card sits in the free column on the right.
+      if (STEPS[idx].side && document.documentElement.classList.contains("st-side")) {
+        card.style.left = `${vw - card.offsetWidth - 20}px`; card.style.top = `${Math.min(Math.max(16, top), vh - card.offsetHeight - 16)}px`;
+      } else if (vw > 640) placeCard({ top, bottom, left, right }, vw, vh);
     }
     raf = requestAnimationFrame(tick);
   }
@@ -407,6 +411,7 @@
     idx = -1; token++;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
+    document.documentElement.classList.remove("st-side");
     hole && hole.remove(); card && card.remove();
     hole = card = null;
     document.removeEventListener("keydown", onKey, true);

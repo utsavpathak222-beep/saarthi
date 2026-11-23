@@ -27,6 +27,8 @@ from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, today_ist, current_us
 from ingest import PROJECT_ID, download_gcs_pdf, extract_pages_from_pdf_bytes, verify_rule_quote
 
 logger = logging.getLogger("saarthi.forms")
+from ratelimit import BoundedCache
+_PREFILL_SEEN = BoundedCache(5000)
 router = APIRouter()
 
 SCHEMA_MODEL = "gemini-3.1-pro-preview"
@@ -262,7 +264,10 @@ def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(optional_use
     for u in schema.get("uploads", []):
         st = _upload_status(u, profile, docs)
         uploads.append({**u, "status": st, "saved": st == "saved"})
-    if user:
+    # Count a pre-filled form once per student, exam and day, not on every page reload.
+    seen_key = (user["uid"], exam_id, datetime.now().strftime("%Y-%m-%d")) if user else None
+    if seen_key and seen_key not in _PREFILL_SEEN:
+        _PREFILL_SEEN[seen_key] = True
         log_event("form_prefilled", user["uid"], exam_id=exam_id)
     return {
         "exam_id": exam_id, "exam": exam.get("display_name") or exam.get("exam"), "body": exam.get("body"),

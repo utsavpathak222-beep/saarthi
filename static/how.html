@@ -32,6 +32,20 @@
       <p>SAARTHI reads each exam's official notification once and turns it into rules, each tied to the page it came from. When a student fills a form, SAARTHI checks their details and documents against those rules and shows the page as proof.</p>
     </section>
 
+    <section class="how-block" aria-labelledby="problem-title">
+      <div class="how-block-head">
+        <h2 id="problem-title">Why this matters</h2>
+        <p>Every application is one chance to be rejected for a small mistake.</p>
+      </div>
+      <div class="num-grid">
+        <div class="num-card"><span class="num-big">2.5 crore</span><span class="num-label">applications to just seven exams in their latest cycle: RRB NTPC, SSC GD, SSC CGL, NEET UG, JEE Main, UPSC CSE and CA.</span></div>
+        <div class="num-card"><span class="num-big">5 lakh+</span><span class="num-label">Common Service Centres, where many students in small towns pay an operator to fill their form.</span></div>
+        <div class="num-card"><span class="num-big">₹50 to ₹199</span><span class="num-label">what a cyber cafe or online service charges to fill one exam form, from published rate lists.</span></div>
+      </div>
+      <p class="how-lead">The rules sit in a long PDF: the JEE Main 2027 bulletin runs to 93 pages. A photo a few KB too large, a name that does not match the Class 10 marksheet, or a certificate dated too early can get a form rejected, and most exam bodies let students correct only a few fields after they submit. ICAI's own guidance notes that some candidates "commit errors" in the form, and its correction window covers only the centre and medium.</p>
+      <p class="how-fine">Sources: RRB data via Testbook and Times of India; SSC RTI reply; PIB (SSC CGL); NTA releases (NEET UG, JEE Main); All India Radio (UPSC); ICAI result releases; PIB and Lok Sabha reply on CSCs (May 2026); published cyber cafe rate lists. These are applications, not unique students.</p>
+    </section>
+
     <section class="how-block" aria-labelledby="ipo-title">
       <h2 id="ipo-title">Input, process, output</h2>
       <div class="ipo-grid">
@@ -226,6 +240,65 @@
       </div>
     </section>
 
+    <section class="how-block" aria-labelledby="proof-title">
+      <div class="how-block-head">
+        <h2 id="proof-title">Why not just ask a chatbot?</h2>
+        <p>A chatbot can summarise a PDF. It cannot measure a file, fix it, fill a form or prove where a rule came from.</p>
+      </div>
+      <div class="scope-grid">
+        <div class="scope-col">
+          <h3>What SAARTHI does differently</h3>
+          <ul>
+            <li>Reads each notification once and stores every rule with its page and exact quote, checked against the PDF text.</li>
+            <li>Measures photo and signature size, dimensions and format in code, not by guessing, and resizes them to the spec.</li>
+            <li>Checks this student's own profile and documents, not a general question.</li>
+            <li>Says "the notification does not say" instead of making something up.</li>
+            <li>Carries the details to the official form: autofill, copy buttons or a printed sheet.</li>
+            <li>Keeps deadlines, a record of every form, and a batch view for institutes.</li>
+          </ul>
+        </div>
+        <div class="scope-col">
+          <h3>Measured, not claimed</h3>
+          <ul>
+            <li><strong>49 of 53</strong> graded questions on JEE Main 2027 and CA Foundation answered correctly (92.5%), marked by a separate strict judge model.</li>
+            <li><strong>15 of 15</strong> JEE answers cite the right page of the bulletin.</li>
+            <li><strong>5 of 5</strong> questions outside the notification were refused, not guessed.</li>
+            <li><strong>About ₹0.92</strong> per answer and a median of 5 to 8 seconds, from the same run.</li>
+          </ul>
+          <p class="how-fine">Test run on the live service, 23 Nov 2026. The one JEE miss mentioned the late-fee window, which opened after the test set was written.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-block" aria-labelledby="scale-title">
+      <div class="how-block-head">
+        <h2 id="scale-title">Built on Google Cloud, built to scale</h2>
+        <p>The app, the database and every stored file run in Google Cloud's Mumbai region (asia-south1). Gemini is called through Vertex AI.</p>
+      </div>
+      <div class="stack-table-wrap">
+        <table class="stack-table">
+          <thead><tr><th scope="col">Google service</th><th scope="col">What it does in SAARTHI</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Gemini 3.1 Pro on Vertex AI</th><td>Reads a whole notification once and pulls out every rule and form field with its page and quote.</td></tr>
+            <tr><th scope="row">Gemini 3.8 Flash</th><td>Answers questions, reads photos and marksheets, and matches form labels for autofill.</td></tr>
+            <tr><th scope="row">Gemini 4 Hydrogen</th><td>Deep check: re-reads the full PDFs for a hard question, on request.</td></tr>
+            <tr><th scope="row">Gemini 3.8 Live</th><td>Spoken questions and answers in the student's language.</td></tr>
+            <tr><th scope="row">Cloud Run</th><td>Runs the API and website; adds servers when traffic rises and scales down when it falls.</td></tr>
+            <tr><th scope="row">Firestore</th><td>Rules, form fields, profiles, batches and the usage log.</td></tr>
+            <tr><th scope="row">Cloud Storage</th><td>Notification PDFs, page images for proof, and opt-in student documents in a private folder.</td></tr>
+            <tr><th scope="row">Firebase Authentication</th><td>Google sign-in; the server checks every token and a verified email.</td></tr>
+            <tr><th scope="row">Cloud Build and Cloud Scheduler</th><td>Builds each release from source; keeps a server warm before a live demo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="how-safety">
+        <li><strong>The expensive step happens once.</strong> A notification is read once per cycle, not once per student. The 93-page JEE bulletin became 101 rules in about 2.5 minutes.</li>
+        <li><strong>Repeat questions are cheap.</strong> Identical questions are answered from a short cache; size and format checks are plain code.</li>
+        <li><strong>Costs cannot run away.</strong> Every paid step has a per-user rate limit and a daily cap.</li>
+        <li><strong>Releases are tested before they go live.</strong> Each version runs on its own preview link and is graded before it takes traffic.</li>
+      </ul>
+    </section>
+
     <section class="how-block" aria-labelledby="cost-title">
       <div class="how-block-head">
         <h2 id="cost-title">Every step: what runs it and what it costs</h2>
@@ -267,6 +340,24 @@
       </ol>
       <h3 class="how-sub">Does SAARTHI copy the whole government form?</h3>
       <p class="how-lead">No. When an exam is added, Gemini reads the notification PDF and lists the form's fields (label, type, allowed values, limits) with the page they come from. The pre-filled form is built on that list. On the live site, the extension reads only the labels, types and dropdown options of the fields on the open page. It never reads passwords, OTPs, CAPTCHAs or payment fields, and it sends nothing else from the page.</p>
+    </section>
+
+    <section class="how-block" aria-labelledby="biz-title">
+      <div class="how-block-head">
+        <h2 id="biz-title">Who pays</h2>
+        <p>Students never pay. No ads, no courses, and we never sell student data.</p>
+      </div>
+      <div class="stack-table-wrap">
+        <table class="stack-table">
+          <thead><tr><th scope="col">Customer</th><th scope="col">What they get</th><th scope="col">Pilot price, to be tested</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Coaching institutes and schools</th><td>A batch view: who has a valid photo, whose name does not match, who is close to a deadline.</td><td>₹49 per student per exam season</td></tr>
+            <tr><th scope="row">Cyber cafes and CSC operators</th><td>The check and assisted autofill on each customer's form, with proof to show the customer.</td><td>₹10 per form, or ₹299 a month</td></tr>
+            <tr><th scope="row">Edtech apps and job portals</th><td>Page-verified rules, deadlines, document specs and form fields as an API.</td><td>Annual licence by volume</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="how-lead">The AI cost we measure today is about ₹0.92 per answer, and reading a notification is paid once for every student who applies to that exam. Every price above is a hypothesis for pilots; we have no paying customers yet. The first step is a free season for coaching institutes in Ahmedabad and Mumbai during the JEE and NEET application windows.</p>
     </section>
 
     <section class="how-block" aria-labelledby="scope-title">

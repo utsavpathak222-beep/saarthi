@@ -320,6 +320,8 @@ def get_system_stats(db: Optional[firestore.Client] = None) -> dict:
     for u in usage_docs:
         d = u.to_dict() or {}
         op = d.get("operation")
+        if not op and d.get("kind"):  # autofill / eligibility / form-schema calls log "kind"; they are not answers
+            continue
         if op == "voice":
             voice_records.append(d)
         elif op in ("ask", "ask_deep", "answer") or ("question" in d) or (op not in ("ingest", "doc_check")):

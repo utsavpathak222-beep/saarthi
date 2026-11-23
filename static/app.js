@@ -2107,7 +2107,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ========================================================
   // SUBMISSION READINESS REPORT CARD & ISSUE FORMATTERS
   // ========================================================
-  let sampleFlowState = { active: false, done: 0, total: 5 };
+  let sampleFlowState = { active: false, done: 0, total: 5, errors: 0 };
   const uploadedFilesMap = {};
   const fixedDocsMap = {};
 
@@ -2755,6 +2755,11 @@ document.addEventListener("DOMContentLoaded", () => {
         reportCardHeadline.textContent = t("report_checking_headline", { done: sampleFlowState.done, total: sampleFlowState.total });
       }
       if (reportCardSub) reportCardSub.textContent = t("report_checking_sub");
+    } else if (sampleFlowState.errors > 0) {
+      readinessReportCard.className = "readiness-report-card";
+      if (reportCardIcon) reportCardIcon.innerHTML = SI.alert;
+      if (reportCardHeadline) reportCardHeadline.textContent = currentLang === "hi" ? "जाँच पूरी नहीं हो सकी" : "Some checks could not run";
+      if (reportCardSub) reportCardSub.textContent = currentLang === "hi" ? "कनेक्शन या सर्वर की समस्या। थोड़ी देर बाद फिर कोशिश करें।" : "The checker did not respond. Please try again in a minute.";
     } else {
       readinessReportCard.className = "readiness-report-card report-pass";
       if (reportCardIcon) reportCardIcon.innerHTML = SI.check;
@@ -3244,7 +3249,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (profGender) profGender.value = "Male";
 
     // 3. Reveal 3-panel pipeline section & initialize flow state
-    sampleFlowState = { active: true, done: 0, total: 6 };
+    sampleFlowState = { active: true, done: 0, total: 6, errors: 0 };
     if (currentEligibilityAbort) currentEligibilityAbort.abort();
     window._saarthiLastTotalSec = 0;
     if (readinessPipelineSection) {
@@ -3511,6 +3516,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fd.append("exam_id", examId);
         fd.append("stage", "full");
         const res = await fetch("/api/check-doc", { method: "POST", body: fd });
+        if (!res.ok) throw new Error("check-doc " + res.status);
         const data = await res.json();
         const dur = Math.max(0.01, (performance.now() - tPhotoFullStart) / 1000);
         checkedDocs["photo"] = data;
@@ -3535,8 +3541,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return data;
       } catch (err) {
         const dur = Math.max(0.01, (performance.now() - tPhotoFullStart) / 1000);
+        sampleFlowState.errors++;
         pipelineProcessState.photo_visual.status = "done";
-        pipelineProcessState.photo_visual.pass = true;
+        pipelineProcessState.photo_visual.pass = false;
+        pipelineProcessState.photo_visual.result = "Could not check. Try again.";
         pipelineProcessState.photo_visual.time = dur;
         sampleFlowState.done++;
         renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
@@ -3558,6 +3566,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fd.append("exam_id", examId);
         fd.append("stage", "full");
         const res = await fetch("/api/check-doc", { method: "POST", body: fd });
+        if (!res.ok) throw new Error("check-doc " + res.status);
         const data = await res.json();
         const dur = Math.max(0.01, (performance.now() - tSigFullStart) / 1000);
         checkedDocs["signature"] = data;
@@ -3582,6 +3591,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateReportCard();
         return data;
       } catch (err) {
+        sampleFlowState.errors++;
         pipelineProcessState.sig_size.status = "done";
         pipelineProcessState.sig_size.pass = false;
         if (!pipelineProcessState.sig_size.time) {
@@ -3615,6 +3625,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fd.append("typed_dob", "2008-08-14");
         fd.append("stage", "full");
         const res = await fetch("/api/check-doc", { method: "POST", body: fd });
+        if (!res.ok) throw new Error("check-doc " + res.status);
         const data = await res.json();
         const dur = Math.max(0.01, (performance.now() - tMarkStart) / 1000);
         checkedDocs["marksheet"] = data;
@@ -3638,8 +3649,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return data;
       } catch (err) {
         const dur = Math.max(0.01, (performance.now() - tMarkStart) / 1000);
+        sampleFlowState.errors++;
         pipelineProcessState.name_match.status = "done";
         pipelineProcessState.name_match.pass = false;
+        pipelineProcessState.name_match.result = "Could not check. Try again.";
         pipelineProcessState.name_match.time = dur;
         sampleFlowState.done++;
         renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);
@@ -5336,18 +5349,18 @@ document.addEventListener("DOMContentLoaded", () => {
             : (item.quote ? `<span class="badge-unverified-tag"><span aria-hidden="true">${SI.alert}</span> ${t("unverified_cite")}</span>` : '');
 
           let mainText = "";
-          if (item.event) mainText = `<strong>${escapeHtml(item.event)}</strong>: ${item.start || ''} ${item.end ? 'to ' + item.end : ''} ${item.time || ''}`;
+          if (item.event) mainText = `<strong>${escapeHtml(item.event)}</strong>: ${escapeHtml(item.start)} ${item.end ? 'to ' + escapeHtml(item.end) : ''} ${escapeHtml(item.time)}`;
           else if (item.question) mainText = `<strong>Q: ${escapeHtml(item.question)}</strong><br>A: ${escapeHtml(item.answer)}`;
-          else if (item.rule) mainText = `<strong>${item.kind ? '[' + item.kind + '] ' : ''}</strong>${escapeHtml(item.rule)}`;
-          else if (item.item) mainText = `<strong>${escapeHtml(item.category)}</strong> - ${escapeHtml(item.item)}: ₹${item.amount_inr || 'N/A'}`;
-          else if (item.doc) mainText = `<strong>${escapeHtml(item.doc)}</strong> (${item.format || 'Any'}, ${item.min_kb || '0'}-${item.max_kb || 'N/A'} KB)`;
-          else if (item.paper) mainText = `<strong>${escapeHtml(item.paper)}</strong>: ${item.date || ''} ${item.time || ''}`;
-          else mainText = JSON.stringify(item);
+          else if (item.rule) mainText = `<strong>${item.kind ? '[' + escapeHtml(item.kind) + '] ' : ''}</strong>${escapeHtml(item.rule)}`;
+          else if (item.item) mainText = `<strong>${escapeHtml(item.category)}</strong> - ${escapeHtml(item.item)}: ₹${escapeHtml(item.amount_inr) || 'N/A'}`;
+          else if (item.doc) mainText = `<strong>${escapeHtml(item.doc)}</strong> (${escapeHtml(item.format) || 'Any'}, ${escapeHtml(item.min_kb) || '0'}-${escapeHtml(item.max_kb) || 'N/A'} KB)`;
+          else if (item.paper) mainText = `<strong>${escapeHtml(item.paper)}</strong>: ${escapeHtml(item.date)} ${escapeHtml(item.time)}`;
+          else mainText = escapeHtml(JSON.stringify(item));
 
           html += `
             <div class="card" style="padding: 12px; margin-bottom: 8px;">
               <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--neutral-mid); margin-bottom: 6px;">
-                <span>Page ${item.page || 'N/A'}</span>
+                <span>Page ${escapeHtml(item.page) || 'N/A'}</span>
                 ${badge}
               </div>
               <div style="font-size: 15px;">${mainText}</div>

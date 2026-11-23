@@ -55,7 +55,7 @@ class BoundedCache(OrderedDict):
 import os
 
 _DAY: dict = {}
-DAILY_CAPS = {"ask": 1500, "askdeep": 150, "voice": 60, "checkdoc": 600, "ingest": 20, "autofill": 2000}
+DAILY_CAPS = {"ask": 1500, "askdeep": 150, "voice": 60, "checkdoc": 1500, "ingest": 20, "autofill": 2000, "eligibility": 1000}
 
 
 def daily_cap(name: str) -> None:

@@ -101,7 +101,7 @@
     { core: true, page: "/how-it-works", side: true, target: ["#scale-title"], targetUp: "section", title: "Built on Google Cloud",
       body: "Four Gemini models on Vertex AI, Cloud Run, Firestore, Cloud Storage, Firebase Authentication, Cloud Build and Cloud Scheduler. The app and all student data stay in Mumbai; Gemini is called through Vertex AI. The expensive read happens once per notification, not per student; repeat questions are cached; every paid step has a daily cap." },
     { core: true, page: "/how-it-works", side: true, target: ["#biz-title"], targetUp: "section", title: "Who pays",
-      body: "Students never pay. Coaching institutes pay per student per season, cyber cafes and CSC operators pay per form, and edtech apps license the rules as an API. These are pilot prices; we have no paying customers yet. Next is a free pilot season for coaching institutes, starting in Mumbai, during the JEE and NEET windows." },
+      body: "Students never pay. Coaching institutes pay per student per season, cyber cafes and CSC operators pay per form, and edtech apps license the rules as an API. These are pilot prices; we have no paying customers yet. Next is a free pilot season for coaching institutes during the JEE and NEET windows." },
     { page: "/how-it-works", side: true, target: ["#cost-title"], targetUp: "section", title: "Every step, its tech and its cost",
       body: "Each step of the pipeline with the tool behind it and whether it costs us anything. Most steps are plain code and free; Gemini calls are paid per use and capped daily." },
     { page: "/how-it-works", side: true, target: ["#reach-title"], targetUp: "section", title: "How details reach the official site",

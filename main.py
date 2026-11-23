@@ -91,7 +91,7 @@ app.include_router(institute.router)
 app.add_middleware(
     CORSMiddleware,
     # Same-origin pages need no CORS; this allows only SAARTHI's own hosts (live, verN tags, local dev).
-    allow_origin_regex=r"https://([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)|http://localhost:8090",
+    allow_origin_regex=r"https://([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -412,7 +412,7 @@ async def startup_event():
     asyncio.create_task(asyncio.to_thread(prewarm_samples))
 
 
-@app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600)), Depends(ratelimit.capped("checkdoc"))])
+@app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600))])
 async def check_document_endpoint(
     file: UploadFile = File(...),
     doc_type: str = Form(...),
@@ -433,6 +433,10 @@ async def check_document_endpoint(
         content = await read_capped(file, MAX_IMAGE_BYTES)
 
         doc_type_clean = doc_type.strip().lower()
+        if doc_type_clean not in ("photo", "signature", "marksheet"):
+            raise HTTPException(status_code=400, detail="Unsupported doc_type. Expected photo, signature or marksheet.")
+        if stage != "code":  # only the Gemini stage counts against the daily cap; Pillow checks are free
+            ratelimit.daily_cap("checkdoc")
         if doc_type_clean in ("photo", "signature"):
             result = await asyncio.to_thread(
                 check_photo_or_signature,
@@ -518,6 +522,8 @@ async def page_image_endpoint(
     try:
         if page < 1:
             raise HTTPException(status_code=400, detail="Page number must be >= 1.")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,120}", exam_id) or ".." in exam_id or "/" in file or "\\" in file or ".." in file:
+            raise HTTPException(status_code=404, detail="Not found.")
 
         png_bytes, top_ratio = await asyncio.to_thread(
             render_page_image_with_meta,
@@ -544,7 +550,7 @@ async def page_image_endpoint(
 _ASK_CACHE = ratelimit.BoundedCache(300)
 
 
-@app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120)), Depends(ratelimit.capped("ask"))])
+@app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120))])
 def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
     """
     Answers student questions using the rules JSON and/or official PDFs.
@@ -563,6 +569,7 @@ def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
         hit = _ASK_CACHE.get(key)
         if hit and time.time() - hit[0] < 900:
             return hit[1]
+        ratelimit.daily_cap("ask")  # counted only on a real Gemini call, not on cache hits
         result = ask_exam(
             exam_id=req.exam_id,
             profile=req.profile,

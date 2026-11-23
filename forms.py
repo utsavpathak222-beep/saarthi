@@ -493,7 +493,7 @@ def _deadline(exam: dict) -> Optional[dict]:
     return open_window(exam)
 
 
-@router.get("/api/forms/{exam_id}/check")
+@router.get("/api/forms/{exam_id}/check", dependencies=[Depends(limit("eligibility", 20, 600)), Depends(capped("eligibility"))])
 def eligibility_check(exam_id: str, lang: str = "en", user: dict = Depends(full_user)):
     hindi = lang == "hi"
     snap = db().collection("exams").document(exam_id).get()

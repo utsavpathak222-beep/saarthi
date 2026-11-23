@@ -3,6 +3,7 @@ and the institute sees each student's readiness (profile, documents, tracked exa
 Institutes never see marks, ID digits or document images."""
 import csv
 import io
+import re
 import logging
 import secrets
 from datetime import datetime
@@ -33,8 +34,10 @@ def _new_code() -> str:
 
 def _batch(code: str) -> tuple:
     code = (code or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{4,12}", code):  # empty or odd codes are a 404, not a Firestore error
+        raise HTTPException(status_code=404, detail="No batch with that code.")
     snap = db().collection("batches").document(code).get()
-    if not code or not snap.exists:
+    if not snap.exists:
         raise HTTPException(status_code=404, detail="No batch with that code.")
     return code, snap.to_dict()
 

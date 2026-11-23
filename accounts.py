@@ -38,7 +38,7 @@ BUCKET_NAME = os.environ.get("SAARTHI_VAULT_BUCKET", f"{PROJECT_ID}-vault")
 DEVICE_KEY_DAYS = 90
 ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get("SAARTHI_ADMIN_EMAILS", "").split(",") if e.strip()}
 DOC_TYPES = ("photo", "signature", "marksheet")
-CONSENT_VERSION = "2026-11-22"
+CONSENT_VERSION = "2026-11-23"
 DEVICE_PREFIX = "sdk_"  # long-lived, revocable key for the browser extension
 
 # The canonical vault. Autofill maps any portal's labels onto these keys.

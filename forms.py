@@ -20,8 +20,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from google import genai
 from google.cloud import firestore
 from google.genai import types
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
+from ratelimit import limit, capped, check as ratelimit_check
 from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, today_ist, current_user, full_user, db, log_event, optional_user
 from ingest import PROJECT_ID, download_gcs_pdf, extract_pages_from_pdf_bytes, verify_rule_quote
 
@@ -307,12 +308,33 @@ class PageField(BaseModel):
     placeholder: str = ""
     options: list[str] = []
 
+    # Long labels are trimmed, not rejected: real portals have wordy hints, but the prompt stays bounded.
+    @field_validator("label", "name", "placeholder", mode="before")
+    @classmethod
+    def _trim(cls, v):
+        return str(v or "")[:300]
+
+    @field_validator("type", mode="before")
+    @classmethod
+    def _trim_type(cls, v):
+        return str(v or "text")[:20]
+
+    @field_validator("options", mode="before")
+    @classmethod
+    def _trim_opts(cls, v):
+        return [str(o)[:120] for o in (v or [])[:60]]
+
 
 class MapRequest(BaseModel):
-    exam_id: Optional[str] = None
+    exam_id: Optional[str] = Field(None, max_length=80)
     page_title: str = ""
     portal: str = ""  # host name of the form site, for the student's activity log
-    fields: list[PageField]
+    fields: list[PageField] = Field(max_length=300)
+
+    @field_validator("page_title", "portal", mode="before")
+    @classmethod
+    def _trim(cls, v):
+        return str(v or "")[:200]
 
 
 MAP_SCHEMA = {
@@ -362,8 +384,9 @@ def _pick_option(value: str, options: list[str]) -> Optional[str]:
     return None
 
 
-@router.post("/api/autofill/map")
+@router.post("/api/autofill/map", dependencies=[Depends(limit("autofill", 40, 600)), Depends(capped("autofill"))])
 def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
+    ratelimit_check(f"autofill-uid:{user['uid']}", 120, 3600)
     us = db().collection("users").document(user["uid"]).get()
     profile = (us.to_dict() or {}).get("profile", {}) if us.exists else {}
     if not profile:
@@ -395,7 +418,11 @@ def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
     _usage("autofill_map", req.exam_id or "", resp, time.time() - t0, MAP_MODEL)
     by_index = {f.index: f for f in fields}
     fills = []
-    for m in json.loads(resp.text).get("mappings", []):
+    try:
+        mappings = json.loads(resp.text or "{}").get("mappings", [])
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=503, detail="Could not match this page. Try again in a moment.")
+    for m in mappings:
         f = by_index.get(m.get("index"))
         key = m.get("profile_key")
         if not f or key not in PROFILE_KEYS:
@@ -447,7 +474,8 @@ WINDOW_KINDS = ("apply", "late_fee", "correction")
 def open_window(exam: dict) -> Optional[dict]:
     """The next window that still closes in the future: regular apply, late fee or correction."""
     today = today_ist().isoformat()
-    live = [k for k in exam.get("key_dates") or [] if k.get("kind") in WINDOW_KINDS and (k.get("end") or "") >= today]
+    live = [k for k in exam.get("key_dates") or [] if k.get("kind") in WINDOW_KINDS
+            and re.fullmatch(r"\d{4}-\d{2}-\d{2}", k.get("end") or "") and k["end"] >= today]
     if not live:
         return None
     k = sorted(live, key=lambda x: x["end"])[0]

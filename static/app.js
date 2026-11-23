@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let checkedDocs = {};
   let lastStatusData = null;
   let lastEligibilityData = null;
-  let currentLang = localStorage.getItem("saarthi_lang") || "en";
+  let currentLang = (function(){try{return localStorage.getItem("saarthi_lang")}catch(e){return null}})() || "en";
 
   // ========================================================
   // I18N DICTIONARY & TRANSLATION ENGINE
@@ -241,18 +241,18 @@ document.addEventListener("DOMContentLoaded", () => {
       brand_badge: "Official rules checker",
       brand_subtitle: "Catches the mistakes that get exam forms rejected, before you submit.",
       nav_stats: "Stats",
-      nav_add_notif: "＋ Add",
+      nav_add_notif: "＋ Add an exam",
       vertex_live: "Vertex AI Live",
       collapsed_prefix: "Active Exam:",
       btn_change_exam: "Change exam",
-      catalog_title: "Official exam & job catalog",
+      catalog_title: "Official exam and job catalog",
       full_checklist_summary: "Full checklist from the notification: documents, form traps, all dates",
       admin_ingest_summary: "Add a new official notification (Gemini reads the PDF)",
-      admin_registry_summary: "Exams Saarthi has already read (rules registry)",
+      admin_registry_summary: "Exams SAARTHI has already read",
       catalog_desc: "Search official notifications across exams and government jobs. Ready entries open instantly.",
       reload_catalog: "Reload Catalog",
       search_label: "Search official catalog:",
-      search_placeholder: "Search 38 national exams and jobs (e.g. JEE, UPSC, CLAT, NIFT)...",
+      search_placeholder: "Search 38 exams and jobs (e.g. JEE, UPSC, CLAT, NIFT)...",
       tab_all: "All",
       tab_exams: "Exams",
       tab_jobs: "Government jobs",
@@ -301,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ingest_title: "Ingest a new notification PDF",
       ingest_desc: "Upload any official notification PDF. SAARTHI reads it and pulls out every rule with its page number.",
       btn_start_ingest: "Read this notification",
-      footer_disclaimer: "Not an official service of any exam body. Always confirm on the official site.",
+      footer_disclaimer: "Not an official NTA/ICAI/UPSC service. Always confirm on the official site.",
       footer_responsibility: "SAARTHI helps you fill your form correctly. Checking every detail and submitting the form stays your responsibility.",
       footer_stack: "Powered by Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
       badge_ready: "Ready",
@@ -309,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
       badge_manual: "Upload needed",
       badge_none: "Not released",
       btn_open_checklist: "Open Checklist",
-      btn_read_official: "Read official notification (about 1–3 min)",
+      btn_read_official: "Read official notification (takes a few minutes)",
       btn_upload_pdf: "Upload official PDF",
       not_out_yet: "Not out yet",
       add_to_calendar: "Add to Google Calendar",
@@ -369,7 +369,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Hero Landing
       hero_headline: "Catch the mistakes that get exam forms rejected, before you submit.",
       hero_sub: "Filling a JEE, NEET, CA, UPSC, SSC or railway form? SAARTHI checks your photo, signature, name, dates and eligibility against that exam's official notification, fixes what it can, and shows the exact page as proof. Tracks 38 exams and jobs and marks which ones are ready to check. In English, Hindi and 9 more Indian languages.",
-      mascot_greet_named: "Hi {name}! Tap \"See it work\" to watch me check a sample form, or pick your exam below.",
+      mascot_greet_named: "Hi {name}! Tap \"Watch a demo\" to watch me check a sample form, or pick your exam below.",
       hero_btn_sample: "Try with a sample student (JEE Main 2027)",
       hero_btn_catalog: "Check my own form",
       hero_btn_voice: "Ask by voice",
@@ -502,10 +502,9 @@ document.addEventListener("DOMContentLoaded", () => {
       name_prompt: "What should I call you?",
       name_placeholder: "Your name (e.g. Rahul)",
       btn_save_name: "Save",
-      hero_btn_sample: "See it work in 10 seconds",
-      hero_btn_tour: "Guided tour (3 min)",
+      hero_btn_sample: "Watch a demo",
       hero_btn_check: "Check my own form",
-      hero_btn_ask: "Ask Saarthi",
+      hero_btn_ask: "Ask SAARTHI",
       hero_step_1: "Your documents and details",
       hero_step_2: "Checked against official notification",
       hero_step_3: "What to fix, with page as proof",
@@ -513,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
       hero_step_2_text: "Checked against official notification",
       hero_step_3_text: "What to fix, with page as proof",
       tile_find_title: "Find",
-      tile_find_desc: "Search 38 national exams & jobs",
+      tile_find_desc: "Search 38 exams and jobs",
       tile_find_action: "Browse catalog →",
       tile_check_title: "Check",
       tile_check_desc: "Instant verification against official rules",
@@ -551,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
       fix_progress_single: "Nice, {name}! 1 left.",
       fix_progress_multi: "Nice, {name}! {n} left.",
       celebrate_all_clear: "All clear, {name}! Ready to submit.",
-      my_apps_title: "My Applications",
+      my_apps_title: "My applications",
       my_apps_sub: "Track application statuses, countdowns, and official deadlines",
       status_not_started: "Not started",
       status_checked: "Checked",
@@ -561,12 +560,12 @@ document.addEventListener("DOMContentLoaded", () => {
       btn_remove_app: "Remove",
       my_apps_empty: "No applications saved yet. Tap 'Track this' on any exam card.",
       nudge_closes_in: "{exam} closes in {time}.",
-      drawer_title: "Ask Saarthi",
+      drawer_title: "Ask SAARTHI",
       drawer_sub: "Instant answers with official page citations",
       chip_blue_pen: "Can I use blue pen?",
       chip_obc_valid: "Is OBC valid after 1 April?",
       chip_thumb_impression: "Do I need thumb impression?",
-      drawer_input_placeholder: "Ask Saarthi any rule question...",
+      drawer_input_placeholder: "Ask SAARTHI any rule question...",
       btn_drawer_send: "Send",
       drawer_thinking: "Saarthi is consulting the official rules...",
       drawer_welcome: "Hi! Ask me anything about this exam's form, photos, or deadlines. I check the official notification and cite the exact page!",
@@ -577,7 +576,7 @@ document.addEventListener("DOMContentLoaded", () => {
       brand_badge: "आधिकारिक नियम प्रणाली",
       brand_subtitle: "फाइनल सबमिशन से पहले फ़ॉर्म रिजेक्ट होने वाली गलतियाँ पकड़ें।",
       nav_stats: "सांख्यिकी",
-      nav_add_notif: "＋ जोड़ें",
+      nav_add_notif: "＋ परीक्षा जोड़ें",
       vertex_live: "Vertex AI सक्रिय",
       collapsed_prefix: "चयनित परीक्षा:",
       btn_change_exam: "परीक्षा बदलें",
@@ -588,7 +587,7 @@ document.addEventListener("DOMContentLoaded", () => {
       catalog_desc: "राष्ट्रीय परीक्षाओं और सरकारी नौकरियों की आधिकारिक अधिसूचनाएं खोजें। तैयार प्रविष्टियां तुरंत खुलती हैं।",
       reload_catalog: "कैटलॉग पुनः लोड करें",
       search_label: "आधिकारिक कैटलॉग खोजें:",
-      search_placeholder: "38 राष्ट्रीय परीक्षाएं और नौकरियां खोजें (उदा. JEE, UPSC, CLAT, NIFT)...",
+      search_placeholder: "38 परीक्षाएं और नौकरियां खोजें (उदा. JEE, UPSC, CLAT, NIFT)...",
       tab_all: "सभी",
       tab_exams: "परीक्षाएं",
       tab_jobs: "सरकारी नौकरियां",
@@ -637,7 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ingest_title: "नई अधिसूचना पीडीएफ जोड़ें",
       ingest_desc: "कोई भी आधिकारिक अधिसूचना PDF अपलोड करें। SAARTHI उसे पढ़कर हर नियम पेज नंबर के साथ निकालता है।",
       btn_start_ingest: "अधिसूचना प्रक्रिया प्रारंभ करें",
-      footer_disclaimer: "किसी भी परीक्षा संस्था की आधिकारिक सेवा नहीं है। हमेशा आधिकारिक वेबसाइट पर पुष्टि करें।",
+      footer_disclaimer: "यह NTA/ICAI/UPSC की आधिकारिक सेवा नहीं है। हमेशा आधिकारिक साइट पर पुष्टि करें।",
       footer_responsibility: "सारथी फ़ॉर्म सही भरने में मदद करता है। हर जानकारी जाँचना और फ़ॉर्म जमा करना आपकी ज़िम्मेदारी है।",
       footer_stack: "संचालित: Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
       badge_ready: "तैयार",
@@ -645,7 +644,7 @@ document.addEventListener("DOMContentLoaded", () => {
       badge_manual: "अपलोड आवश्यक",
       badge_none: "जारी नहीं",
       btn_open_checklist: "चेकलिस्ट खोलें",
-      btn_read_official: "आधिकारिक अधिसूचना पढ़ें (लगभग 1–3 मिनट)",
+      btn_read_official: "आधिकारिक अधिसूचना पढ़ें (कुछ मिनट लगते हैं)",
       btn_upload_pdf: "आधिकारिक पीडीएफ अपलोड करें",
       not_out_yet: "अभी जारी नहीं",
       add_to_calendar: "गूगल कैलेंडर में जोड़ें",
@@ -838,8 +837,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name_placeholder: "आपका नाम (जैसे राहुल)",
       name_label: "मैं आपको किस नाम से बुलाऊँ?",
       btn_save_name: "सहेजें",
-      hero_btn_sample: "10 सेकंड में देखें कैसे काम करता है",
-      hero_btn_tour: "गाइडेड टूर (3 मिनट)",
+      hero_btn_sample: "डेमो देखें",
       hero_btn_check: "अपना फ़ॉर्म जाँचें",
       hero_btn_ask: "सारथी से पूछें",
       hero_step_1: "आपके दस्तावेज़ और विवरण",
@@ -849,7 +847,7 @@ document.addEventListener("DOMContentLoaded", () => {
       hero_step_2_text: "आधिकारिक अधिसूचना से जाँच",
       hero_step_3_text: "सुधार के बिंदु, पेज प्रमाण सहित",
       tile_find_title: "खोजें",
-      tile_find_desc: "38 राष्ट्रीय परीक्षाएँ और सरकारी नौकरियाँ खोजें",
+      tile_find_desc: "38 परीक्षाएँ और सरकारी नौकरियाँ खोजें",
       tile_find_action: "कैटलॉग देखें →",
       tile_check_title: "जाँचें",
       tile_check_desc: "आधिकारिक नियमों के अनुसार तत्काल सत्यापन",
@@ -1008,7 +1006,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyLanguage(lang) {
     currentLang = lang;
-    localStorage.setItem("saarthi_lang", lang);
+    try { localStorage.setItem("saarthi_lang", lang); } catch (e) {}
     document.documentElement.lang = lang;
 
     if (langToggleLabel) langToggleLabel.textContent = langNative(lang);
@@ -1081,7 +1079,6 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero-btn-sample": "hero_btn_sample",
       "hero-btn-catalog": "hero_btn_catalog",
       "hero-btn-voice": "hero_btn_voice",
-      "hero-btn-tour": "hero_btn_tour",
       // Scan modal
       "scan-modal-title": "scan_title",
       "scan-modal-sub": "scan_sub",
@@ -2038,6 +2035,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const ms = Date.UTC(+m[3], months[m[2]], +m[1], hh, mm) - 330 * 60000;
       heroDeadline = { ms, late: /LATE/.test(ca.status || ""), label: `${m[1]} ${m[2]} ${ca.deadline_time || ""}`.trim() };
       updateHeroLiveLine();
+      renderCatalogCards();
     } catch (e) { /* keep the static line */ }
   }
 
@@ -3200,7 +3198,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (err) {
       console.warn("Marksheet name fix error:", err);
       btn.disabled = false;
-      btn.innerHTML = `${t("btn_use_marksheet_name", { name: newName })}`;
+      btn.textContent = t("btn_use_marksheet_name", { name: newName });
     }
   });
 
@@ -3700,16 +3698,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // HERO BUTTON LISTENERS
   // ========================================================
   if (btnHeroSample) {
-    // The hero button shows the result straight away; the guided tour has its own button.
+    // One demo entry point: the guided tour, whose second step runs the live sample check.
     btnHeroSample.addEventListener("click", () => {
-      runSampleStudentFlow();
-      setTimeout(() => {
-        const el = document.getElementById("pipeline-stepper") || document.getElementById("readiness-card");
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 150);
+      if (window.SaarthiTour) window.SaarthiTour.start();
+      else runSampleStudentFlow();
     });
-    const btnHeroTour = document.getElementById("btn-hero-tour");
-    if (btnHeroTour) btnHeroTour.addEventListener("click", () => { if (window.SaarthiTour) window.SaarthiTour.start(); });
   }
   // Hooks for the guided tour (static/tour.js).
   window.SaarthiApp = { runSample: runSampleStudentFlow, openExam: openExamChecklistView, closeProof: closeProofViewer };
@@ -3727,20 +3720,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (btnHeroVoice) {
-    btnHeroVoice.addEventListener("click", () => {
-      openExamChecklistView("nta_jeemain2027");
-      const voiceBar = document.getElementById("voice-assistant-bar");
-      if (voiceBar) {
-        voiceBar.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      setTimeout(() => {
-        if (!isVoiceActive && typeof startVoiceSession === "function") {
-          startVoiceSession();
-        }
-      }, 500);
-    });
-  }
 
   // ========================================================
   // CATALOG RETRIEVAL & RENDERING
@@ -3932,6 +3911,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const currentSelectedId = selectExam ? selectExam.value : "";
 
     const winOf = (it) => {
+      // The rules base knows late-fee windows the catalog line does not, so it wins while it is still open.
+      if (it.id === "nta_jeemain2027" && heroDeadline && heroDeadline.ms > Date.now()) return { closed: false, closes: new Date(heroDeadline.ms) };
       const closes = parseWindowClose(it.apply_window);
       if (!closes) return { closed: false, closes: null };
       return { closed: closes.getTime() < Date.now(), closes };
@@ -4293,8 +4274,12 @@ document.addEventListener("DOMContentLoaded", () => {
       fd.append("exam", exam);
       fd.append("session", session);
 
+      // Adding an exam needs a sign-in, so every added exam is linked to an account.
+      const token = window.SA ? await window.SA.token() : null;
+      if (!token) throw new Error("Sign in on My profile first, then add the exam.");
       const res = await fetch("/api/upload-and-ingest", {
         method: "POST",
+        headers: { Authorization: "Bearer " + token },
         body: fd
       });
 
@@ -4409,7 +4394,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderInstantChecklist(data) {
     if (!data) return;
-    checklistExamTitle.textContent = `${data.exam || data.exam_id} (${data.body}) — Session ${data.session}`;
+    checklistExamTitle.textContent = `${data.exam || data.exam_id} (${data.body}) · Session ${data.session}`;
     readinessAsof.textContent = `Live: ${data.as_of_date}`;
 
     // 1. Can I Still Apply
@@ -5307,7 +5292,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       renderRulesContent(data);
     } catch (err) {
-      modalRulesContent.innerHTML = `<div class="alert alert-error">Error: ${err.message}</div>`;
+      modalRulesContent.innerHTML = `<div class="alert alert-error">Error: ${escapeHtml(err.message)}</div>`;
     }
   }
 

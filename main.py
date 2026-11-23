@@ -7,6 +7,7 @@ import asyncio
 import logging
 import os
 import re
+import json
 import time
 import uuid
 from typing import Any, Optional
@@ -17,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from google.cloud import firestore
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 import ratelimit
 from ratelimit import limit
@@ -49,6 +50,7 @@ app = FastAPI(
     title="SAARTHI Form-Readiness Layer",
     description="Official exam notification parser and student form-readiness assistant.",
     version="1.0.0",
+    docs_url=None, redoc_url=None, openapi_url=None,
 )
 
 app.add_middleware(GZipMiddleware, minimum_size=1024)
@@ -63,6 +65,9 @@ async def revalidate_static(request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    if request.url.path in ("/", "/stats"):
+        response.headers.setdefault("Cache-Control", "no-cache")
     return response
 
 
@@ -158,6 +163,13 @@ class AskRequest(BaseModel):
     exam_id: str = Field(max_length=80)
     profile: dict[str, Any] = Field(default_factory=dict, max_length=40)
     question: str = Field(min_length=1, max_length=600)
+
+    @field_validator("profile")
+    @classmethod
+    def _small_values(cls, v):
+        if any(len(str(x)) > 300 for x in v.values()) or any(len(str(k)) > 60 for k in v):
+            raise ValueError("Profile values are too long.")
+        return v
 
 
 class StatusRequest(BaseModel):
@@ -257,9 +269,10 @@ def ingest_catalog_endpoint(catalog_id: str):
 @app.post("/api/upload-and-ingest", dependencies=[Depends(limit("ingest", 4, 3600)), Depends(ratelimit.capped("ingest"))])
 async def upload_and_ingest_endpoint(
     file: UploadFile = File(...),
-    body: str = Form(...),
-    exam: str = Form(...),
-    session: str = Form(...),
+    body: str = Form(..., max_length=120),
+    exam: str = Form(..., max_length=120),
+    session: str = Form(..., max_length=60),
+    user: dict = Depends(accounts.full_user),
 ):
     """
     Manual 'Add a notification' upload (PDF + body + exam + session)
@@ -316,10 +329,14 @@ async def upload_and_ingest_endpoint(
                     gcs_paths=[gcs_path],
                     progress_callback=progress_callback,
                 )
+                # Provenance: this exam came from a signed-in user's upload, not from the curated catalog.
+                firestore.Client(project=PROJECT_ID).collection("exams").document(exam_id).set(
+                    {"origin": "user_upload", "uploaded_by": user["uid"]}, merge=True)
+                accounts.log_event("exam_uploaded", user["uid"], exam_id=exam_id)
             except Exception as err:
                 logger.exception(f"Manual ingest failed for {exam_id}: {err}")
                 JOBS[job_id]["status"] = "error"
-                JOBS[job_id]["error"] = str(err)
+                JOBS[job_id]["error"] = "Could not read this notification. Check that it is the official PDF and try again."
 
         import threading
         t = threading.Thread(target=run_worker, daemon=True)
@@ -333,15 +350,22 @@ async def upload_and_ingest_endpoint(
         raise HTTPException(status_code=500, detail="Upload failed. Please try again.")
 
 
-@app.get("/api/stats")
+_STATS_CACHE: dict = {}
+
+
+@app.get("/api/stats", dependencies=[Depends(limit("stats", 30, 60))])
 def get_stats_api():
     """Returns system stats: ready exams vs catalog total, rules, verified %, answers served, latency, tokens, cost."""
+    hit = _STATS_CACHE.get("v")
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
     try:
         out = get_system_stats()
         try:
             out["students"] = accounts.student_stats()
         except Exception as e:
             logger.warning(f"student stats failed: {e}")
+        _STATS_CACHE["v"] = (time.time(), out)
         return out
     except Exception as e:
         logger.exception(f"Failed to get stats: {e}")
@@ -514,6 +538,9 @@ async def page_image_endpoint(
         raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
+_ASK_CACHE = ratelimit.BoundedCache(300)
+
+
 @app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120)), Depends(ratelimit.capped("ask"))])
 def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
     """
@@ -527,12 +554,19 @@ def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
         if is_deep:
             ratelimit.check(f"askdeep:{ratelimit.client_ip(request)}", 6, 600)
             ratelimit.daily_cap("askdeep")
+        # Same exam, profile and question within 15 minutes gets the same answer without a second paid call
+        # (the demo's sample student asks the identical question every run).
+        key = json.dumps([req.exam_id, req.profile, req.question.strip().lower(), is_deep], sort_keys=True, default=str)
+        hit = _ASK_CACHE.get(key)
+        if hit and time.time() - hit[0] < 900:
+            return hit[1]
         result = ask_exam(
             exam_id=req.exam_id,
             profile=req.profile,
             question=req.question,
             deep=is_deep,
         )
+        _ASK_CACHE[key] = (time.time(), result)
         return result
     except HTTPException:
         raise
@@ -559,6 +593,7 @@ def list_exams():
                 "session": data.get("session", ""),
                 "version": data.get("version", 1),
                 "rule_count": data.get("rule_count", len(data.get("key_dates", []))),
+                "user_upload": data.get("origin") == "user_upload",
                 "verified_count": data.get("verified_count", 0),
                 "verified_ratio": data.get("verified_ratio", 0.0),
                 "ingested_at": data.get("ingested_at"),
@@ -595,7 +630,7 @@ async def websocket_voice_endpoint(websocket: WebSocket, exam_id: Optional[str] 
     """
     target_exam = exam_id or websocket.query_params.get("exam_id") or "nta_jeemain2027"
     origin = websocket.headers.get("origin", "")
-    ip = (websocket.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    ip = (websocket.headers.get("x-forwarded-for", "").split(",")[-1].strip()
           or (websocket.client.host if websocket.client else "unknown"))
     try:
         if not SAARTHI_ORIGIN.fullmatch(origin):

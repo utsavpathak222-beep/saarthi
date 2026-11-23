@@ -12,7 +12,7 @@ _MAX_KEYS = 20000
 
 def client_ip(request: Request) -> str:
     fwd = request.headers.get("x-forwarded-for", "")
-    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+    return fwd.split(",")[-1].strip() if fwd else (request.client.host if request.client else "unknown")
 
 
 def check(key: str, limit: int, window_s: int) -> None:
@@ -55,7 +55,7 @@ class BoundedCache(OrderedDict):
 import os
 
 _DAY: dict = {}
-DAILY_CAPS = {"ask": 1500, "askdeep": 150, "voice": 60, "checkdoc": 600, "ingest": 20}
+DAILY_CAPS = {"ask": 1500, "askdeep": 150, "voice": 60, "checkdoc": 600, "ingest": 20, "autofill": 2000}
 
 
 def daily_cap(name: str) -> None:

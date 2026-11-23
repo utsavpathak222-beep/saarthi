@@ -32,7 +32,7 @@
       <div class="brand">
         <div class="brand-mark" id="header-saarthi-mascot" aria-hidden="true"><img src="/static/brand/saarthi-mark.svg" alt="" width="44" height="44"></div>
         <div class="brand-text">
-          <h1 class="brand-title wm-chariot" aria-label="SAARTHI">SAARTH<span class="flag-i">I</span><svg class="wm-base" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wm-rein-g" x1="0" x2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".3"/><stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#C2410C"/></linearGradient></defs><path pathLength="1" d="M2 5 C 30 15, 120 15, 184 9" fill="none" stroke="url(#wm-rein-g)" stroke-width="3.6" stroke-linecap="round"/></svg><img class="wm-wheel" src="/static/brand/wm-wheel.svg" alt="" aria-hidden="true"></h1>
+          <div class="brand-title wm-chariot" role="img" aria-label="SAARTHI">SAARTH<span class="flag-i">I</span><svg class="wm-base" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wm-rein-g" x1="0" x2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".3"/><stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#C2410C"/></linearGradient></defs><path pathLength="1" d="M2 5 C 30 15, 120 15, 184 9" fill="none" stroke="url(#wm-rein-g)" stroke-width="3.6" stroke-linecap="round"/></svg><img class="wm-wheel" src="/static/brand/wm-wheel.svg" alt="" aria-hidden="true"></div>
           <p class="brand-tagline" id="i18n-brand-tagline">Every Arjun needs a Saarthi</p>
         </div>
       </div>
@@ -45,8 +45,9 @@
         </button>
         
         <a href="/how-it-works" class="btn btn-header-action btn-info" id="btn-how" aria-label="How SAARTHI works" title="How SAARTHI works"><span class="info-dot" aria-hidden="true">i</span><span class="btn-info-label">How it works</span></a>
+        <a href="/institute" class="btn btn-header-action" id="btn-institutes">Institutes</a>
         <a href="/me" class="btn btn-header-action" id="btn-my-profile">My profile</a>
-        <button id="btn-open-manual-upload" type="button" class="btn btn-header-action" aria-label="Add custom notification PDF"><span id="i18n-nav-add-notif">＋ Add</span></button>
+        <button id="btn-open-manual-upload" type="button" class="btn btn-header-action" aria-label="Add custom notification PDF"><span id="i18n-nav-add-notif">＋ Add an exam</span></button>
       </div>
     </div>
   </header>
@@ -66,9 +67,9 @@
 
         <!-- Big Primary CTA & Secondary Actions -->
         <div class="hero-actions-center">
-          <button type="button" class="btn btn-hero-primary-big" id="btn-hero-sample" aria-label="See it work in 10 seconds">
-            <i data-lucide="zap" aria-hidden="true"></i>
-            <span id="hero-btn-sample">See it work in 10 seconds</span>
+          <button type="button" class="btn btn-hero-primary-big" id="btn-hero-sample" aria-label="Watch a demo">
+            <i data-lucide="play-circle" aria-hidden="true"></i>
+            <span id="hero-btn-sample">Watch a demo</span>
           </button>
           
           <div class="hero-secondary-row">
@@ -76,13 +77,9 @@
               <i data-lucide="file-check-2" aria-hidden="true"></i>
               <span id="hero-btn-catalog">Check my own form</span>
             </button>
-            <button type="button" class="btn btn-hero-secondary-clean" id="btn-hero-voice" aria-label="Ask Saarthi">
+            <button type="button" class="btn btn-hero-secondary-clean" id="btn-hero-voice" aria-label="Ask SAARTHI">
               <i data-lucide="mic" aria-hidden="true"></i>
-              <span id="hero-btn-voice">Ask Saarthi</span>
-            </button>
-            <button type="button" class="btn btn-hero-secondary-clean" id="btn-hero-tour" aria-label="Guided tour">
-              <i data-lucide="presentation" aria-hidden="true"></i>
-              <span id="hero-btn-tour">Guided tour (3 min)</span>
+              <span id="hero-btn-voice">Ask SAARTHI</span>
             </button>
           </div>
         </div>
@@ -92,7 +89,7 @@
           <div class="stage-wheel" aria-hidden="true"><img src="/static/brand/saarthi-wheel-flat.svg" alt=""></div>
           <!-- Mascot & Speech Bubble Row -->
         <div class="hero-mascot-speech-wrap">
-          <div class="saarthi-mascot state-idle" id="hero-saarthi-mascot" role="img" aria-label="Saarthi Mascot">
+          <div class="saarthi-mascot state-idle" id="hero-saarthi-mascot" role="img" aria-label="SAARTHI mascot">
             <svg class="saarthi-svg buddy-svg" viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="bh-shell" cx=".36" cy=".26" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#EEEBFF"/><stop offset=".8" stop-color="#B9B1F0"/><stop offset="1" stop-color="#7D73C9"/></radialGradient>
@@ -213,47 +210,6 @@
       </div>
     </section>
 
-    <!-- Bento Grid Section (4 Big Friendly Tiles) -->
-    <section class="bento-grid-section" id="bento-grid-section" aria-label="Quick Journey Actions">
-      <div class="bento-grid">
-        <div class="bento-tile tile-find" id="tile-find" role="button" tabindex="0" aria-label="Find exams and jobs">
-          <div class="tile-icon-wrap"><i data-lucide="search" class="tile-lucide-icon" aria-hidden="true"></i></div>
-          <div class="tile-content">
-            <h3 class="tile-title" id="i18n-tile-find-title">Find</h3>
-            <p class="tile-desc" id="i18n-tile-find-desc">Official catalog of 38 national exams and government jobs.</p>
-          </div>
-          <span class="tile-arrow" aria-hidden="true">→</span>
-        </div>
-
-        <div class="bento-tile tile-check" id="tile-check" role="button" tabindex="0" aria-label="Check your form">
-          <div class="tile-icon-wrap"><i data-lucide="check-circle-2" class="tile-lucide-icon" aria-hidden="true"></i></div>
-          <div class="tile-content">
-            <h3 class="tile-title" id="i18n-tile-check-title">Check</h3>
-            <p class="tile-desc" id="i18n-tile-check-desc">Check photo, signature, marksheet & dates against official rules.</p>
-          </div>
-          <span class="tile-arrow" aria-hidden="true">→</span>
-        </div>
-
-        <div class="bento-tile tile-fix" id="tile-fix" role="button" tabindex="0" aria-label="Fix rejected documents">
-          <div class="tile-icon-wrap"><i data-lucide="sparkles" class="tile-lucide-icon" aria-hidden="true"></i></div>
-          <div class="tile-content">
-            <h3 class="tile-title" id="i18n-tile-fix-title">Fix</h3>
-            <p class="tile-desc" id="i18n-tile-fix-desc">One-click safe resizer brings photo and signature inside the limit.</p>
-          </div>
-          <span class="tile-arrow" aria-hidden="true">→</span>
-        </div>
-
-        <div class="bento-tile tile-track" id="tile-track" role="button" tabindex="0" aria-label="Track your applications">
-          <div class="tile-icon-wrap"><i data-lucide="bookmark-check" class="tile-lucide-icon" aria-hidden="true"></i></div>
-          <div class="tile-content">
-            <h3 class="tile-title" id="i18n-tile-track-title">Track</h3>
-            <p class="tile-desc" id="i18n-tile-track-desc">Saved applications, live countdowns & Google Calendar sync.</p>
-          </div>
-          <span class="tile-arrow" aria-hidden="true">→</span>
-        </div>
-      </div>
-    </section>
-
     <!-- Track: My Applications Section -->
     <section class="card my-apps-card" id="my-applications-section" aria-labelledby="my-apps-title">
       <div class="card-header flex-between flex-wrap gap-8">
@@ -261,7 +217,7 @@
           <i data-lucide="bookmark-check" class="section-lucide-icon" aria-hidden="true" style="margin-top: 3px;"></i>
           <div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <h2 id="my-apps-title" class="section-title" style="margin: 0;">Track: My Applications</h2>
+              <h2 id="my-apps-title" class="section-title" style="margin: 0;">My applications</h2>
               <span class="badge badge-pill badge-apps-count" id="my-apps-badge-count">1 saved</span>
             </div>
             <p class="section-desc" id="i18n-my-apps-desc" style="margin-top: 4px;">Track deadlines, submission status, and add alerts to your calendar.</p>
@@ -299,7 +255,7 @@
       <div id="catalog-full-browser">
         <div class="card-header flex-between">
           <div>
-            <h2 id="profile-section-title" class="section-title">Official exam & job catalog</h2>
+            <h2 id="profile-section-title" class="section-title">Official exam and job catalog</h2>
             <p class="section-desc" id="i18n-catalog-desc">Search official notifications across exams and government jobs. Ready entries open instantly.</p>
           </div>
           <button id="btn-refresh-exams-top" class="btn btn-outline" type="button" aria-label="Reload catalog">
@@ -315,7 +271,7 @@
               type="text" 
               id="catalog-search" 
               class="catalog-search-input" 
-              placeholder="Search 38 national exams and jobs (e.g. JEE, UPSC, CLAT, NIFT)..." 
+              placeholder="Search 38 exams and jobs (e.g. JEE, UPSC, CLAT, NIFT)..." 
               aria-label="Search official catalog"
             >
           </div>
@@ -689,7 +645,7 @@
       </div>
     </section>
 
-    <!-- Old inline Q&A: replaced by the Ask Saarthi drawer; kept hidden so existing JS refs stay valid -->
+    <!-- Old inline Q&A: replaced by the Ask SAARTHI drawer; kept hidden so existing JS refs stay valid -->
     <section class="card chat-card" aria-labelledby="chat-section-title" style="display: none;">
       <div class="card-header flex-between">
         <div>
@@ -830,7 +786,7 @@
 
     <!-- Ingested Exams Grid (collapsed) -->
     <details class="more-details card admin-details">
-      <summary class="more-summary"><span id="i18n-admin-registry-summary">Exams Saarthi has already read (rules registry)</span></summary>
+      <summary class="more-summary"><span id="i18n-admin-registry-summary">Exams SAARTHI has already read</span></summary>
     <section aria-labelledby="exams-list-title">
       <div class="card-header flex-between">
         <div>
@@ -919,7 +875,7 @@
           <h3 id="manual-modal-title" style="font-size: 18px; font-weight: 700; color: var(--neutral-dark);">Add Custom Exam / Job Notification</h3>
           <button type="button" id="btn-close-manual-modal" class="btn-close" aria-label="Close manual upload modal">✕</button>
         </div>
-        <p style="font-size: 15px; color: var(--neutral-mid);" id="i18n-manual-modal-sub">Upload any official notification PDF not currently in the national catalog.</p>
+        <p style="font-size: 15px; color: var(--neutral-mid);" id="i18n-manual-modal-sub">Upload any official notification PDF not in the catalog yet.</p>
 
         <form id="manual-upload-form" style="display: flex; flex-direction: column; gap: 14px;">
           <div class="form-group">
@@ -1029,7 +985,7 @@
   </main>
 
   <!-- Floating Round Mascot Button (Bottom Right) -->
-  <button type="button" class="btn-floating-saarthi" id="btn-floating-saarthi" aria-label="Ask Saarthi" title="Ask Saarthi">
+  <button type="button" class="btn-floating-saarthi" id="btn-floating-saarthi" aria-label="Ask SAARTHI" title="Ask SAARTHI">
     <div class="floating-mascot-icon">
       <svg class="mini-mascot-svg buddy-svg" viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -1106,7 +1062,7 @@
     </div>
   </button>
 
-  <!-- Ask Saarthi Chat Drawer (Slide-over on desktop / bottom-sheet on mobile) -->
+  <!-- Ask SAARTHI Chat Drawer (Slide-over on desktop / bottom-sheet on mobile) -->
   <aside class="saarthi-drawer-overlay" id="saarthi-drawer-overlay" style="display: none;" aria-hidden="true">
     <div class="saarthi-drawer-backdrop" id="saarthi-drawer-backdrop"></div>
     <div class="saarthi-drawer-card" id="saarthi-drawer-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
@@ -1187,11 +1143,11 @@
 </svg>
           </div>
           <div>
-            <h3 id="drawer-title" class="drawer-title">Ask Saarthi</h3>
+            <h3 id="drawer-title" class="drawer-title">Ask SAARTHI</h3>
             <span class="drawer-subtitle" id="drawer-context-label">JEE Main 2027 · Page-cited Q&A</span>
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-drawer" id="btn-close-drawer" aria-label="Close Ask Saarthi drawer">✕</button>
+        <button type="button" class="btn-close btn-close-drawer" id="btn-close-drawer" aria-label="Close Ask SAARTHI drawer">✕</button>
       </div>
 
       <!-- Quick Suggested Chips -->
@@ -1221,7 +1177,7 @@
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p class="official-disclaimer" id="i18n-footer-disclaimer">Not an official service of any exam body. Always confirm on the official site.</p>
+      <p class="official-disclaimer" id="i18n-footer-disclaimer">Not an official NTA/ICAI/UPSC service. Always confirm on the official site.</p>
       <p class="official-disclaimer" id="i18n-footer-responsibility">SAARTHI helps you fill your form correctly. Checking every detail and submitting the form stays your responsibility.</p>
       <p class="stack-note footer-links"><a href="/how-it-works">How SAARTHI works</a><a href="/stats">Live stats</a><a href="/privacy">Privacy notice and terms</a></p>
       <p class="stack-note" id="i18n-footer-stack">Powered by Gemini 3.8 Flash &middot; Gemini 3.1 Pro &middot; Gemini 4 Hydrogen &middot; Google Cloud</p>

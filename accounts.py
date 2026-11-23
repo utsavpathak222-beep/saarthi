@@ -119,6 +119,8 @@ def verify_token(token: str) -> dict:
     claims = id_token.verify_firebase_token(token, _req, audience=PROJECT_ID)
     if not claims or not claims.get("email"):
         raise ValueError("Token has no email")
+    if not claims.get("email_verified"):
+        raise ValueError("Email not verified")
     return claims
 
 
@@ -194,6 +196,10 @@ def log_event(kind: str, uid: Optional[str] = None, **extra) -> None:
         logger.debug(f"event log failed: {e}")
 
 
+def consented(snap) -> bool:
+    return bool(snap.exists and ((snap.to_dict() or {}).get("consent") or {}).get("terms"))
+
+
 def _user_doc(uid: str):
     return db().collection("users").document(uid)
 
@@ -222,7 +228,7 @@ async def profile_schema():
 @router.get("/api/me")
 async def get_me(user: dict = Depends(full_user)):
     snap = _user_doc(user["uid"]).get()
-    if not snap.exists:
+    if not consented(snap):
         return {"uid": user["uid"], "email": user["email"], "registered": False}
     return {**public_user(snap.to_dict()), "uid": user["uid"], "registered": True}
 
@@ -274,7 +280,7 @@ class ProfileUpdate(BaseModel):
 async def put_profile(req: ProfileUpdate, user: dict = Depends(full_user)):
     ref = _user_doc(user["uid"])
     snap = ref.get()
-    if not snap.exists:
+    if not consented(snap):
         raise HTTPException(status_code=409, detail="Accept the data notice first.")
     current = (snap.to_dict() or {}).get("profile") or {}
     for k, v in req.profile.items():
@@ -369,7 +375,7 @@ async def create_device_key(user: dict = Depends(full_user)):
     """Key for the SAARTHI Autofill extension. Stored only as a hash; revoked with one call."""
     if user.get("device"):
         raise HTTPException(status_code=403, detail="Connect from the SAARTHI site.")
-    if not _user_doc(user["uid"]).get().exists:
+    if not consented(_user_doc(user["uid"]).get()):
         raise HTTPException(status_code=409, detail="Accept the data notice first.")
     key = DEVICE_PREFIX + secrets.token_urlsafe(32)
     db().collection("device_keys").document(_key_hash(key)).set(

@@ -19,6 +19,8 @@ from google.genai import types
 from google.cloud import firestore
 from PIL import Image
 
+Image.MAX_IMAGE_PIXELS = 40_000_000
+
 from ingest import PROJECT_ID
 from status import get_exam_data
 

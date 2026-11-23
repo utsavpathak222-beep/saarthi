@@ -7,6 +7,8 @@
     "Check a form": "फ़ॉर्म जाँचें",
     "My profile": "मेरी प्रोफ़ाइल",
     "Institutes": "संस्थान",
+    "How it works": "यह कैसे काम करता है",
+    "Your activity": "आपकी गतिविधि",
     "Privacy and terms": "गोपनीयता और शर्तें",
     "Not an official NTA/ICAI/UPSC service. Always confirm on the official site.": "यह NTA/ICAI/UPSC की आधिकारिक सेवा नहीं है। हमेशा आधिकारिक साइट पर पुष्टि करें।",
     "Loading…": "लोड हो रहा है…",

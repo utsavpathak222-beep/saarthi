@@ -15,8 +15,6 @@
       body: "Forms get rejected for small things: a photo over the size limit, a name that does not match the marksheet, a certificate dated too early. The rules are spread across a long PDF. SAARTHI reads that PDF and checks the form against it." },
     { page: HOME, target: "#btn-lang-toggle", title: "11 languages",
       body: "The whole app works in English, Hindi and nine other Indian languages. Dates, page numbers and quotes from the notification stay exactly as printed." },
-    { page: HOME, target: "#bento-grid-section", title: "Four jobs",
-      body: "Find the right exam, check the documents, fix what is wrong, and track deadlines. The rest of the tour shows each one working." },
     { page: HOME, target: "#catalog-section", title: "Exams and jobs, grouped by field",
       body: "The catalog lists exams and government jobs by field, with their current status. Search by name, or open any card to see its rules.",
       enter: () => clickIf("#btn-hero-catalog", false) },

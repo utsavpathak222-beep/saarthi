@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SAARTHI live stats</title>
+  <meta name="description" content="Live SAARTHI usage and cost, counted from the database.">
   <link rel="icon" type="image/svg+xml" href="/static/brand/saarthi-mark.svg">
   <link rel="apple-touch-icon" href="/static/brand/icon-180.png">
   <link rel="stylesheet" href="/static/style.css">
@@ -120,7 +121,8 @@
     <nav class="acct-nav" aria-label="Main">
       <a href="/">Check a form</a>
       <a href="/how-it-works">How it works</a>
-      <a href="/stats" aria-current="page">Live stats</a>
+      <a href="/institute">Institutes</a>
+      <a href="/me">My profile</a>
     </nav>
   </header>
 
@@ -211,7 +213,7 @@
       </p>
       <ul style="list-style: disc inside; font-size: 16px; color: var(--neutral-dark); line-height: 1.8;">
         <li><strong>Gemini 3.8 Flash Input Rate:</strong> $0.75 per 1,000,000 tokens (Vertex intro price to 31 Dec 2026)</li>
-        <li><strong>Gemini 3.8 Flash Output Rate:</strong> $3.00 per 1,000,000 candidates tokens</li>
+        <li><strong>Gemini 3.8 Flash Output Rate:</strong> $3.00 per 1,000,000 output tokens</li>
         <li><strong>Currency Conversion:</strong> 1 USD = ₹88.00 INR</li>
         <li><strong>Formula:</strong> <code>Cost (₹) = ((InputTokens × $0.75 / 10⁶) + (OutputTokens × $3.00 / 10⁶)) × 88</code></li>
       </ul>
@@ -220,7 +222,7 @@
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p class="official-disclaimer">Not an official service of any exam body. Always confirm on the official site.</p>
+      <p class="official-disclaimer">Not an official NTA/ICAI/UPSC service. Always confirm on the official site. <a href="/privacy">Privacy and terms</a></p>
     </div>
   </footer>
 
@@ -293,5 +295,6 @@
     document.addEventListener("DOMContentLoaded", loadStats);
   </script>
   <script src="/static/tour.js"></script>
+  <script src="/static/i18n-lite.js"></script>
 </body>
 </html>

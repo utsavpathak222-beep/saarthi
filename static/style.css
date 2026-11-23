@@ -4385,3 +4385,7 @@ button, input, select, textarea { font: inherit; }
   .btn-header-action, #btn-lang-toggle { min-height: 40px; }
 }
 .citation-card:empty, .mini-citation:empty { display: none !important; }
+
+
+/* Headings that receive focus from script (for screen readers) need no visible ring. */
+[tabindex="-1"]:focus { outline: none; }

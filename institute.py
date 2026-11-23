@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from ratelimit import limit
 
-from accounts import full_user, db, log_event, profile_completion, today_ist
+from accounts import full_user, db, log_event, profile_completion, today_ist, consented
 from forms import open_window
 
 logger = logging.getLogger("saarthi.institute")
@@ -85,7 +85,7 @@ async def join(req: JoinIn, user: dict = Depends(full_user)):
     code, b = _batch(req.code)
     ref = db().collection("users").document(user["uid"])
     snap = ref.get()
-    if not snap.exists:
+    if not consented(snap):
         raise HTTPException(status_code=409, detail="Accept the data notice first.")
     member = db().collection("batches").document(code).collection("members").document(user["uid"])
     if not member.get().exists:
@@ -103,7 +103,9 @@ async def leave(code: str, user: dict = Depends(full_user)):
     if member.get().exists:
         member.delete()
         db().collection("batches").document(code).update({"member_count": firestore.Increment(-1)})
-    db().collection("users").document(user["uid"]).set({"batches": firestore.ArrayRemove([code])}, merge=True)
+    uref = db().collection("users").document(user["uid"])
+    if uref.get().exists:  # never create an empty user record, which would look like a registered account
+        uref.update({"batches": firestore.ArrayRemove([code])})
     return {"left": code}
 
 

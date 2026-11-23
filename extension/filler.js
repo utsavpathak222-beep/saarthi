@@ -6,7 +6,15 @@
   const SKIP_TYPES = new Set(["hidden", "submit", "button", "image", "reset", "password", "checkbox"]);
   // Same rule as the server: never read or fill OTP, captcha, PIN, payment or declaration boxes.
   const SENSITIVE = /captcha|\botp\b|one.?time|password|passcode|\bpin\b(?!\s*code)|\bcvv\b|card.?(no|number)|expiry|\bupi\b|net.?banking|\bifsc\b|account.?(no|number)|security.?(code|answer|question)|aadhaar|verif\w*.?code|characters? (shown|in the image)|declar|i agree|undertak|hereby|i accept|i confirm|certify/i;
-  const isSensitive = (label, name) => SENSITIVE.test(String(label).replace(/\([^)]*\)/g, " ")) || SENSITIVE.test(name || "");
+  // "OTP will be sent" under a mobile label is a hint about that field, not an OTP box.
+  const HINT = /\([^)]*\)|\botp\s+(will|would|shall)\s+be\s+sent[^.]*/gi;
+  // A field named "pin" whose label says Pin Code is the postal code, not a PIN.
+  const POSTAL = /pin\s*-?code|pincode|postal|zip/i;
+  const isSensitive = (label, name) => {
+    const l = String(label).replace(HINT, " ");
+    if (SENSITIVE.test(l)) return true;
+    return !POSTAL.test(l) && SENSITIVE.test(name || "");
+  };
 
   function shown(node) {
     if (!node || node.closest("[hidden], [aria-hidden=true]")) return false;
@@ -71,6 +79,7 @@
     const files = [];
     const seenRadio = new Set();
     let idx = 0;
+    let skipped = 0; // boxes SAARTHI leaves alone on purpose, shown in the popup
     // Clear markers from an earlier step so a stale index can never point at the wrong box.
     document.querySelectorAll("[data-saarthi-idx], [data-saarthi-file]").forEach((el) => {
       delete el.dataset.saarthiIdx;
@@ -78,7 +87,10 @@
     });
     document.querySelectorAll("input, select, textarea").forEach((el) => {
       const type = (el.type || el.tagName).toLowerCase();
-      if (SKIP_TYPES.has(type) || !visible(el)) return;
+      if (SKIP_TYPES.has(type) || !visible(el)) {
+        if ((type === "password" || type === "checkbox") && visible(el)) skipped++;
+        return;
+      }
       if (type === "file") {
         el.dataset.saarthiFile = String(files.length);
         files.push({ index: files.length, label: labelFor(el), accept: el.accept || "" });
@@ -89,12 +101,12 @@
         seenRadio.add(el.name);
         const group = Array.from(document.querySelectorAll(`input[type=radio][name="${CSS.escape(el.name)}"]`));
         const gl = groupLabel(group);
-        if (isSensitive(gl, el.name)) return;
+        if (isSensitive(gl, el.name)) { skipped++; return; }
         group.forEach((r) => (r.dataset.saarthiIdx = String(idx)));
         fields.push({ index: idx++, label: groupLabel(group), name: el.name, type: "radio", placeholder: "", options: group.map(radioLabel) });
         return;
       }
-      if (isSensitive(labelFor(el) + " " + (el.placeholder || ""), el.name || el.id)) return;
+      if (isSensitive(labelFor(el) + " " + (el.placeholder || ""), el.name || el.id)) { skipped++; return; }
       el.dataset.saarthiIdx = String(idx);
       fields.push({
         index: idx++, label: labelFor(el), name: el.name || el.id || "", type: el.tagName === "SELECT" ? "select" : type,
@@ -102,7 +114,7 @@
         options: el.tagName === "SELECT" ? Array.from(el.options).filter((o) => o.value !== "").map((o) => o.text.trim()) : [],
       });
     });
-    return { title: document.title, url: location.href, fields, files };
+    return { title: document.title, url: location.href, fields, files, skipped };
   }
 
   function setNative(el, value) {

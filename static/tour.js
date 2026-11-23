@@ -69,8 +69,16 @@
     { page: "/form?exam=nta_jeemain2027", target: ["#pf-sections", "#main-content"], title: "Your form, pre-filled",
       body: "The JEE Main application, filled from the profile and checked rule by rule. Missing fields are marked, each field has a copy button, and the sheet prints for a cyber cafe operator.",
       missing: "Sign in to show this part live." },
-    { page: "/demo-portal", target: "#app", title: "Filling the official site",
-      body: "This is a sample application form, not a real portal. With the SAARTHI Chrome extension the student signs in and solves the CAPTCHA, then SAARTHI fills each field from the profile. It never clicks submit or pay; the student reviews and submits." },
+    { page: "/me", target: ["#ext-card", "#view-signin"], title: "Connect the Chrome extension",
+      body: "SAARTHI Autofill is a Chrome extension, pinned at the top right of this browser. Connect extension links it to this account once. The student can cut the link any time with Disconnect all. It is a working prototype, not yet on the Chrome Web Store.",
+      missing: "Sign in to show this part live." },
+    { page: "/demo-portal", target: "#app", title: "A sample exam portal",
+      body: "This page stands in for an official portal; we never test on real government sites. Its labels are worded differently from the profile on purpose. On a real portal the student registers and logs in here themselves." },
+    { page: "/demo-portal", place: "topright", title: "Click the SAARTHI icon, then Fill this page",
+      body: "Click the SAARTHI Autofill icon in the Chrome toolbar and press Fill this page. It reads only the labels, field types and dropdown options on this page, and SAARTHI picks the matching profile value for each one. Press Next when the fields turn yellow." },
+    { page: "/demo-portal", target: ['[title^="Filled by SAARTHI"]'], targetUp: "table", place: "topright", title: "Filled, and left for the student",
+      body: "Every yellow box came from the profile; hover one to see which value. OTP, captcha and password stay empty. On each page the student presses Save and Next and fills again. Uploads, payment and the declaration stay with the student, who checks every field and submits.",
+      missing: "No yellow fields yet: click the SAARTHI icon in the toolbar, then Fill this page." },
     { page: "/institute", target: ["#view-list", "#view-batch", "#view-signin"], title: "For coaching institutes",
       body: "An institute creates a batch and shares a join link. It sees each student's profile progress, documents ready and next deadline, and can export a CSV. Institutes pay; students never do.",
       missing: "Sign in to show this part live." },
@@ -295,7 +303,9 @@
     const el = targetEl && document.contains(targetEl) && visible(targetEl) ? targetEl : null;
     if (!el) {
       hole.classList.add("st-none");
-      if (vw > 640) { card.style.left = `${(vw - card.offsetWidth) / 2}px`; card.style.top = `${Math.max(16, (vh - card.offsetHeight) / 2)}px`; }
+      // place:"topright" keeps the card near the browser toolbar, where the extension icon is.
+      if (vw > 640 && STEPS[idx].place === "topright") { card.style.left = `${vw - card.offsetWidth - 16}px`; card.style.top = "16px"; }
+      else if (vw > 640) { card.style.left = `${(vw - card.offsetWidth) / 2}px`; card.style.top = `${Math.max(16, (vh - card.offsetHeight) / 2)}px`; }
     } else {
       hole.classList.remove("st-none");
       const r = el.getBoundingClientRect();

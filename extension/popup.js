@@ -61,7 +61,7 @@ $("fill").addEventListener("click", async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["filler.js"] });
     const [{ result: page }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => window.__saarthi.collect() });
-    if (!page.fields.length && !page.files.length) throw new Error("No form fields found on this page.");
+    if (!page.fields.length && !page.files.length && !page.skipped) throw new Error("No form fields found on this page.");
     btn.textContent = "Matching your profile…";
     const res = await api("/api/autofill/map", {
       method: "POST",
@@ -76,10 +76,13 @@ $("fill").addEventListener("click", async () => {
     }
     btn.textContent = "Filling…";
     const [{ result: out }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: (f, d) => window.__saarthi.fill(f, d), args: [map.fills, docs] });
-    const left = page.fields.length - out.filled.length;
-    show(`<b>Filled ${out.filled.length} of ${page.fields.length} fields</b>${out.attached.length ? `, attached ${out.attached.join(", ")}` : ""}.
+    const left = Math.max(0, page.fields.length - out.filled.length - map.skipped);
+    const skipped = (page.skipped || 0) + map.skipped;
+    const uploads = page.files.length - out.attached.length;
+    show(`<b>Filled ${out.filled.length} field${out.filled.length === 1 ? "" : "s"}</b>${out.attached.length ? `, attached ${out.attached.join(", ")}` : ""}.
       <ul><li>${left} left for you (not in your profile, or needs your choice).</li>
-      <li>${map.skipped} skipped on purpose (captcha, OTP, password, payment, declarations, uploads).</li></ul>
+      <li>${skipped} skipped on purpose (captcha, OTP, password, payment, declarations).</li>
+      ${uploads > 0 ? `<li>${uploads} upload${uploads === 1 ? "" : "s"} for you to attach.</li>` : ""}</ul>
       Check the yellow fields, then submit yourself.`);
   } catch (e) {
     show("Could not fill: " + e.message, true);

@@ -283,15 +283,18 @@ SENSITIVE = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bpin\b(?!\
 _ALWAYS = re.compile(r"captcha|\botp\b|one.?time|password|passcode|\bpin\b(?!\s*code)|verif\w*.?code|characters? shown|"
                      r"declar|i agree|i confirm|certify|undertak|hereby", re.I)
 _CONTACT = re.compile(r"mobile|phone|e-?mail", re.I)
+_POSTAL = re.compile(r"pin\s*-?code|pincode|postal|zip", re.I)  # name="pin" with label "Pin Code" is the postal code
 
 
 def _is_sensitive(f) -> bool:
     text = " ".join([f.label, f.name, f.placeholder])
     if not SENSITIVE.search(text):
         return False
-    label = re.sub(r"\([^)]*\)", " ", f.label)  # "(OTP will be sent)" is a hint, not what the box asks for
-    if _ALWAYS.search(label) or _ALWAYS.search(f.name):
+    label = re.sub(r"\([^)]*\)|\botp\s+(will|would|shall)\s+be\s+sent[^.]*", " ", f.label, flags=re.I)  # "(OTP will be sent)" is a hint, not what the box asks for
+    if _ALWAYS.search(label) or (_ALWAYS.search(f.name) and not _POSTAL.search(label)):
         return True
+    if _POSTAL.search(label):
+        return False
     # "Mobile No. (OTP will be sent)" is the mobile field, not the OTP box: the OTP word is only in the hint.
     return not _CONTACT.search(f.label)
 

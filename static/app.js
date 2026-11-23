@@ -4318,6 +4318,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const data = await res.json();
+      try {
+        const mine = JSON.parse(localStorage.getItem("saarthi_my_uploads") || "[]");
+        if (!mine.includes(data.exam_id)) mine.push(data.exam_id);
+        localStorage.setItem("saarthi_my_uploads", JSON.stringify(mine.slice(-20)));
+      } catch (e) {}
       pollIngestJob(data.job_id, data.exam_id);
     } catch (err) {
       console.error(err);
@@ -5250,7 +5255,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function fetchExams() {
     try {
-      const res = await fetch("/api/exams");
+      let mine = [];
+      try { mine = JSON.parse(localStorage.getItem("saarthi_my_uploads") || "[]"); } catch (e) {}
+      const res = await fetch("/api/exams" + (mine.length ? "?mine=" + encodeURIComponent(mine.join(",")) : ""));
       if (!res.ok) throw new Error("Could not load registered exams");
       allExams = await res.json();
       if (catalogCardsContainer && catalogData && (catalogData.exams || catalogData.jobs)) renderCatalogCards();

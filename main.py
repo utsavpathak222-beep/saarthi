@@ -67,6 +67,9 @@ async def revalidate_static(request, call_next):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    # Conservative CSP: blocks plugins, <base> hijacking and framing by other sites without touching sign-in scripts.
+    response.headers.setdefault("Content-Security-Policy", "object-src 'none'; base-uri 'self'; frame-ancestors 'self'")
+    response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(), payment=()")
     if request.url.path in ("/", "/stats"):
         response.headers.setdefault("Cache-Control", "no-cache")
     return response
@@ -588,14 +591,18 @@ def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
 
 
 @app.get("/api/exams")
-def list_exams():
-    """Lists all ingested exams from Firestore."""
+def list_exams(mine: str = ""):
+    """Lists ingested exams. A user-uploaded exam is listed only for the browser that added it (?mine=id,id),
+    so one person's upload never shows up on everyone's home page."""
     try:
         db = firestore.Client(project=PROJECT_ID)
         docs = db.collection("exams").stream()
+        own = {x for x in mine.split(",")[:20] if x}
         exams = []
         for d in docs:
             data = d.to_dict()
+            if data.get("origin") == "user_upload" and d.id not in own:
+                continue
             exams.append({
                 "id": d.id,
                 "body": data.get("body", ""),

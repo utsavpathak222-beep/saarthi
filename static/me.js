@@ -400,7 +400,7 @@
     try {
       [schema, exams, me] = await Promise.all([
         schema || fetch("/api/profile-schema").then((r) => r.json()),
-        exams.length ? exams : fetch("/api/exams").then((r) => r.json()).catch(() => []),
+        exams.length ? exams : fetch("/api/exams" + (() => { try { const m = JSON.parse(localStorage.getItem("saarthi_my_uploads") || "[]"); return m.length ? "?mine=" + encodeURIComponent(m.join(",")) : ""; } catch (e) { return ""; } })()).then((r) => r.json()).catch(() => []),
         SA.api("/api/me"),
       ]);
       if (!me.registered) {

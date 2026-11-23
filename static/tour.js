@@ -100,7 +100,7 @@
       body: "SAARTHI never submits, pays, logs in or handles OTPs. The student registers, checks every field, pays and submits. Their responsibility for the form stays with them." },
     { page: "/stats", target: [".metrics-grid", "main"], title: "Live numbers",
       body: "Exams ready, verified rules, answers served, response time and cost per answer, read from live logs. Nothing on this page is typed in by hand." },
-    { core: true, page: "/stats", target: [".metrics-grid", "main"], title: "That is SAARTHI",
+    { core: true, page: "/stats", side: true, target: [".metrics-grid", "main"], title: "That is SAARTHI",
       body: "Exams ready, rules matched to a page, answers given and cost per answer, all live from the database. SAARTHI checks, fixes and fills exam forms with every rule traced to the official page. It works for any exam with a published notification, and it is not an official NTA, ICAI or UPSC service: the student always checks and submits.", last: true },
   ];
 

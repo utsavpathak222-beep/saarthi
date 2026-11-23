@@ -99,6 +99,8 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+    /* Guided tour on a wide screen: the page moves left so the tour card sits beside the numbers. */
+    html.st-side .stats-container { max-width: none; box-sizing: border-box; margin-left: 24px; margin-right: 0; padding-right: 400px; }
     @media (max-width: 480px) {
       .metrics-grid {
         grid-template-columns: 1fr;

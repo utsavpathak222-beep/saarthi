@@ -76,3 +76,37 @@
   .how-block { box-shadow: none; break-inside: avoid; }
   .arch { min-width: 0; }
 }
+
+/* Input / process / output, scope lists, cost table, responsibility note */
+.ipo-grid, .scope-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.scope-grid { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+.ipo-col, .scope-col { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: #fff; }
+.ipo-col h3, .scope-col h3, .how-sub { font-size: 16px; margin: 0 0 8px; color: #27216F; }
+.how-sub { margin-top: 24px; }
+.ipo-col ul, .scope-col ul, .how-todo { margin: 0; padding-left: 18px; line-height: 1.55; font-size: 15px; }
+.ipo-col li + li, .scope-col li + li, .how-todo li + li { margin-top: 6px; }
+.scope-do { border-top: 4px solid #059669; }
+.scope-dont { border-top: 4px solid #C2410C; }
+.cost { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 4px; }
+.cost.free { background: #ECFDF5; color: #047857; }
+.cost.paid { background: #FFF7ED; color: #B45309; }
+.cost-table td:last-child { min-width: 180px; }
+.how-lead, .how-fine { line-height: 1.6; }
+.how-fine { font-size: 14px; color: #5B5880; margin-top: 12px; }
+.how-steps.how-steps-3 { grid-template-columns: repeat(3, 1fr); }
+.how-resp { border-left: 4px solid #F59E0B; background: #FFFBEB; }
+.how-resp p { line-height: 1.6; margin: 0; }
+@media (max-width: 760px) {
+  .ipo-grid, .scope-grid, .how-steps.how-steps-3 { grid-template-columns: 1fr; }
+  .cost-table thead { display: none; }
+  .cost-table tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .cost-table th, .cost-table td { display: block; border: 0; padding: 3px 0; }
+  .cost-table td:last-child { min-width: 0; }
+}
+.cost-table { table-layout: fixed; font-size: 14.5px; }
+.cost-table thead th:nth-child(1) { width: 19%; } .cost-table thead th:nth-child(2) { width: 39%; }
+.cost-table thead th:nth-child(3) { width: 22%; } .cost-table thead th:nth-child(4) { width: 20%; }
+.cost-table tbody th { white-space: normal; }
+.cost-table td:nth-child(2) { white-space: normal; color: var(--ink-2); font-weight: 400; }
+.cost-table td:nth-child(3) { color: var(--indigo-deep); font-weight: 600; }
+.cost-table td:last-child { min-width: 0; }

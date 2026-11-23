@@ -1,0 +1,354 @@
+/* SAARTHI guided tour: a presenter walk-through of every feature, started from "See it work".
+   Spotlight + card, Back / Next, arrow keys or a clicker (PageUp / PageDown), Esc to end.
+   The tour can cross pages (/me, /form, /demo-portal, /institute, /stats); the current step is
+   kept in sessionStorage so it resumes after each page load. */
+(function () {
+  const KEY = "saarthi_tour_step";
+  const HOME = "/";
+
+  // Each step: page, target (selector or list; first visible wins), title, body, optional enter/leave.
+  const STEPS = [
+    { page: HOME, title: "A quick tour of SAARTHI",
+      body: "SAARTHI checks a student's exam application against the official notification before they submit. This tour walks through each part. Use Next, the arrow keys or a clicker. Esc ends the tour." },
+    { page: HOME, target: "#hero-section", title: "The problem",
+      body: "Forms get rejected for small things: a photo over the size limit, a name that does not match the marksheet, a certificate dated too early. The rules are spread across a long PDF. SAARTHI reads that PDF and checks the form against it." },
+    { page: HOME, target: "#btn-lang-toggle", title: "11 languages",
+      body: "The whole app works in English, Hindi and nine other Indian languages. Dates, page numbers and quotes from the notification stay exactly as printed." },
+    { page: HOME, target: "#bento-grid-section", title: "Four jobs",
+      body: "Find the right exam, check the documents, fix what is wrong, and track deadlines. The rest of the tour shows each one working." },
+    { page: HOME, target: "#catalog-section", title: "Exams and jobs, grouped by field",
+      body: "The catalog lists exams and government jobs by field, with their current status. Search by name, or open any card to see its rules.",
+      enter: () => clickIf("#btn-hero-catalog", false) },
+    { page: HOME, target: ["#guide-toggle", "#guide-panel"], title: "Not sure what to apply for?",
+      body: "A student answers four questions: highest qualification, Class 12 subjects, degree subject and teacher training. SAARTHI lists the exams and jobs that fit. It is guidance; the notification's own rules always decide." },
+    { page: HOME, target: ["#pipeline-stepper", "#readiness-card"], title: "A live check, start to finish",
+      body: "Here is a sample student, Rahul, applying for JEE Main 2027. His photo and signature are too large and his form name is shortened. Watch the three stages: Input, Check, Report.",
+      enter: (s) => runSample(s), running: true },
+    { page: HOME, target: ["#panel-process", "#readiness-card"], title: "Every check cites a page",
+      body: "Each check runs against a rule taken from the information bulletin. The panel shows the rule, the page it came from, and how long the check took.",
+      enter: () => ensureSample() },
+    { page: HOME, target: ["#readiness-report-card", "#panel-output"], title: "The readiness report",
+      body: "One score and a short list of what will get the form rejected, most serious first. Passing items are folded away so the student sees only what needs action.",
+      enter: () => ensureSample() },
+    { page: HOME, target: [".btn-fix-doc", "#report-issues-list"], title: "Fix it for me",
+      body: "For a photo or signature that breaks the size or dimension rule, one tap resizes it to the exact spec in the bulletin. You can click it now to show the fix live.",
+      enter: () => ensureSample() },
+    { page: HOME, target: ["#proof-viewer-modal .proof-modal-card", "#proof-viewer-modal"], title: "Proof from the official page",
+      body: "Any rule opens the actual bulletin page with the line highlighted. Nothing is taken on trust: the student, a parent or a teacher can check it in one tap.",
+      enter: () => ensureSample().then(openProof), leave: closeProof },
+    { page: HOME, target: "#btn-track-active-exam", title: "Track this exam",
+      body: "Tracking saves the exam to the student's list with its deadlines and a calendar link, so the last date is not missed.",
+      enter: () => ensureSample() },
+    { page: HOME, target: "#voice-assistant-bar", title: "Ask by voice",
+      body: "Students who find forms hard to read can just ask out loud, in their own language, and hear the answer with the page it came from." },
+    { page: HOME, target: ["#eligibility-content", "#apply-status-tag"], title: "Eligibility, with the reason",
+      body: "SAARTHI answers whether this student can apply and quotes the rule that decides it, with the page number." },
+    { page: HOME, target: ["#full-checklist-details", "#docs-checklist-list"], title: "Full checklist, traps and dates",
+      body: "Every document with its size and format, the common mistakes that cause rejections, and each deadline with a calendar link.",
+      enter: () => { const d = document.querySelector("#full-checklist-details"); if (d && !d.open) d.open = true; } },
+    { page: HOME, target: ["#btn-floating-saarthi"], title: "Ask any form question",
+      body: "The Ask SAARTHI button opens a chat on any page. Typed questions get a short answer with the page and quote it is based on. If the notification does not say, SAARTHI says so instead of guessing." },
+    { page: HOME, target: ["details.admin-details"], title: "Adding a new notification",
+      enter: () => { const d = document.querySelector("details.admin-details"); if (d) d.open = true; },
+      leave: () => { const d = document.querySelector("details.admin-details"); if (d) d.open = false; },
+      body: "When a new notification comes out, its PDF is uploaded here. Gemini reads it and pulls out each rule with the page and the exact line, so a new exam is ready in minutes." },
+    { page: HOME, target: "#btn-my-profile", title: "One profile for every form",
+      body: "Next: the student's own profile. Signing in keeps it safe and reuses it across every form they fill in a year." },
+    { page: "/me", target: ["#form-profile", "#view-signin"], title: "The profile vault",
+      body: "Name exactly as on the Class 10 marksheet, date of birth, category, marks and contact details, saved once. Only the last 4 digits of an ID are kept; Aadhaar images are never stored.",
+      missing: "Sign in to show this part live." },
+    { page: "/me", target: ["#foryou-card", "#view-signin"], title: "Exams and jobs for you",
+      body: "From the profile, SAARTHI lists the exams and jobs this student qualifies for, and each one opens a form already filled in.",
+      missing: "Sign in to show this part live." },
+    { page: "/me", target: ["#docs-card", "#view-signin"], title: "Documents, only if the student agrees",
+      body: "Photo, signature and marksheet are stored only when the student turns this on, and can be deleted at any time.",
+      missing: "Sign in to show this part live." },
+    { page: "/me", target: ["#btn-export", "#btn-delete", "#view-signin"], title: "Their data, their control",
+      body: "Download everything SAARTHI holds, or delete the account and all its data in one step.",
+      missing: "Sign in to show this part live." },
+    { page: "/form?exam=nta_jeemain2027", target: ["#pf-sections", "#main-content"], title: "Your form, pre-filled",
+      body: "The JEE Main application, filled from the profile and checked rule by rule. Missing fields are marked, each field has a copy button, and the sheet prints for a cyber cafe operator.",
+      missing: "Sign in to show this part live." },
+    { page: "/demo-portal", target: "#app", title: "Filling the official site",
+      body: "This is a sample application form, not a real portal. With the SAARTHI Chrome extension the student signs in and solves the CAPTCHA, then SAARTHI fills each field from the profile. It never clicks submit or pay; the student reviews and submits." },
+    { page: "/institute", target: ["#view-list", "#view-batch", "#view-signin"], title: "For coaching institutes",
+      body: "An institute creates a batch and shares a join link. It sees each student's profile progress, documents ready and next deadline, and can export a CSV. Institutes pay; students never do.",
+      missing: "Sign in to show this part live." },
+    { page: "/how-it-works", target: ["#cost-title"], targetUp: "section", title: "Every step, its tech and its cost",
+      body: "Each step of the pipeline with the tool behind it and whether it costs us anything. Most steps are plain code and free; Gemini calls are paid per use and capped daily." },
+    { page: "/how-it-works", target: ["#reach-title"], targetUp: "section", title: "How details reach the official site",
+      body: "SAARTHI has no link to any government system. Details travel through the student's own browser: autofill on a laptop, copy buttons on a phone, or a printed sheet for a cyber cafe." },
+    { page: "/how-it-works", target: ["#scope-title"], targetUp: "section", title: "What we do, and what the student does",
+      body: "SAARTHI never submits, pays, logs in or handles OTPs. The student registers, checks every field, pays and submits. Their responsibility for the form stays with them." },
+    { page: "/stats", target: [".metrics-grid", "main"], title: "Live numbers",
+      body: "Exams ready, verified rules, answers served, response time and cost per answer, read from live logs. Nothing on this page is typed in by hand." },
+    { page: "/stats", title: "That is SAARTHI",
+      body: "Check, fix, track and fill, with every rule traced to the official page. It is not an official NTA, ICAI or UPSC service. It helps students get their own forms right; checking and submitting stays with the student.", last: true },
+  ];
+
+  // ---------- helpers that reach into the home page app ----------
+  let samplePromise = null;
+  function app() { return window.SaarthiApp || {}; }
+  function visible(el) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  }
+  function clickIf(sel, needVisible = true) {
+    const el = document.querySelector(sel);
+    if (el && (!needVisible || visible(el))) el.click();
+  }
+  function runSample(step) {
+    if (!samplePromise && app().runSample) {
+      samplePromise = Promise.resolve(app().runSample()).catch(() => {});
+    }
+    return samplePromise || Promise.resolve();
+  }
+  function ensureSample() {
+    const card = document.querySelector("#readiness-report-card");
+    if (samplePromise) return samplePromise;
+    if (card && visible(card) && document.querySelector("#report-issues-list")?.children.length) return Promise.resolve();
+    return runSample();
+  }
+  function openProof() {
+    const btn = [...document.querySelectorAll("#readiness-card .btn-proof-link, .btn-proof-link")].find(visible)
+      || document.querySelector(".btn-proof-link");
+    if (btn) btn.click();
+    return wait(400);
+  }
+  function closeProof() {
+    const m = document.querySelector("#proof-viewer-modal");
+    if (m && visible(m)) {
+      if (app().closeProof) app().closeProof(); else clickIf("#btn-close-proof-modal");
+    }
+  }
+  function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+  // ---------- page matching ----------
+  function pathOf(p) { return p.split("?")[0]; }
+  function here() { return location.pathname.replace(/\/+$/, "") || "/"; }
+  function onPage(step) { return pathOf(step.page) === here(); }
+
+  // ---------- UI ----------
+  const CSS = `
+  .st-hole{position:fixed;z-index:2147483000;pointer-events:none;border-radius:14px;
+    box-shadow:0 0 0 3px #F59E0B,0 0 0 9999px rgba(17,14,48,.58);transition:top .25s,left .25s,width .25s,height .25s,opacity .2s}
+  .st-hole.st-none{top:50%!important;left:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(17,14,48,.58)}
+  .st-card{position:fixed;z-index:2147483001;width:min(360px,calc(100vw - 32px));background:#fff;color:#1E1B4B;
+    border-radius:16px;box-shadow:0 18px 50px -12px rgba(17,14,48,.55),0 0 0 1px rgba(55,48,163,.12);
+    font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 18px 14px;transition:top .25s,left .25s}
+  .st-card *{box-sizing:border-box}
+  .st-card [hidden]{display:none!important}
+  .st-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .st-count{font-size:12.5px;font-weight:700;color:#B45309}
+  .st-x{border:0;background:none;color:#6B6894;font:inherit;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:8px}
+  .st-x:hover{background:#F1F0FB;color:#1E1B4B}
+  .st-bar{height:3px;background:#EEEDF8;border-radius:3px;overflow:hidden;margin-bottom:12px}
+  .st-bar i{display:block;height:100%;background:linear-gradient(90deg,#F59E0B,#C2410C);transition:width .3s}
+  .st-title{font-size:17px;font-weight:800;margin:0 0 6px;color:#27216F;letter-spacing:-.01em}
+  .st-body{margin:0;color:#3D3A63}
+  .st-note{margin:8px 0 0;font-size:13px;color:#B45309}
+  .st-run{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13.5px;font-weight:600;color:#3730A3}
+  .st-run.st-done{color:#047857}
+  .st-spin{width:14px;height:14px;border-radius:50%;border:2px solid #C7C5F2;border-top-color:#3730A3;animation:st-spin .8s linear infinite}
+  @keyframes st-spin{to{transform:rotate(360deg)}}
+  .st-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+  .st-keys{font-size:12px;color:#8A87AD}
+  .st-btns{display:flex;gap:8px}
+  .st-btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:8px 16px;cursor:pointer;border:1px solid #D8D6F3;background:#fff;color:#3730A3}
+  .st-btn:hover{background:#F5F4FD}
+  .st-btn[disabled]{opacity:.4;cursor:default}
+  .st-next{background:#3730A3;border-color:#3730A3;color:#fff}
+  .st-next:hover{background:#2E2891}
+  .st-btn:focus-visible,.st-x:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+  @media (max-width:640px){
+    .st-card{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto;padding:14px 14px 12px;font-size:14px}
+    .st-title{font-size:16px}.st-keys{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.st-hole,.st-card,.st-bar i{transition:none}.st-spin{animation:none}}`;
+
+  let idx = -1, hole, card, raf = 0, targetEl = null, token = 0;
+
+  function build() {
+    if (card) return;
+    const st = document.createElement("style");
+    st.textContent = CSS;
+    document.head.appendChild(st);
+    hole = document.createElement("div");
+    hole.className = "st-hole st-none";
+    card = document.createElement("div");
+    card.className = "st-card";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-live", "polite");
+    card.setAttribute("aria-label", "SAARTHI guided tour");
+    card.innerHTML = `<div class="st-top"><span class="st-count"></span><button type="button" class="st-x">End tour</button></div>
+      <div class="st-bar"><i></i></div><h3 class="st-title"></h3><p class="st-body"></p><p class="st-note" hidden></p>
+      <p class="st-run" hidden><span class="st-spin"></span><span class="st-run-t">Running the check</span></p>
+      <div class="st-nav"><span class="st-keys">Arrow keys or clicker</span><div class="st-btns">
+      <button type="button" class="st-btn st-back">Back</button><button type="button" class="st-btn st-next">Next</button></div></div>`;
+    document.body.append(hole, card);
+    card.querySelector(".st-x").onclick = end;
+    card.querySelector(".st-back").onclick = () => go(idx - 1);
+    card.querySelector(".st-next").onclick = () => (STEPS[idx].last ? end() : go(idx + 1));
+    document.addEventListener("keydown", onKey, true);
+  }
+
+  function onKey(e) {
+    if (idx < 0) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    const typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (e.key === "Escape") { e.preventDefault(); end(); return; }
+    if (typing) return;
+    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); STEPS[idx].last ? end() : go(idx + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(idx - 1); }
+  }
+
+  function findTarget(step) {
+    if (!step.target) return null;
+    const list = Array.isArray(step.target) ? step.target : [step.target];
+    for (const sel of list) {
+      let el = [...document.querySelectorAll(sel)].find(visible);
+      if (el && step.targetUp) el = el.closest(step.targetUp) || el;
+      if (el) return el;
+    }
+    return null;
+  }
+
+  async function go(n) {
+    if (n < 0 || n >= STEPS.length) return;
+    const prev = STEPS[idx];
+    if (prev && prev.leave && onPage(prev)) { try { prev.leave(); } catch (e) {} }
+    const step = STEPS[n];
+    try { sessionStorage.setItem(KEY, String(n)); } catch (e) {}
+    if (!onPage(step)) { location.href = step.page; return; }
+    idx = n;
+    const my = ++token;
+    build();
+    render(step, null);
+    let pending = null;
+    if (step.enter) { try { pending = step.enter(step); } catch (e) {} }
+    if (step.running && pending && pending.then) {
+      setRun("Running the check", false);
+      pending.then(() => { if (my === token) setRun("Check finished. Next shows the results.", true); });
+    }
+    // Targets can appear a moment later (after a check or a modal opens); look for up to 3 s.
+    const waitFor = step.running ? 600 : (pending && pending.then ? 8000 : 3000);
+    const t0 = performance.now();
+    if (pending && pending.then && !step.running) await Promise.race([pending, wait(waitFor)]);
+    let el = findTarget(step);
+    while (!el && step.target && performance.now() - t0 < 3000 && my === token) { await wait(150); el = findTarget(step); }
+    if (my !== token) return;
+    targetEl = el;
+    render(step, el);
+    if (el) {
+      scrollToEl(el);
+      // Late content (catalog, check results) can push the target away; re-centre unless the presenter scrolled.
+      userScrolled = false;
+      [900, 1900, 3000, 4500].forEach((ms) => setTimeout(() => {
+        if (my !== token || userScrolled || !document.contains(el)) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight * 0.55) scrollToEl(el);
+      }, ms));
+    }
+  }
+  let userScrolled = false;
+  ["wheel", "touchmove"].forEach((ev) => window.addEventListener(ev, () => { userScrolled = true; }, { passive: true }));
+
+  function setRun(text, done) {
+    const r = card.querySelector(".st-run");
+    r.hidden = false;
+    r.classList.toggle("st-done", !!done);
+    r.querySelector(".st-spin").style.display = done ? "none" : "";
+    r.querySelector(".st-run-t").textContent = text;
+  }
+
+  function render(step, el) {
+    card.querySelector(".st-count").textContent = `${idx + 1} of ${STEPS.length}`;
+    card.querySelector(".st-bar i").style.width = `${((idx + 1) / STEPS.length) * 100}%`;
+    card.querySelector(".st-title").textContent = step.title;
+    card.querySelector(".st-body").textContent = step.body;
+    const note = card.querySelector(".st-note");
+    note.hidden = !(step.target && step.missing && (!el || el.id === "view-signin"));
+    note.textContent = step.missing || "";
+    if (!step.running) card.querySelector(".st-run").hidden = true;
+    card.querySelector(".st-back").disabled = idx === 0;
+    card.querySelector(".st-next").textContent = step.last ? "Finish" : "Next";
+    targetEl = el;
+    if (!raf) raf = requestAnimationFrame(tick);
+    card.querySelector(".st-next").focus({ preventScroll: true });
+  }
+
+  function scrollToEl(el) {
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const mobile = window.innerWidth <= 640;
+    const room = mobile ? vh - 230 : vh;
+    let top = r.top + window.scrollY - (r.height < room * 0.7 ? (room - r.height) / 2 : 80);
+    window.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  // Follows the target every frame, so auto-scrolling and late layout changes never leave the spotlight behind.
+  function tick() {
+    raf = 0;
+    if (idx < 0 || !card) return;
+    const vw = window.innerWidth, vh = window.innerHeight, pad = 8;
+    const el = targetEl && document.contains(targetEl) && visible(targetEl) ? targetEl : null;
+    if (!el) {
+      hole.classList.add("st-none");
+      if (vw > 640) { card.style.left = `${(vw - card.offsetWidth) / 2}px`; card.style.top = `${Math.max(16, (vh - card.offsetHeight) / 2)}px`; }
+    } else {
+      hole.classList.remove("st-none");
+      const r = el.getBoundingClientRect();
+      const top = Math.max(r.top - pad, 6), bottom = Math.min(r.bottom + pad, vh - 6);
+      const left = Math.max(r.left - pad, 6), right = Math.min(r.right + pad, vw - 6);
+      Object.assign(hole.style, { top: `${top}px`, left: `${left}px`, width: `${Math.max(0, right - left)}px`, height: `${Math.max(0, bottom - top)}px` });
+      if (vw > 640) placeCard({ top, bottom, left, right }, vw, vh);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function placeCard(h, vw, vh) {
+    const cw = card.offsetWidth, ch = card.offsetHeight, gap = 14;
+    let top, left;
+    if (vh - h.bottom >= ch + gap + 8) { top = h.bottom + gap; left = h.left; }
+    else if (h.top >= ch + gap + 8) { top = h.top - ch - gap; left = h.left; }
+    else if (vw - h.right >= cw + gap + 8) { left = h.right + gap; top = h.top; }
+    else if (h.left >= cw + gap + 8) { left = h.left - cw - gap; top = h.top; }
+    else { left = vw - cw - 20; top = vh - ch - 20; }
+    left = Math.min(Math.max(16, left), vw - cw - 16);
+    top = Math.min(Math.max(16, top), vh - ch - 16);
+    card.style.left = `${left}px`;
+    card.style.top = `${top}px`;
+  }
+
+  function end() {
+    const step = STEPS[idx];
+    if (step && step.leave) { try { step.leave(); } catch (e) {} }
+    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    idx = -1; token++;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    hole && hole.remove(); card && card.remove();
+    hole = card = null;
+    document.removeEventListener("keydown", onKey, true);
+  }
+
+  function start() {
+    samplePromise = null;
+    window.scrollTo({ top: 0 });
+    go(0);
+  }
+
+  function resume() {
+    let n = -1;
+    try { n = parseInt(sessionStorage.getItem(KEY), 10); } catch (e) {}
+    if (!(n >= 0 && n < STEPS.length)) return;
+    if (!onPage(STEPS[n])) return;
+    // Let the page's own scripts render first (sign-in state, lists).
+    setTimeout(() => go(n), 700);
+  }
+
+  window.SaarthiTour = { start, end, steps: STEPS };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", resume);
+  else resume();
+})();

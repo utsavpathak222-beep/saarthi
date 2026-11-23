@@ -45,8 +45,8 @@
     const note = data.signed_in
       ? `Fields come from your profile. Field list read from the official documents: ${data.verified_count || 0} quoted from text, ${data.image_count || 0} read from scanned page images (open the page to check).`
       : `<a href="/me">Sign in</a> to fill these from your profile. Below is the field list from the official documents.`;
-    $("pf-note").innerHTML = note;
-    $("pf-print-note").textContent = "Fill sheet printed from SAARTHI on " + new Date().toLocaleDateString("en-IN") + ". Type these values on the official site. Check each against your certificates.";
+    $("pf-note").innerHTML = note + " SAARTHI helps you fill the form; it does not apply for you. Check every value against your own documents before you submit on the official site.";
+    $("pf-print-note").textContent = "Fill sheet printed from SAARTHI on " + new Date().toLocaleDateString("en-IN") + ". Type these values on the official site. Check each against your certificates. SAARTHI is not an official service; the official notification and website decide.";
     if (/^https?:\/\//i.test(data.official_site || "")) { $("btn-official").href = data.official_site; $("btn-official").hidden = false; }
 
     if (data.signed_in) loadCheck();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How SAARTHI works</title>
-  <meta name="description" content="How SAARTHI checks exam application forms against the official notification: the flow, the architecture and the tech stack.">
+  <meta name="description" content="How SAARTHI checks exam application forms against the official notification: every step, the tech behind it, what it costs, and what the student still does.">
   <meta name="theme-color" content="#F7F7FD">
   <link rel="icon" type="image/svg+xml" href="/static/brand/saarthi-mark.svg">
   <link rel="apple-touch-icon" href="/static/brand/icon-180.png">
@@ -31,6 +31,42 @@
       <p>SAARTHI reads each exam's official notification once and turns it into rules, each tied to the page it came from. When a student fills a form, SAARTHI checks their details and documents against those rules and shows the page as proof.</p>
     </section>
 
+    <section class="how-block" aria-labelledby="ipo-title">
+      <h2 id="ipo-title">Input, process, output</h2>
+      <div class="ipo-grid">
+        <div class="ipo-col">
+          <h3>What goes in</h3>
+          <ul>
+            <li>The exam the student picks.</li>
+            <li>Their details: name as on the Class 10 marksheet, date of birth, category, gender, Class 10 and 12 marks, contact.</li>
+            <li>Their photo, signature and marksheet, if they want them checked.</li>
+            <li>Questions, typed or spoken.</li>
+            <li>Behind the scenes: the exam's official notification PDF, read once when the exam is added.</li>
+          </ul>
+        </div>
+        <div class="ipo-col">
+          <h3>What SAARTHI does</h3>
+          <ul>
+            <li>Turns the notification into rules, each with its page number and exact quote.</li>
+            <li>Checks the student's details and documents against those rules.</li>
+            <li>Resizes a photo or signature that breaks the size rule.</li>
+            <li>Answers questions only from the notification, with the page.</li>
+            <li>Fills the form fields from the saved profile when the student asks.</li>
+          </ul>
+        </div>
+        <div class="ipo-col">
+          <h3>What comes out</h3>
+          <ul>
+            <li>A readiness report: what will get the form rejected and how to fix it.</li>
+            <li>The official page behind every rule, as proof.</li>
+            <li>A fixed photo or signature that meets the spec.</li>
+            <li>A pre-filled copy of the form, a printable fill sheet, and autofill on the official site.</li>
+            <li>Deadlines with calendar links.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="how-block" aria-labelledby="steps-title">
       <h2 id="steps-title">For a student, in four steps</h2>
       <ol class="how-steps">
@@ -52,7 +88,7 @@
         <li>
           <span class="how-step-n" aria-hidden="true">4</span>
           <h3>Fix, then apply</h3>
-          <p>Get a resized photo, copy or autofill details on the official site, then review and submit yourself.</p>
+          <p>Get a resized photo, then carry the details to the official site by autofill, copy buttons or a printed sheet. You check every field, pay and submit yourself.</p>
         </li>
       </ol>
     </section>
@@ -189,27 +225,89 @@
       </div>
     </section>
 
-    <section class="how-block" aria-labelledby="stack-title">
-      <h2 id="stack-title">Tech stack</h2>
+    <section class="how-block" aria-labelledby="cost-title">
+      <div class="how-block-head">
+        <h2 id="cost-title">Every step: what runs it and what it costs</h2>
+        <p>Students never pay. Free means the step runs as plain code or inside Google Cloud's free usage limits at our current size. Paid means we pay Google per use.</p>
+      </div>
       <div class="stack-table-wrap">
-        <table class="stack-table">
-          <thead><tr><th scope="col">Part</th><th scope="col">What we use</th><th scope="col">What it does</th></tr></thead>
+        <table class="stack-table cost-table">
+          <thead><tr><th scope="col">Step</th><th scope="col">What happens</th><th scope="col">Tech used</th><th scope="col">Cost to us</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Website</th><td>HTML, CSS, JavaScript</td><td>Checklist, photo fixer, page proof, profile, in 11 Indian languages. No framework, so it loads fast on slow phones.</td></tr>
-            <tr><th scope="row">Server</th><td>Python, FastAPI on Google Cloud Run</td><td>Containers in the Mumbai region. One stays warm so the first student never waits; more start when traffic rises.</td></tr>
-            <tr><th scope="row">Reading notifications</th><td>Gemini 3.1 Pro</td><td>Pulls every rule and form field out of the official PDF, with page number and quote.</td></tr>
-            <tr><th scope="row">Checks and answers</th><td>Gemini 3.8 Flash</td><td>Checks photo and signature rules, answers eligibility questions, maps form fields for autofill.</td></tr>
-            <tr><th scope="row">Deep check</th><td>Gemini 4 Hydrogen</td><td>On request, re-reads the full PDFs for a harder question.</td></tr>
-            <tr><th scope="row">Voice</th><td>Gemini 3.8 Live</td><td>Students ask by voice in any of the 11 site languages and hear the answer in the same language.</td></tr>
-            <tr><th scope="row">Database</th><td>Cloud Firestore</td><td>Exam rules, form fields, student profiles, institute batches, usage and cost counts.</td></tr>
-            <tr><th scope="row">Files</th><td>Cloud Storage</td><td>Official PDFs for page proof. Student documents only if the student opts in.</td></tr>
-            <tr><th scope="row">Sign-in</th><td>Firebase Authentication</td><td>Google sign-in. The server verifies the token on every request.</td></tr>
-            <tr><th scope="row">PDF and image tools</th><td>PyMuPDF, Pillow</td><td>Show the cited page as an image. Measure and resize photos and signatures.</td></tr>
-            <tr><th scope="row">Autofill</th><td>Chrome extension (Manifest V3)</td><td>Fills fields on the official site from the saved profile. The student reviews and submits.</td></tr>
-            <tr><th scope="row">Build and release</th><td>Cloud Build, Cloud Run revisions</td><td>Each release is tested on a separate preview link before it goes live.</td></tr>
+            <tr><th scope="row">0. Add an exam</th><td>Once per notification, the official PDF is uploaded. Gemini reads every page and saves each rule and form field with its page and quote.</td><td>Gemini 3.1 Pro on Vertex AI, Cloud Storage, Firestore</td><td><span class="cost paid">Paid</span> once per notification, not per student</td></tr>
+            <tr><th scope="row">1. Open the site</th><td>The website loads on a phone or laptop.</td><td>HTML, CSS, JavaScript served by FastAPI on Cloud Run (Mumbai)</td><td><span class="cost free">Free</span> per visit. Keeping one server always warm costs about ₹100 a day, so it is switched on only for live demos.</td></tr>
+            <tr><th scope="row">2. Pick an exam</th><td>Catalog grouped by field. The "find exams for me" questions run on the student's own device.</td><td>Firestore, JavaScript in the browser</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">3. Sign in (optional)</th><td>Google sign-in so the profile is saved. Checks also work as a guest.</td><td>Firebase Authentication</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">4. Save the profile</th><td>Details saved once and reused for every form. Documents only with consent.</td><td>Firestore, Cloud Storage (private folder)</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">5. Check size and format</th><td>Photo and signature file size, dimensions and format measured against the rule.</td><td>Python code with Pillow</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">6. Check what a photo shows</th><td>Face visible, plain background, and the name on the marksheet matches the form.</td><td>Gemini 3.8 Flash (vision)</td><td><span class="cost paid">Paid</span> per document checked</td></tr>
+            <tr><th scope="row">7. Eligibility and questions</th><td>Answer from the notification, with the page and quote.</td><td>Gemini 3.8 Flash</td><td><span class="cost paid">Paid</span> about ₹0.90 per answer (measured, see <a href="/stats">Live stats</a>)</td></tr>
+            <tr><th scope="row">8. Show the proof</th><td>The cited PDF page shown as an image with the line highlighted.</td><td>PyMuPDF, Cloud Storage</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">9. Fix it for me</th><td>Photo or signature resized to the exact spec.</td><td>Python code with Pillow</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">10. Deep check (on request)</th><td>Re-reads the full PDFs for a harder question.</td><td>Gemini 4 Hydrogen</td><td><span class="cost paid">Paid</span> more per answer, capped at 150 a day</td></tr>
+            <tr><th scope="row">11. Ask by voice</th><td>Spoken question, spoken answer, in the student's language.</td><td>Gemini 3.8 Live</td><td><span class="cost paid">Paid</span> per minute, capped at 60 sessions a day</td></tr>
+            <tr><th scope="row">12. Pre-filled form</th><td>The exam's form fields filled from the profile and checked rule by rule. Prints as a fill sheet.</td><td>Firestore, Python rule checks, browser print</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">13. Autofill on the official site</th><td>The extension reads the field labels on the open page, asks which saved detail fits each one, then fills them in the browser.</td><td>Chrome extension, Gemini 3.8 Flash to match labels</td><td><span class="cost paid">Paid</span> small, once per form page</td></tr>
+            <tr><th scope="row">14. Track deadlines</th><td>Saved exams with each date and a Google Calendar link.</td><td>Firestore, calendar link</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">15. Institute dashboard</th><td>A batch and join link; each student's progress and next deadline; CSV export.</td><td>Firestore, FastAPI</td><td><span class="cost free">Free</span></td></tr>
           </tbody>
         </table>
       </div>
+      <p class="how-fine">Daily limits on every paid step stop a traffic spike from running up a bill. Each release is tested on a separate preview link before it goes live.</p>
+    </section>
+
+    <section class="how-block" aria-labelledby="reach-title">
+      <h2 id="reach-title">How the details reach the official exam site</h2>
+      <p class="how-lead">SAARTHI has no connection to any government or exam body system. Exam bodies such as NTA, UPSC and SSC offer no public way for outside apps to submit forms, and SAARTHI never logs in for the student. The details travel through the student's own browser, in one of three ways.</p>
+      <ol class="how-steps how-steps-3">
+        <li><span class="how-step-n" aria-hidden="true">1</span><h3>Autofill on a laptop</h3><p>The student opens the official site, signs in and solves the CAPTCHA, then clicks Fill this page in the SAARTHI Chrome extension. It fills the fields it can match from the profile, attaches saved documents if the student opted in, and highlights every filled field.</p></li>
+        <li><span class="how-step-n" aria-hidden="true">2</span><h3>Copy on a phone</h3><p>The pre-filled form lists each field with a copy button, in the order of the official form. The student pastes them in one by one.</p></li>
+        <li><span class="how-step-n" aria-hidden="true">3</span><h3>Print for a cyber cafe</h3><p>The fill sheet prints on one or two pages, so a cyber cafe operator can type from it without guessing.</p></li>
+      </ol>
+      <h3 class="how-sub">Does SAARTHI copy the whole government form?</h3>
+      <p class="how-lead">No. When an exam is added, Gemini reads the notification PDF and lists the form's fields (label, type, allowed values, limits) with the page they come from. The pre-filled form is built on that list. On the live site, the extension reads only the labels, types and dropdown options of the fields on the open page. It never reads passwords, OTPs, CAPTCHAs or payment fields, and it sends nothing else from the page.</p>
+    </section>
+
+    <section class="how-block" aria-labelledby="scope-title">
+      <h2 id="scope-title">What SAARTHI does and does not do</h2>
+      <div class="scope-grid">
+        <div class="scope-col scope-do">
+          <h3>SAARTHI does</h3>
+          <ul>
+            <li>Read the official notification and show the page behind every rule.</li>
+            <li>Check details and documents before the student applies.</li>
+            <li>Resize a photo or signature to the stated spec.</li>
+            <li>Fill fields on the official site when the student clicks Fill.</li>
+            <li>Remind the student of deadlines.</li>
+          </ul>
+        </div>
+        <div class="scope-col scope-dont">
+          <h3>SAARTHI does not</h3>
+          <ul>
+            <li>Submit any form, or click submit or pay.</li>
+            <li>Create the student's account on the exam site, log in for them, or handle OTPs, CAPTCHAs or passwords.</li>
+            <li>Pay fees or touch payment details.</li>
+            <li>Decide eligibility. The exam body decides; SAARTHI shows what the notification says.</li>
+            <li>Guarantee that a form will be accepted.</li>
+            <li>Act for any exam body. It is not an official service.</li>
+          </ul>
+        </div>
+      </div>
+      <h3 class="how-sub">What the student still does</h3>
+      <ol class="how-todo">
+        <li>Register on the official exam site and verify their mobile and email with the OTP.</li>
+        <li>Sign in and solve the CAPTCHA on the official site.</li>
+        <li>Fill any field SAARTHI left blank, especially choices such as exam city and paper.</li>
+        <li>Check every filled field against their own documents.</li>
+        <li>Upload documents on the official site, or confirm the ones SAARTHI attached.</li>
+        <li>Pay the fee and submit.</li>
+        <li>Download the confirmation page and keep it.</li>
+      </ol>
+    </section>
+
+    <section class="how-block how-resp" aria-labelledby="resp-title">
+      <h2 id="resp-title">Your responsibility stays with you</h2>
+      <p>SAARTHI helps you fill your form correctly. It does not apply on your behalf and it does not take over your responsibility for what you submit. Check every detail against your own documents and the official notification before you submit. If SAARTHI and the official notification or website ever differ, the official one is right. The exam body's decision on eligibility and on your application is final.</p>
     </section>
 
     <section class="how-block" aria-labelledby="safety-title">
@@ -222,7 +320,8 @@
       </ul>
     </section>
   </main>
-  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. Always confirm on the official site.</footer>
+  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. SAARTHI helps you fill your form; checking and submitting it is your responsibility. Always confirm on the official site.</footer>
   <script src="/static/how.js"></script>
+  <script src="/static/tour.js"></script>
 </body>
 </html>

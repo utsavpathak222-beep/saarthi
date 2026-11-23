@@ -302,6 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ingest_desc: "Upload any official notification PDF. SAARTHI reads it and pulls out every rule with its page number.",
       btn_start_ingest: "Read this notification",
       footer_disclaimer: "Not an official service of any exam body. Always confirm on the official site.",
+      footer_responsibility: "SAARTHI helps you fill your form correctly. Checking every detail and submitting the form stays your responsibility.",
       footer_stack: "Powered by Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
       badge_ready: "Ready",
       badge_auto: "Available",
@@ -636,6 +637,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ingest_desc: "कोई भी आधिकारिक अधिसूचना PDF अपलोड करें। SAARTHI उसे पढ़कर हर नियम पेज नंबर के साथ निकालता है।",
       btn_start_ingest: "अधिसूचना प्रक्रिया प्रारंभ करें",
       footer_disclaimer: "किसी भी परीक्षा संस्था की आधिकारिक सेवा नहीं है। हमेशा आधिकारिक वेबसाइट पर पुष्टि करें।",
+      footer_responsibility: "सारथी फ़ॉर्म सही भरने में मदद करता है। हर जानकारी जाँचना और फ़ॉर्म जमा करना आपकी ज़िम्मेदारी है।",
       footer_stack: "संचालित: Gemini 3.8 Flash · Gemini 3.1 Pro · Gemini 4 Hydrogen · Google Cloud",
       badge_ready: "तैयार",
       badge_auto: "उपलब्ध",
@@ -1068,6 +1070,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "voice-you-badge": "voice_you",
       "voice-saarthi-badge": "voice_saarthi",
       "i18n-footer-disclaimer": "footer_disclaimer",
+      "i18n-footer-responsibility": "footer_responsibility",
       "i18n-footer-stack": "footer_stack",
       // Hero Landing
       "hero-headline": "hero_headline",
@@ -1463,7 +1466,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (readinessReportCard && readinessReportCard.style.display !== "none") {
         readinessReportCard.scrollIntoView({ behavior: "smooth" });
       } else if (btnHeroSample) {
-        btnHeroSample.click();
+        runSampleStudentFlow();
       }
     });
   }
@@ -1753,7 +1756,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (checkBtn) {
         const examId = checkBtn.getAttribute("data-id");
         if (examId === "nta_jeemain2027" && btnHeroSample) {
-          btnHeroSample.click();
+          runSampleStudentFlow();
         } else if (examId) {
           openExamChecklistView(examId);
         }
@@ -3678,8 +3681,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // HERO BUTTON LISTENERS
   // ========================================================
   if (btnHeroSample) {
-    btnHeroSample.addEventListener("click", runSampleStudentFlow);
+    btnHeroSample.addEventListener("click", () => {
+      if (window.SaarthiTour) window.SaarthiTour.start(); else runSampleStudentFlow();
+    });
   }
+  // Hooks for the guided tour (static/tour.js).
+  window.SaarthiApp = { runSample: runSampleStudentFlow, openExam: openExamChecklistView, closeProof: closeProofViewer };
 
   if (btnHeroCatalog) {
     btnHeroCatalog.addEventListener("click", () => {

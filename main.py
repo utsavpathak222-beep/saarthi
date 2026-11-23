@@ -677,7 +677,7 @@ class PilotInterest(BaseModel):
         raise ValueError("Enter an email address or a 10-digit mobile number.")
 
 
-@app.post("/api/pilot-interest", dependencies=[Depends(limit("pilot", 5, 3600))])
+@app.post("/api/pilot-interest", dependencies=[Depends(limit("pilot", 30, 3600))])
 async def pilot_interest(body: PilotInterest):
     """For-institutes page: store a pilot lead in Firestore. No IP or device data is kept."""
     if body.website:

@@ -337,7 +337,12 @@ async def upload_and_ingest_endpoint(
 def get_stats_api():
     """Returns system stats: ready exams vs catalog total, rules, verified %, answers served, latency, tokens, cost."""
     try:
-        return get_system_stats()
+        out = get_system_stats()
+        try:
+            out["students"] = accounts.student_stats()
+        except Exception as e:
+            logger.warning(f"student stats failed: {e}")
+        return out
     except Exception as e:
         logger.exception(f"Failed to get stats: {e}")
         raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")

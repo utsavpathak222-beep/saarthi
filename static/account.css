@@ -142,3 +142,8 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
 .acct-legal h2 { font-size: 17px; margin: 22px 0 8px; }
 .acct-legal p { line-height: 1.6; color: #374151; }
 .acct-foot a { color: inherit; }
+
+.acct-activity{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.acct-activity li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(55,48,163,.1);font-size:14px}
+.acct-activity li:last-child{border-bottom:0}
+.acct-activity time{flex:none;color:#6B6894;font-size:12.5px;white-space:nowrap}

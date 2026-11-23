@@ -185,6 +185,7 @@
     renderDocs();
     renderExams();
     renderForYou();
+    renderActivity();
   }
 
   // ---- Exams and jobs for you (from the education answers in the profile) ----
@@ -208,6 +209,38 @@
       return;
     }
     box.innerHTML = G.renderList(G.recommend(guideCatalog, profile), guideCatalog, (e) => "/?exam=" + encodeURIComponent(e.id));
+  }
+
+  // ---- Your activity: tracked exams and the log of forms SAARTHI helped with ----
+  const ACT = {
+    signup: () => "Created your SAARTHI account",
+    profile_complete: () => "Completed your profile",
+    doc_saved: (r) => `Saved your ${r.doc_type || "document"}`,
+    extension_connected: () => "Connected the Chrome extension",
+    form_prefilled: (r) => `Opened your pre-filled ${r.exam || "form"}`,
+    autofill_run: (r) => `Autofilled ${r.filled ?? 0} of ${r.fields ?? 0} fields on ${r.page_title || r.portal || "a form"}${r.portal ? " (" + r.portal + ")" : ""}`,
+    eligibility_checked: (r) => `Checked eligibility for ${r.exam || "an exam"}${r.verdict ? ": " + String(r.verdict).toLowerCase().replace(/_/g, " ") : ""}`,
+    exam_tracked: (r) => `Started tracking ${r.exam || "an exam"}`,
+    batch_joined: (r) => `Joined an institute batch${r.code ? " (" + r.code + ")" : ""}`,
+  };
+  async function renderActivity() {
+    const list = $("activity-list"), tr = $("activity-tracked");
+    if (!list) return;
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const tracked = me.tracked || [];
+    tr.innerHTML = tracked.length
+      ? `<p class="acct-fine">Tracking ${tracked.length} exam${tracked.length === 1 ? "" : "s"}: ${tracked.map((id) => `<a href="/?exam=${encodeURIComponent(id)}">${esc(id.replace(/^[a-z]+_/, "").toUpperCase())}</a>`).join(", ")}</p>`
+      : '<p class="acct-fine">Not tracking any exam yet. Open an exam on the home page and press Track this exam.</p>';
+    try {
+      const r = await SA.api("/api/me/activity");
+      if (!r.activity.length) { list.innerHTML = '<li class="acct-fine">Nothing yet. Open a pre-filled form or use the extension and it shows here.</li>'; return; }
+      list.innerHTML = r.activity.slice(0, 15).map((a) => {
+        const when = a.at ? new Date(a.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+        return `<li><span>${esc((ACT[a.kind] || (() => a.kind))(a))}</span><time>${esc(when)}</time></li>`;
+      }).join("");
+    } catch (e) {
+      list.innerHTML = '<li class="acct-fine">Could not load your activity. Reload the page.</li>';
+    }
   }
 
   function setMeter(p) {

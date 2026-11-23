@@ -301,7 +301,12 @@ class TrackUpdate(BaseModel):
 @router.put("/api/me/tracked")
 async def put_tracked(req: TrackUpdate, user: dict = Depends(full_user)):
     ids = sorted({str(x)[:80] for x in req.tracked})[:50]
-    _user_doc(user["uid"]).set({"tracked": ids, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
+    ref = _user_doc(user["uid"])
+    snap = ref.get()
+    before = set(((snap.to_dict() or {}).get("tracked") or []) if snap.exists else [])
+    ref.set({"tracked": ids, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
+    for x in set(ids) - before:
+        log_event("exam_tracked", user["uid"], exam_id=x)
     return {"tracked": ids}
 
 
@@ -399,6 +404,65 @@ async def export_me(user: dict = Depends(full_user)):
     body = json.dumps({"uid": user["uid"], **data}, indent=2, ensure_ascii=False, default=str)
     return Response(content=body, media_type="application/json",
                     headers={"Content-Disposition": "attachment; filename=saarthi-my-data.json"})
+
+
+ACTIVITY_KINDS = {"signup", "profile_complete", "doc_saved", "extension_connected", "form_prefilled",
+                  "autofill_run", "eligibility_checked", "batch_joined", "exam_tracked"}
+
+
+def student_stats() -> dict:
+    """Aggregate counts for /stats. No names, emails or per-student rows ever leave this function."""
+    from collections import Counter
+    users = [u.to_dict() or {} for u in db().collection("users").stream()]
+    tracked = Counter(x for u in users for x in (u.get("tracked") or []))
+    kinds = Counter()
+    fields_filled = 0
+    for e in db().collection("events").stream():
+        d = e.to_dict() or {}
+        kinds[d.get("kind")] += 1
+        if d.get("kind") == "autofill_run":
+            fields_filled += int(d.get("filled") or 0)
+    names = {}
+    for x, _ in tracked.most_common(5):
+        snap = db().collection("exams").document(x).get()
+        ex = snap.to_dict() if snap.exists else {}
+        names[x] = ex.get("display_name") or ex.get("exam") or x
+    return {
+        "students": len(users),
+        "profiles_complete": sum(1 for u in users if profile_completion(u.get("profile") or {}) == 100),
+        "docs_opt_in": sum(1 for u in users if (u.get("consent") or {}).get("store_documents")),
+        "marketing_opt_in": sum(1 for u in users if (u.get("consent") or {}).get("marketing")),
+        "exams_tracked": sum(tracked.values()),
+        "forms_prefilled": kinds["form_prefilled"],
+        "autofill_runs": kinds["autofill_run"],
+        "fields_autofilled": fields_filled,
+        "eligibility_checks": kinds["eligibility_checked"],
+        "top_tracked": [{"exam_id": x, "exam": names[x], "students": n} for x, n in tracked.most_common(5)],
+    }
+
+
+@router.get("/api/me/activity")
+async def my_activity(user: dict = Depends(full_user)):
+    """The student's own log: forms pre-filled, autofill runs, eligibility checks. Newest first."""
+    rows = []
+    for e in db().collection("events").where("uid", "==", user["uid"]).stream():
+        d = e.to_dict()
+        if d.get("kind") not in ACTIVITY_KINDS:
+            continue
+        at = d.get("at")
+        rows.append({k: d.get(k) for k in ("kind", "exam_id", "portal", "page_title", "filled", "fields", "verdict", "doc_type", "code")
+                     if d.get(k) not in (None, "")} | {"at": at.isoformat() if hasattr(at, "isoformat") else None})
+    rows.sort(key=lambda r: r.get("at") or "", reverse=True)
+    names = {}
+    for r in rows:
+        x = r.get("exam_id")
+        if x and x not in names:
+            snap = db().collection("exams").document(x).get()
+            ex = snap.to_dict() if snap.exists else {}
+            names[x] = ex.get("display_name") or ex.get("exam") or x
+        if x:
+            r["exam"] = names[x]
+    return {"activity": rows[:60], "total": len(rows)}
 
 
 def _delete_auth_account(uid: str) -> None:

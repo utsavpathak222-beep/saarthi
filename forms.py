@@ -311,6 +311,7 @@ class PageField(BaseModel):
 class MapRequest(BaseModel):
     exam_id: Optional[str] = None
     page_title: str = ""
+    portal: str = ""  # host name of the form site, for the student's activity log
     fields: list[PageField]
 
 
@@ -410,7 +411,8 @@ def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
                 continue
             value = picked
         fills.append({"index": f.index, "key": key, "value": value})
-    log_event("autofill_run", user["uid"], exam_id=req.exam_id, filled=len(fills), fields=len(req.fields))
+    log_event("autofill_run", user["uid"], exam_id=req.exam_id, filled=len(fills), fields=len(req.fields),
+              portal=req.portal.strip().lower()[:80], page_title=req.page_title.strip()[:120])
     return {"fills": fills, "skipped": skipped, "seconds": round(time.time() - t0, 2)}
 
 

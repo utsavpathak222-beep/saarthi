@@ -190,6 +190,19 @@
       </div>
     </div>
 
+    <div class="pricing-table-card" id="students-card">
+      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 4px; color: var(--neutral-dark);">Students and what they apply for</h3>
+      <p style="font-size: 15px; color: var(--neutral-mid); margin-bottom: 16px;">Aggregate counts from student accounts and their activity log. No names or contact details are shown. Counts include our own test accounts.</p>
+      <div class="metrics-grid" style="margin-bottom:16px">
+        <div class="metric-card"><span class="metric-title">Students signed up</span><div class="metric-value highlight" id="val-students">--</div><span class="metric-sub" id="sub-students">--</span></div>
+        <div class="metric-card"><span class="metric-title">Exams tracked</span><div class="metric-value" id="val-tracked">--</div><span class="metric-sub">Across all students' tracking lists</span></div>
+        <div class="metric-card"><span class="metric-title">Forms pre-filled</span><div class="metric-value" id="val-prefilled">--</div><span class="metric-sub" id="sub-prefilled">--</span></div>
+        <div class="metric-card"><span class="metric-title">Autofill runs</span><div class="metric-value success" id="val-autofill">--</div><span class="metric-sub" id="sub-autofill">--</span></div>
+      </div>
+      <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--neutral-dark);">Most tracked exams</h4>
+      <ol id="top-tracked" style="margin:0 0 0 20px;font-size:15px;line-height:1.8;color:var(--neutral-dark)"><li>--</li></ol>
+    </div>
+
     <!-- Pricing Formula & Reference Card -->
     <div class="pricing-table-card">
       <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--neutral-dark);">Prices used for the cost figures</h3>
@@ -248,6 +261,26 @@
 
         // 7. Voice sessions
         document.getElementById("val-voice-sessions").textContent = data.voice_sessions || 0;
+
+        // Students (aggregate only)
+        const st = data.students;
+        if (st) {
+          const pct = (n) => st.students ? Math.round((n / st.students) * 100) : 0;
+          document.getElementById("val-students").textContent = st.students;
+          document.getElementById("sub-students").textContent = `${st.profiles_complete} complete profiles, ${st.docs_opt_in} saved documents, ${pct(st.marketing_opt_in)}% opted in to updates`;
+          document.getElementById("val-tracked").textContent = st.exams_tracked;
+          document.getElementById("val-prefilled").textContent = st.forms_prefilled;
+          document.getElementById("sub-prefilled").textContent = `${st.eligibility_checks} eligibility checks with a reason`;
+          document.getElementById("val-autofill").textContent = st.autofill_runs;
+          document.getElementById("sub-autofill").textContent = `${st.fields_autofilled} fields filled on form pages`;
+          const ol = document.getElementById("top-tracked");
+          ol.innerHTML = "";
+          (st.top_tracked.length ? st.top_tracked : [{ exam: "No exam tracked yet", students: "" }]).forEach((t) => {
+            const li = document.createElement("li");
+            li.textContent = t.students === "" ? t.exam : `${t.exam}: ${t.students} student${t.students === 1 ? "" : "s"}`;
+            ol.appendChild(li);
+          });
+        }
 
         // Timestamp
         document.getElementById("stats-asof").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });

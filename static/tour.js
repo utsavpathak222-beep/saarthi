@@ -1,4 +1,4 @@
-/* SAARTHI guided tour: a presenter walk-through of every feature, started from "See it work".
+/* SAARTHI guided tour: a short presenter walk-through (core steps), with the full feature tour on request.
    Spotlight + card, Back / Next, arrow keys or a clicker (PageUp / PageDown), Esc to end.
    The tour can cross pages (/me, /form, /demo-portal, /institute, /stats); the current step is
    kept in sessionStorage so it resumes after each page load. */
@@ -7,9 +7,10 @@
   const HOME = "/";
 
   // Each step: page, target (selector or list; first visible wins), title, body, optional enter/leave.
-  const STEPS = [
-    { page: HOME, title: "A quick tour of SAARTHI",
-      body: "SAARTHI checks a student's exam application against the official notification before they submit. This tour walks through each part. Use Next, the arrow keys or a clicker. Esc ends the tour." },
+  // core: true marks the short presenter path; the full tour shows every step.
+  const ALL = [
+    { page: HOME, core: true, title: "A quick tour of SAARTHI",
+      body: "SAARTHI checks a student's exam application against the official notification, then fills the official form from their profile. This tour shows it working, start to finish. Use Next, the arrow keys or a clicker. Esc ends the tour." },
     { page: HOME, target: "#hero-section", title: "The problem",
       body: "Forms get rejected for small things: a photo over the size limit, a name that does not match the marksheet, a certificate dated too early. The rules are spread across a long PDF. SAARTHI reads that PDF and checks the form against it." },
     { page: HOME, target: "#btn-lang-toggle", title: "11 languages",
@@ -21,19 +22,19 @@
       enter: () => clickIf("#btn-hero-catalog", false) },
     { page: HOME, target: ["#guide-toggle", "#guide-panel"], title: "Not sure what to apply for?",
       body: "A student answers four questions: highest qualification, Class 12 subjects, degree subject and teacher training. SAARTHI lists the exams and jobs that fit. It is guidance; the notification's own rules always decide." },
-    { page: HOME, target: ["#pipeline-stepper", "#readiness-card"], title: "A live check, start to finish",
+    { core: true, page: HOME, target: ["#pipeline-stepper", "#readiness-card"], title: "A live check, start to finish",
       body: "Here is a sample student, Rahul, applying for JEE Main 2027. His photo and signature are too large and his form name is shortened. Watch the three stages: Input, Check, Report.",
       enter: (s) => runSample(s), running: true },
     { page: HOME, target: ["#panel-process", "#readiness-card"], title: "Every check cites a page",
       body: "Each check runs against a rule taken from the information bulletin. The panel shows the rule, the page it came from, and how long the check took.",
       enter: () => ensureSample() },
-    { page: HOME, target: ["#readiness-report-card", "#panel-output"], title: "The readiness report",
+    { core: true, page: HOME, target: ["#readiness-report-card", "#panel-output"], title: "The readiness report",
       body: "One score and a short list of what will get the form rejected, most serious first. Passing items are folded away so the student sees only what needs action.",
       enter: () => ensureSample() },
-    { page: HOME, target: [".btn-fix-doc", "#report-issues-list"], title: "Fix it for me",
+    { core: true, page: HOME, target: [".btn-fix-doc", "#report-issues-list"], title: "Fix it for me",
       body: "For a photo or signature that breaks the size or dimension rule, one tap resizes it to the exact spec in the bulletin. You can click it now to show the fix live.",
       enter: () => ensureSample() },
-    { page: HOME, target: ["#proof-viewer-modal .proof-modal-card", "#proof-viewer-modal"], title: "Proof from the official page",
+    { core: true, page: HOME, target: ["#proof-viewer-modal .proof-modal-card", "#proof-viewer-modal"], title: "Proof from the official page",
       body: "Any rule opens the actual bulletin page with the line highlighted. Nothing is taken on trust: the student, a parent or a teacher can check it in one tap.",
       enter: () => ensureSample().then(openProof), leave: closeProof },
     { page: HOME, target: "#btn-track-active-exam", title: "Track this exam",
@@ -54,8 +55,11 @@
       body: "When a new notification comes out, its PDF is uploaded here. Gemini reads it and pulls out each rule with the page and the exact line, so a new exam is ready in minutes." },
     { page: HOME, target: "#btn-my-profile", title: "One profile for every form",
       body: "Next: the student's own profile. Signing in keeps it safe and reuses it across every form they fill in a year." },
-    { page: "/me", target: ["#form-profile", "#view-signin"], title: "The profile vault",
+    { core: true, page: "/me", target: ["#form-profile", "#view-signin"], title: "The profile vault",
       body: "Name exactly as on the Class 10 marksheet, date of birth, category, marks and contact details, saved once. Only the last 4 digits of an ID are kept; Aadhaar images are never stored.",
+      missing: "Sign in to show this part live." },
+    { core: true, page: "/me", target: ["#activity-card", "#view-signin"], title: "Every form, on record",
+      body: "Each exam the student tracks and every form SAARTHI helps with is logged in their account: pre-filled forms, autofill runs and eligibility checks. The student sees their own history; we see only totals. This tells us which exams students actually apply for.",
       missing: "Sign in to show this part live." },
     { page: "/me", target: ["#foryou-card", "#view-signin"], title: "Exams and jobs for you",
       body: "From the profile, SAARTHI lists the exams and jobs this student qualifies for, and each one opens a form already filled in.",
@@ -66,20 +70,20 @@
     { page: "/me", target: ["#btn-export", "#btn-delete", "#view-signin"], title: "Their data, their control",
       body: "Download everything SAARTHI holds, or delete the account and all its data in one step.",
       missing: "Sign in to show this part live." },
-    { page: "/me", target: ["#ext-card", "#view-signin"], title: "Connect the Chrome extension",
+    { core: true, page: "/me", target: ["#ext-card", "#view-signin"], title: "Connect the Chrome extension",
       body: "SAARTHI Autofill is a Chrome extension, pinned at the top right of this browser. Connect extension links it to this account once. The student can cut the link any time with Disconnect all. It is a working prototype, not yet on the Chrome Web Store.",
       missing: "Sign in to show this part live." },
-    { page: "/form?exam=nta_jeemain2027", target: ["#pf-sections", "#main-content"], title: "Your form, pre-filled",
+    { core: true, page: "/form?exam=nta_jeemain2027", target: ["#pf-sections", "#main-content"], title: "Your form, pre-filled",
       body: "The JEE Main application, filled from the profile and checked rule by rule. Missing fields are marked, each field has a copy button, and the sheet prints for a cyber cafe operator.",
       missing: "Sign in to show this part live." },
     { page: "/demo-portal", target: "#app", title: "A sample exam portal",
       body: "This page stands in for an official portal; we never test on real government sites. Its labels are worded differently from the profile on purpose. On a real portal the student registers and logs in here themselves." },
-    { page: "/demo-portal", place: "topright", title: "Click the SAARTHI icon, then Fill this page",
-      body: "Click the SAARTHI Autofill icon in the Chrome toolbar and press Fill this page. It reads only the labels, field types and dropdown options on this page, and SAARTHI picks the matching profile value for each one. Press Next when the fields turn yellow." },
-    { page: "/demo-portal", target: ['[title^="Filled by SAARTHI"]'], targetUp: "table", place: "topright", title: "Filled, and left for the student",
+    { core: true, page: "/demo-portal", place: "topright", title: "Watch the extension fill this form", fill: true,
+      body: "This sample page stands in for an official portal; we never test on real government sites, and its labels are worded differently from the profile on purpose. On a real portal the student logs in, then clicks the SAARTHI icon in the Chrome toolbar and presses Fill this page. The button below sends the same command to the installed extension, so each step is visible." },
+    { core: true, page: "/demo-portal", target: ['[title^="Filled by SAARTHI"]'], targetUp: "table", place: "topright", title: "Filled, and left for the student",
       body: "Every yellow box came from the profile; hover one to see which value. OTP, captcha and password stay empty. On each page the student presses Save and Next and fills again. Uploads, payment and the declaration stay with the student, who checks every field and submits.",
-      missing: "No yellow fields yet: click the SAARTHI icon in the toolbar, then Fill this page." },
-    { page: "/institute", target: ["#view-list", "#view-batch", "#view-signin"], title: "For coaching institutes",
+      missing: "No yellow fields yet: press Back and use the fill button, or click the SAARTHI icon in the toolbar." },
+    { core: true, page: "/institute", target: ["#view-list", "#view-batch", "#view-signin"], title: "For coaching institutes",
       body: "An institute creates a batch and shares a join link. It sees each student's profile progress, documents ready and next deadline, and can export a CSV. Institutes pay; students never do.",
       missing: "Sign in to show this part live." },
     { page: "/how-it-works", target: ["#cost-title"], targetUp: "section", title: "Every step, its tech and its cost",
@@ -90,9 +94,14 @@
       body: "SAARTHI never submits, pays, logs in or handles OTPs. The student registers, checks every field, pays and submits. Their responsibility for the form stays with them." },
     { page: "/stats", target: [".metrics-grid", "main"], title: "Live numbers",
       body: "Exams ready, verified rules, answers served, response time and cost per answer, read from live logs. Nothing on this page is typed in by hand." },
-    { page: "/stats", title: "That is SAARTHI",
-      body: "Check, fix, track and fill, with every rule traced to the official page. It is not an official NTA, ICAI or UPSC service. It helps students get their own forms right; checking and submitting stays with the student.", last: true },
+    { core: true, page: "/stats", target: ["#students-card"], title: "That is SAARTHI",
+      body: "Check, fix, track and fill, with every rule traced to the official page, and a record of what students apply for. It is not an official NTA, ICAI or UPSC service; checking and submitting stays with the student.", last: true },
   ];
+
+  const MODE_KEY = "saarthi_tour_mode";
+  function readMode() { try { return sessionStorage.getItem(MODE_KEY) === "full" ? "full" : "core"; } catch (e) { return "core"; } }
+  let mode = readMode();
+  let STEPS = mode === "full" ? ALL : ALL.filter((x) => x.core);
 
   // ---------- helpers that reach into the home page app ----------
   let samplePromise = null;
@@ -160,6 +169,10 @@
   .st-run.st-done{color:#047857}
   .st-spin{width:14px;height:14px;border-radius:50%;border:2px solid #C7C5F2;border-top-color:#3730A3;animation:st-spin .8s linear infinite}
   @keyframes st-spin{to{transform:rotate(360deg)}}
+  .st-fill{margin-top:12px}.st-card .st-fill-btn{width:100%;background:#C2410C;border-color:#C2410C;color:#fff}.st-card .st-fill-btn:hover{background:#9A3412}
+  .st-log{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:#3D3A63}.st-log li{margin:3px 0}
+  .st-log li.st-ok{color:#047857}.st-log li.st-err{color:#B91C1C}
+  .st-more{margin:8px 0 0}.st-more .st-x{padding-left:0;text-decoration:underline}
   .st-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
   .st-keys{font-size:12px;color:#8A87AD}
   .st-btns{display:flex;gap:8px}
@@ -192,10 +205,14 @@
     card.innerHTML = `<div class="st-top"><span class="st-count"></span><button type="button" class="st-x">End tour</button></div>
       <div class="st-bar"><i></i></div><h3 class="st-title"></h3><p class="st-body"></p><p class="st-note" hidden></p>
       <p class="st-run" hidden><span class="st-spin"></span><span class="st-run-t">Running the check</span></p>
+      <div class="st-fill" hidden><button type="button" class="st-btn st-fill-btn">Fill this page with SAARTHI Autofill</button><ol class="st-log"></ol></div>
+      <p class="st-more" hidden><button type="button" class="st-x st-full">See every feature (full tour)</button></p>
       <div class="st-nav"><span class="st-keys">Arrow keys or clicker</span><div class="st-btns">
       <button type="button" class="st-btn st-back">Back</button><button type="button" class="st-btn st-next">Next</button></div></div>`;
     document.body.append(hole, card);
-    card.querySelector(".st-x").onclick = end;
+    card.querySelector(".st-top .st-x").onclick = end;
+    card.querySelector(".st-full").onclick = () => start("full");
+    card.querySelector(".st-fill-btn").onclick = runExtensionFill;
     card.querySelector(".st-back").onclick = () => go(idx - 1);
     card.querySelector(".st-next").onclick = () => (STEPS[idx].last ? end() : go(idx + 1));
     document.addEventListener("keydown", onKey, true);
@@ -279,6 +296,9 @@
     note.hidden = !(step.target && step.missing && (!el || el.id === "view-signin"));
     note.textContent = step.missing || "";
     if (!step.running) card.querySelector(".st-run").hidden = true;
+    card.querySelector(".st-fill").hidden = !step.fill;
+    if (!step.fill) card.querySelector(".st-log").innerHTML = "";
+    card.querySelector(".st-more").hidden = !(step.last && mode === "core");
     card.querySelector(".st-back").disabled = idx === 0;
     card.querySelector(".st-next").textContent = step.last ? "Finish" : "Next";
     targetEl = el;
@@ -331,10 +351,53 @@
     card.style.top = `${top}px`;
   }
 
+  // ---------- live fill through the installed extension (sample portal only) ----------
+  function logLine(text, cls) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    if (cls) li.className = cls;
+    card.querySelector(".st-log").appendChild(li);
+    return li;
+  }
+  function runExtensionFill() {
+    const btn = card.querySelector(".st-fill-btn");
+    card.querySelector(".st-log").innerHTML = "";
+    const root = document.documentElement.dataset;
+    if (!root.saarthiExt) { logLine("The SAARTHI Autofill extension is not installed in this browser. Install it from My profile, then reload this page.", "st-err"); return; }
+    if (!root.saarthiExtFill) { logLine("This copy of the extension is older. Reload it on chrome://extensions, or click the SAARTHI icon in the toolbar and press Fill this page.", "st-err"); return; }
+    btn.disabled = true;
+    btn.textContent = "Filling…";
+    const lines = {};
+    let timer = 0;
+    function onMsg(e) {
+      if (e.source !== window || !e.data || e.data.source !== "saarthi-ext") return;
+      const d = e.data;
+      if (d.type === "progress") {
+        if (d.stage === "read") lines.read = logLine("Reading the form: labels, field types and dropdown options only.");
+        if (d.stage === "match") { if (lines.read) lines.read.className = "st-ok"; lines.match = logLine(`Found ${d.detail.fields} fields. SAARTHI is matching each label to the student's profile…`); }
+        if (d.stage === "fill") { if (lines.match) lines.match.className = "st-ok"; logLine(`Matched ${d.detail.matched}. Filling them in yellow…`, "st-ok"); }
+      }
+      if (d.type === "filled") done(d);
+    }
+    function done(d) {
+      clearTimeout(timer);
+      window.removeEventListener("message", onMsg);
+      btn.disabled = false;
+      btn.textContent = "Fill this page again";
+      if (!d.ok) { logLine("Could not fill: " + (d.error || "unknown error"), "st-err"); return; }
+      const r = d.result;
+      logLine(`Filled ${r.filled} fields. ${r.skipped} skipped on purpose (captcha, OTP, password). ${r.left} left for the student.`, "st-ok");
+      setRun("Done. Press Next to see what was filled.", true);
+    }
+    timer = setTimeout(() => done({ ok: false, error: "no answer from the extension. Click the SAARTHI icon in the toolbar instead." }), 60000);
+    window.addEventListener("message", onMsg);
+    window.postMessage({ source: "saarthi-page", type: "fill" }, location.origin);
+  }
+
   function end() {
     const step = STEPS[idx];
     if (step && step.leave) { try { step.leave(); } catch (e) {} }
-    try { sessionStorage.removeItem(KEY); } catch (e) {}
+    try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(MODE_KEY); } catch (e) {}
     idx = -1; token++;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
@@ -343,7 +406,12 @@
     document.removeEventListener("keydown", onKey, true);
   }
 
-  function start() {
+  function start(m) {
+    mode = m === "full" ? "full" : "core";
+    try { sessionStorage.setItem(MODE_KEY, mode); } catch (e) {}
+    STEPS = mode === "full" ? ALL : ALL.filter((x) => x.core);
+    window.SaarthiTour.steps = STEPS;
+    if (here() !== HOME) { try { sessionStorage.setItem(KEY, "0"); } catch (e) {} location.href = HOME; return; }
     samplePromise = null;
     window.scrollTo({ top: 0 });
     go(0);

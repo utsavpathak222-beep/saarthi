@@ -503,6 +503,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name_placeholder: "Your name (e.g. Rahul)",
       btn_save_name: "Save",
       hero_btn_sample: "See it work in 10 seconds",
+      hero_btn_tour: "Guided tour (3 min)",
       hero_btn_check: "Check my own form",
       hero_btn_ask: "Ask Saarthi",
       hero_step_1: "Your documents and details",
@@ -838,6 +839,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name_label: "मैं आपको किस नाम से बुलाऊँ?",
       btn_save_name: "सहेजें",
       hero_btn_sample: "10 सेकंड में देखें कैसे काम करता है",
+      hero_btn_tour: "गाइडेड टूर (3 मिनट)",
       hero_btn_check: "अपना फ़ॉर्म जाँचें",
       hero_btn_ask: "सारथी से पूछें",
       hero_step_1: "आपके दस्तावेज़ और विवरण",
@@ -1079,6 +1081,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero-btn-sample": "hero_btn_sample",
       "hero-btn-catalog": "hero_btn_catalog",
       "hero-btn-voice": "hero_btn_voice",
+      "hero-btn-tour": "hero_btn_tour",
       // Scan modal
       "scan-modal-title": "scan_title",
       "scan-modal-sub": "scan_sub",
@@ -1492,11 +1495,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function saveApplications(apps) {
+    const before = getSavedApplications().map((a) => a.exam_id || a.id);
     try {
       localStorage.setItem("saarthi_saved_apps", JSON.stringify(apps));
     } catch (e) {
       console.warn("Failed to store applications:", e);
     }
+    syncTracked(apps.map((a) => a.exam_id || a.id).filter(Boolean), before);
+  }
+
+  // Signed-in students keep their tracking list in their account, so it follows them across devices
+  // and shows in their activity log. Exams tracked on another device are kept unless removed here.
+  async function syncTracked(ids, before) {
+    const SA = window.SA;
+    if (!SA || !SA.user || !SA.user()) return;
+    try {
+      const me = await SA.api("/api/me");
+      if (!me.registered) return;
+      const removed = new Set(before.filter((x) => !ids.includes(x)));
+      const merged = Array.from(new Set([...(me.tracked || []).filter((x) => !removed.has(x)), ...ids]));
+      await SA.api("/api/me/tracked", { method: "PUT", json: { tracked: merged } });
+    } catch (e) { console.warn("track sync", e); }
   }
 
   function getDeadlineCountdown(dDateStr, dTimeStr) {
@@ -3681,9 +3700,16 @@ document.addEventListener("DOMContentLoaded", () => {
   // HERO BUTTON LISTENERS
   // ========================================================
   if (btnHeroSample) {
+    // The hero button shows the result straight away; the guided tour has its own button.
     btnHeroSample.addEventListener("click", () => {
-      if (window.SaarthiTour) window.SaarthiTour.start(); else runSampleStudentFlow();
+      runSampleStudentFlow();
+      setTimeout(() => {
+        const el = document.getElementById("pipeline-stepper") || document.getElementById("readiness-card");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
     });
+    const btnHeroTour = document.getElementById("btn-hero-tour");
+    if (btnHeroTour) btnHeroTour.addEventListener("click", () => { if (window.SaarthiTour) window.SaarthiTour.start(); });
   }
   // Hooks for the guided tour (static/tour.js).
   window.SaarthiApp = { runSample: runSampleStudentFlow, openExam: openExamChecklistView, closeProof: closeProofViewer };

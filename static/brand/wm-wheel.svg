@@ -1,0 +1,12 @@
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="ww-gold" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFF4C7"/><stop offset=".22" stop-color="#F8CF55"/><stop offset=".5" stop-color="#C88A1E"/>
+      <stop offset=".72" stop-color="#F3C24A"/><stop offset="1" stop-color="#93560F"/></linearGradient>
+    <radialGradient id="ww-hub" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#7C7AF8"/><stop offset="1" stop-color="#2E2891"/></radialGradient></defs>
+  <path d="M24.05 23.30 L32.24 25.99 L32.89 24.42 L25.19 20.53Z M20.53 25.19 L24.42 32.89 L25.99 32.24 L23.30 24.05Z M16.70 24.05 L14.01 32.24 L15.58 32.89 L19.47 25.19Z M14.81 20.53 L7.11 24.42 L7.76 25.99 L15.95 23.30Z M15.95 16.70 L7.76 14.01 L7.11 15.58 L14.81 19.47Z M19.47 14.81 L15.58 7.11 L14.01 7.76 L16.70 15.95Z M23.30 15.95 L25.99 7.76 L24.42 7.11 L20.53 14.81Z M25.19 19.47 L32.89 15.58 L32.24 14.01 L24.05 16.70Z" fill="url(#ww-gold)" stroke="#6E420B" stroke-opacity=".5" stroke-width=".4"/>
+  <circle cx="20" cy="20" r="15.2" fill="none" stroke="url(#ww-gold)" stroke-width="4"/>
+  <circle cx="20" cy="20" r="17.3" fill="none" stroke="#5B3608" stroke-opacity=".5" stroke-width=".6"/>
+  <path d="M8.5 12 A14 14 0 0 1 26 6.6" fill="none" stroke="#FFFBEA" stroke-opacity=".8" stroke-width=".9" stroke-linecap="round"/>
+  <circle cx="20" cy="20" r="5.6" fill="url(#ww-hub)" stroke="url(#ww-gold)" stroke-width="1.6"/>
+  <circle cx="18.4" cy="18.3" r="1.4" fill="#fff" fill-opacity=".7"/>
+</svg>

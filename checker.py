@@ -68,7 +68,7 @@ def get_genai_client(timeout_ms: int = 25000) -> genai.Client:
         vertexai=True,
         project=PROJECT_ID,
         location=LOCATION,
-        http_options=types.HttpOptions(timeout=timeout_ms),
+        http_options=types.HttpOptions(timeout=timeout_ms, retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1.0, http_status_codes=[429, 503])),
     )
 
 

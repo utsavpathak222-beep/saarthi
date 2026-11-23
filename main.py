@@ -236,7 +236,7 @@ def get_catalog_api():
         raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/catalog/{catalog_id}/ingest", dependencies=[Depends(limit("ingest", 4, 3600))])
+@app.post("/api/catalog/{catalog_id}/ingest", dependencies=[Depends(limit("ingest", 4, 3600)), Depends(ratelimit.capped("ingest"))])
 def ingest_catalog_endpoint(catalog_id: str):
     """
     On-demand ingest for a catalog entry with strict HTTPS certificate verification.
@@ -254,7 +254,7 @@ def ingest_catalog_endpoint(catalog_id: str):
         raise HTTPException(status_code=500, detail="Could not start the check. Please try again.")
 
 
-@app.post("/api/upload-and-ingest", dependencies=[Depends(limit("ingest", 4, 3600))])
+@app.post("/api/upload-and-ingest", dependencies=[Depends(limit("ingest", 4, 3600)), Depends(ratelimit.capped("ingest"))])
 async def upload_and_ingest_endpoint(
     file: UploadFile = File(...),
     body: str = Form(...),
@@ -382,7 +382,7 @@ async def startup_event():
     asyncio.create_task(asyncio.to_thread(prewarm_samples))
 
 
-@app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600))])
+@app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600)), Depends(ratelimit.capped("checkdoc"))])
 async def check_document_endpoint(
     file: UploadFile = File(...),
     doc_type: str = Form(...),
@@ -509,7 +509,7 @@ async def page_image_endpoint(
         raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120))])
+@app.post("/api/ask", dependencies=[Depends(limit("ask", 40, 120)), Depends(ratelimit.capped("ask"))])
 def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
     """
     Answers student questions using the rules JSON and/or official PDFs.
@@ -521,6 +521,7 @@ def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
         is_deep = bool(deep)
         if is_deep:
             ratelimit.check(f"askdeep:{ratelimit.client_ip(request)}", 6, 600)
+            ratelimit.daily_cap("askdeep")
         result = ask_exam(
             exam_id=req.exam_id,
             profile=req.profile,
@@ -528,6 +529,8 @@ def ask_question_endpoint(req: AskRequest, request: Request, deep: int = 0):
             deep=is_deep,
         )
         return result
+    except HTTPException:
+        raise
     except ValueError as ve:
         raise HTTPException(status_code=404, detail=str(ve))
     except Exception as e:
@@ -593,6 +596,7 @@ async def websocket_voice_endpoint(websocket: WebSocket, exam_id: Optional[str] 
         if not SAARTHI_ORIGIN.fullmatch(origin):
             raise HTTPException(status_code=403)
         ratelimit.check(f"voice:{ip}", 6, 600)
+        ratelimit.daily_cap("voice")
     except HTTPException:
         await websocket.close(code=1008)
         return

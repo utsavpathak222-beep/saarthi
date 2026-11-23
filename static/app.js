@@ -1919,7 +1919,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
 
       if (!res.ok) {
-        throw new Error("API failed");
+        const e = new Error("API failed");
+        if (res.status === 429 || res.status === 503) { try { e.userMsg = (await res.json()).detail; } catch (x) {} }
+        throw e;
       }
       const data = await res.json();
       const answer = data.answer || data.explanation || "Official answer received.";
@@ -1930,7 +1932,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => setSaarthiMascotState("idle"), 2500);
     } catch (err) {
       if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
-      addDrawerMessage("saarthi", currentLang === "hi" ? "क्षमा करें, उत्तर प्राप्त करने में त्रुटि हुई। कृपया पुनः प्रयास करें।" : "Could not retrieve answer from official notification. Please try again.");
+      if (err.userMsg) addDrawerMessage("saarthi", err.userMsg); else addDrawerMessage("saarthi", currentLang === "hi" ? "क्षमा करें, उत्तर प्राप्त करने में त्रुटि हुई। कृपया पुनः प्रयास करें।" : "Could not retrieve answer from official notification. Please try again.");
       setSaarthiMascotState("alert");
       setTimeout(() => setSaarthiMascotState("idle"), 2500);
     }
@@ -4520,7 +4522,11 @@ document.addEventListener("DOMContentLoaded", () => {
         signal: currentEligibilityAbort.signal
       });
 
-      if (!res.ok) throw new Error("Eligibility evaluation failed");
+      if (!res.ok) {
+        const e = new Error("Eligibility evaluation failed");
+        if (res.status === 429 || res.status === 503) { try { e.userMsg = (await res.json()).detail; } catch (x) {} }
+        throw e;
+      }
       lastEligibilityData = await res.json();
       renderEligibilityResult(lastEligibilityData);
     } catch (err) {
@@ -4528,6 +4534,7 @@ document.addEventListener("DOMContentLoaded", () => {
       console.warn("Eligibility fetch note:", err.message);
       eligibilityLoading.style.display = "none";
       eligibilityError.style.display = "block";
+      { const el = document.getElementById("i18n-eligibility-error-text"); if (el) el.textContent = err.userMsg || t("eligibility_error_text"); }
       eligibilityStatusTag.className = "verdict-tag fail";
       eligibilityStatusTag.innerHTML = `<span class="verdict-icon" aria-hidden="true">✕</span><span class="verdict-text">${escapeHtml(t("verdict_check_failed"))}</span>`;
     }

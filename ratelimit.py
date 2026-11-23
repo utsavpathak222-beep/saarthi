@@ -48,3 +48,30 @@ class BoundedCache(OrderedDict):
         self.move_to_end(key)
         while len(self) > self.maxsize:
             self.popitem(last=False)
+
+
+# Global daily caps on paid calls, per instance (max 3 instances). Per-IP limits stop one client;
+# this stops many clients together from running up the Gemini bill. Override with env SAARTHI_CAP_<NAME>.
+import os
+
+_DAY: dict = {}
+DAILY_CAPS = {"ask": 1500, "askdeep": 150, "voice": 60, "checkdoc": 600, "ingest": 20}
+
+
+def daily_cap(name: str) -> None:
+    cap = int(os.environ.get(f"SAARTHI_CAP_{name.upper()}", DAILY_CAPS.get(name, 1000)))
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    d, n = _DAY.get(name, (day, 0))
+    if d != day:
+        n = 0
+    if n >= cap:
+        raise HTTPException(status_code=503, detail="SAARTHI has reached today's limit for this feature. Please try again tomorrow.",
+                            headers={"Retry-After": "3600"})
+    _DAY[name] = (day, n + 1)
+
+
+def capped(name: str):
+    """FastAPI dependency for the daily cap."""
+    async def dep():
+        daily_cap(name)
+    return dep

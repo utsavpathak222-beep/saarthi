@@ -5,6 +5,11 @@ import io
 import sys
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+_s = requests.Session()
+_s.mount("https://", HTTPAdapter(max_retries=Retry(total=6, connect=6, read=6, backoff_factor=1, allowed_methods=None, status_forcelist=[])))
+requests.get, requests.post, requests.delete, requests.put = _s.get, _s.post, _s.delete, _s.put  # this network resets connections; retry them
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8090").rstrip("/")
 results = []

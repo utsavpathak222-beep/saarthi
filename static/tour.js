@@ -81,7 +81,17 @@
     { core: true, page: "/demo-portal", target: ['[title^="Filled by SAARTHI"]'], targetUp: "table", place: "topright", title: "Filled, and left for the student",
       body: "Every yellow box came from the profile; hover one to see which value. OTP, captcha and password stay empty. On each page the student presses Save and Next and fills again. Uploads, payment and the declaration stay with the student, who checks every field and submits.",
       missing: "No yellow fields yet: press Back and use the fill button, or click the SAARTHI icon in the toolbar." },
-    { core: true, page: "/institute", target: ["#view-list", "#view-batch", "#view-signin"], title: "For coaching institutes",
+    { core: true, page: "/institute", target: ["#view-batch", "#view-list", "#view-signin"], title: "For coaching institutes",
+      // Open the first batch so the panel sees student rows, not just the list of batches.
+      enter: async () => {
+        if (location.search.includes("batch=")) return;
+        for (let i = 0; i < 20; i++) {  // the batch list loads after sign-in; wait up to 3 s for it
+          const a = document.querySelector("#batch-list a.inst-batch");
+          if (a) { a.click(); return; }
+          if (document.querySelector("#view-signin") && visible(document.querySelector("#view-signin"))) return;
+          await wait(150);
+        }
+      },
       body: "This is who pays. An institute creates a batch and shares a join link. It sees each student's profile progress, documents ready and next deadline, and exports a CSV. One rejected form costs an institute a result, so it pays per student per season; students never pay.",
       missing: "Sign in to show this part live." },
     { core: true, page: "/how-it-works", side: true, target: ["#arch-title"], targetUp: "section", title: "Where the data comes from",

@@ -261,7 +261,7 @@
    "pages": null,
    "text_layer": null,
    "demo_preingest": false,
-   "notes": "Site blocks bots; June 2027 notice not out."
+   "notes": "June 2027 notice not out yet."
   },
   {
    "id": "upsc_nda1_2027",
@@ -279,7 +279,7 @@
    "pages": null,
    "text_layer": null,
    "demo_preingest": false,
-   "notes": "Notice due 2 Dec 2026. Calendar: https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf"
+   "notes": "Notice due 2 Dec 2026 (UPSC calendar)."
   },
   {
    "id": "upsc_cds1_2027",
@@ -639,7 +639,7 @@
    "pages": null,
    "text_layer": null,
    "demo_preingest": false,
-   "notes": "Not found on ssc.gov.in."
+   "notes": "Notice not on ssc.gov.in yet."
   },
   {
    "id": "ibps_po_xvi",

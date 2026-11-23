@@ -198,6 +198,7 @@
 "pdf_page_label": "PDF page",
 "window_closed": "Window closed",
 "window_closes": "Open · closes {d}",
+"window_opens": "Opens {d}",
 "badge_unverified": "Partly verified",
 "badge_unverified_tip": "Some rules could not be matched to a page. Check the official PDF.",
 "report_sub_fail": "Fix these issues according to official notification rules before final submission.",

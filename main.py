@@ -15,7 +15,8 @@ from typing import Any, Optional
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, File, Form, Request, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.staticfiles import StaticFiles
 from google.cloud import firestore
 from pydantic import BaseModel, Field, field_validator
@@ -531,6 +532,8 @@ async def page_image_endpoint(
             "Access-Control-Expose-Headers": "X-Highlight-Found, X-Highlight-Top-Ratio",
         }
         return Response(content=png_bytes, media_type="image/png", headers=headers)
+    except HTTPException:
+        raise
     except FileNotFoundError as fe:
         raise HTTPException(status_code=404, detail=str(fe))
     except Exception as e:
@@ -692,6 +695,9 @@ async def pilot_interest(body: PilotInterest):
 
 
 # Serve static frontend
+NOT_FOUND_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | SAARTHI</title><link rel="icon" href="/static/brand/saarthi-mark.svg"><style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F3FF;color:#1E1B4B;display:grid;place-items:center;min-height:100vh;text-align:center;padding:16px}a{display:inline-block;margin-top:18px;background:#4F46E5;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:600}</style></head>
+<body><main><h1>This page does not exist</h1><p>The link may be old or mistyped.</p><a href="/">Go to SAARTHI home</a></main></body></html>"""
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
@@ -699,7 +705,18 @@ if os.path.exists(static_dir):
     if os.path.isdir(ext_dir):
         app.mount("/extension", StaticFiles(directory=ext_dir), name="extension")
 
-    @app.get("/")
+    @app.get("/robots.txt", include_in_schema=False)
+    async def robots_txt():
+        return Response("User-agent: *\nDisallow: /api/\nAllow: /\n", media_type="text/plain")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def not_found_page(request: Request, exc: StarletteHTTPException):
+        # Browsers asking for a missing page get a readable page; API clients keep the JSON error.
+        if exc.status_code == 404 and not request.url.path.startswith("/api/") and "text/html" in request.headers.get("accept", ""):
+            return HTMLResponse(NOT_FOUND_HTML, status_code=404)
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
+    @app.api_route("/", methods=["GET", "HEAD"])
     async def serve_index():
         return FileResponse(os.path.join(static_dir, "index.html"))
 
@@ -713,7 +730,7 @@ if os.path.exists(static_dir):
                           ("/for-institutes", "for-institutes.html"),
                           ("/privacy", "privacy.html"),
                           ("/how-it-works", "how.html"), ("/about", "how.html")):
-        app.add_api_route(_route, _page(_file), methods=["GET"], include_in_schema=False)
+        app.add_api_route(_route, _page(_file), methods=["GET", "HEAD"], include_in_schema=False)
 
     @app.get("/stats")
     async def serve_stats_page():

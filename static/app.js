@@ -452,6 +452,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf_page_label: "PDF page",
       window_closed: "Window closed",
       window_closes: "Open · closes {d}",
+      window_opens: "Opens {d}",
       badge_unverified: "Partly verified",
       badge_unverified_tip: "Some rules could not be matched to a page. Check the official PDF.",
       report_sub_fail: "Fix these issues according to official notification rules before final submission.",
@@ -787,6 +788,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pdf_page_label: "PDF पृष्ठ",
       window_closed: "आवेदन बंद",
       window_closes: "खुला · {d} तक",
+      window_opens: "{d} से खुलेगा",
       badge_unverified: "आंशिक रूप से सत्यापित",
       badge_unverified_tip: "कुछ नियम किसी पेज से मेल नहीं खाए। आधिकारिक PDF देखें।",
       report_sub_fail: "अंतिम सबमिशन से पहले आधिकारिक नियमों के अनुसार इन त्रुटियों को सुधारें।",
@@ -3868,6 +3870,18 @@ document.addEventListener("DOMContentLoaded", () => {
     return new Date(`${yr}-${String(mi).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}T23:59:00+05:30`);
   }
 
+  // Start date of an apply window such as "27 Nov-11 Dec 2026" or "11-30 Nov 2026"; null if it has none.
+  function parseWindowOpen(w) {
+    if (!w) return null;
+    const m = /^\s*(\d{1,2})(?:\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*)?(?:\s+(20\d\d))?\s*-/.exec(w);
+    if (!m) return null;
+    const mon = m[2] || (w.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/) || [])[1];
+    const yr = m[3] || (w.match(/(20\d\d)/) || [])[1];
+    if (!mon || !yr) return null;
+    const mi = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(mon) + 1;
+    return new Date(`${yr}-${String(mi).padStart(2, "0")}-${String(m[1]).padStart(2, "0")}T00:00:00+05:30`);
+  }
+
   function renderCatalogCards() {
   const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICONS = {
@@ -3915,7 +3929,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (it.id === "nta_jeemain2027" && heroDeadline && heroDeadline.ms > Date.now()) return { closed: false, closes: new Date(heroDeadline.ms) };
       const closes = parseWindowClose(it.apply_window);
       if (!closes) return { closed: false, closes: null };
-      return { closed: closes.getTime() < Date.now(), closes };
+      const opens = parseWindowOpen(it.apply_window);
+      return { closed: closes.getTime() < Date.now(), closes, opens: opens && opens.getTime() > Date.now() ? opens : null };
     };
     const verifiedOf = (it) => {
       const ex = (allExams || []).find(e => e.id === it.id);
@@ -3950,6 +3965,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const unverified = bType === "ready" && weakOf(item);
       const winChip = win.closed
         ? `<span class="catalog-window-chip closed">${t("window_closed")}</span>`
+        : win.opens && bType !== "none" ? `<span class="catalog-window-chip">${t("window_opens", { d: win.opens.toLocaleDateString(currentLang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) })}</span>`
         : (win.closes && bType !== "none" ? `<span class="catalog-window-chip open">${t("window_closes", { d: win.closes.toLocaleDateString(currentLang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) })}</span>` : "");
       let badgeHtml = "";
       let actionHtml = "";

@@ -15,7 +15,7 @@ function show(html, err) {
   r.hidden = false;
 }
 
-$("open-site").addEventListener("click", () => chrome.tabs.create({ url: "https://saarthi-tzmkvprbra-el.a.run.app/me" }));
+$("open-site").addEventListener("click", () => chrome.tabs.create({ url: "https://saarthi-321232997426.asia-south1.run.app/me" }));
 
 $("disconnect").addEventListener("click", async () => {
   try { await saarthiApi(cfg, "/api/me/device-keys", { method: "DELETE" }); } catch (e) {}

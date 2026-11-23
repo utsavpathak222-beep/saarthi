@@ -2,7 +2,7 @@
 // and relays the sample portal's "Fill this page" demo button to the extension.
 // The manifest has to match *.a.run.app (tag URLs), so the exact SAARTHI origin is checked here:
 // no other Cloud Run site can hand the extension a key or redirect where it sends form fields.
-const SAARTHI_ORIGIN = /^(https:\/\/([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http:\/\/localhost:8090)$/;
+const SAARTHI_ORIGIN = /^(https:\/\/([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)|http:\/\/localhost:8090)$/;
 if (SAARTHI_ORIGIN.test(location.origin)) {
 document.documentElement.dataset.saarthiExt = "1";
 document.documentElement.dataset.saarthiExtFill = "1"; // this version can fill from the page's demo button

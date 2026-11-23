@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, field_validator
 import ratelimit
 from ratelimit import limit
 
-SAARTHI_ORIGIN = re.compile(r"https://([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http://(localhost|127\.0\.0\.1):8090")
+SAARTHI_ORIGIN = re.compile(r"https://([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)|http://(localhost|127\.0\.0\.1):8090")
 VOICE_MAX_SECONDS = 300
 
 from ingest import PROJECT_ID, ingest_exam
@@ -90,7 +90,7 @@ app.include_router(institute.router)
 app.add_middleware(
     CORSMiddleware,
     # Same-origin pages need no CORS; this allows only SAARTHI's own hosts (live, verN tags, local dev).
-    allow_origin_regex=r"https://([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http://localhost:8090",
+    allow_origin_regex=r"https://([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)|http://localhost:8090",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

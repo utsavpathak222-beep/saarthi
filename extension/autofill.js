@@ -1,6 +1,6 @@
 // Shared fill flow, used by the toolbar popup and by the background worker (demo button on SAARTHI's sample portal).
 // Steps: read the page's fields, ask SAARTHI which profile value fits each, fill them. Never submits anything.
-const SAARTHI_BASE = /^(https:\/\/([a-z0-9-]+---)?saarthi-tzmkvprbra-el\.a\.run\.app|http:\/\/localhost:8090)$/;
+const SAARTHI_BASE = /^(https:\/\/([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)|http:\/\/localhost:8090)$/;
 
 async function saarthiConfig() {
   const cfg = await chrome.storage.local.get(["key", "base", "email"]);

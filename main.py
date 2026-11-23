@@ -657,6 +657,40 @@ async def health_check():
     return {"status": "ok", "app": "saarthi", "time": time.time()}
 
 
+class PilotInterest(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    institute: str = Field(min_length=2, max_length=120)
+    city: str = Field(min_length=2, max_length=60)
+    role: str = Field(default="", max_length=60)
+    contact: str = Field(min_length=6, max_length=120)
+    students: int = Field(default=0, ge=0, le=200000)
+    exams: str = Field(default="", max_length=200)
+    consent: bool = False
+    website: str = Field(default="", max_length=200)  # honeypot: real users never see it
+
+    @field_validator("contact")
+    @classmethod
+    def _contact(cls, v: str) -> str:
+        c = re.sub(r"\s+", "", v)
+        if re.fullmatch(r"[^@]+@[^@]+\.[^@]{2,}", c) or re.fullmatch(r"(\+?91-?)?[6-9]\d{9}", c):
+            return c
+        raise ValueError("Enter an email address or a 10-digit mobile number.")
+
+
+@app.post("/api/pilot-interest", dependencies=[Depends(limit("pilot", 5, 3600))])
+async def pilot_interest(body: PilotInterest):
+    """For-institutes page: store a pilot lead in Firestore. No IP or device data is kept."""
+    if body.website:
+        return {"ok": True}
+    if not body.consent:
+        raise HTTPException(400, "Tick the box so we can contact you about the pilot.")
+    doc = body.model_dump(exclude={"website"})
+    doc.update({k: doc[k].strip() for k in ("name", "institute", "city", "role", "exams")})
+    doc.update(source="for-institutes", created_at=firestore.SERVER_TIMESTAMP)
+    await asyncio.to_thread(lambda: firestore.Client(project=PROJECT_ID).collection("pilot_interest").add(doc))
+    return {"ok": True}
+
+
 # Serve static frontend
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
@@ -676,6 +710,7 @@ if os.path.exists(static_dir):
 
     for _route, _file in (("/me", "me.html"), ("/form", "form.html"),
                           ("/demo-portal", "demo-portal.html"), ("/institute", "institute.html"),
+                          ("/for-institutes", "for-institutes.html"),
                           ("/privacy", "privacy.html"),
                           ("/how-it-works", "how.html"), ("/about", "how.html")):
         app.add_api_route(_route, _page(_file), methods=["GET"], include_in_schema=False)

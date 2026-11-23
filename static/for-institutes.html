@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAARTHI for coaching institutes</title>
+  <meta name="description" content="Join a free pilot season: SAARTHI checks every student's exam application form against the official notification before they submit.">
+  <meta name="theme-color" content="#F7F7FD">
+  <link rel="icon" type="image/svg+xml" href="/static/brand/saarthi-mark.svg">
+  <link rel="apple-touch-icon" href="/static/brand/icon-180.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/account.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/theme-day.css">
+  <link rel="stylesheet" href="/static/how.css">
+  <style>
+    .pilot-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: start; }
+    .pilot-terms { margin: 0; padding-left: 18px; line-height: 1.6; font-size: 15.5px; color: var(--ink-2); }
+    .pilot-terms li + li { margin-top: 6px; }
+    .pilot-price { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .pilot-price div { flex: 1 1 150px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .pilot-price b { display: block; font-family: var(--font-display); font-size: 22px; color: #3730A3; }
+    .pilot-price span { font-size: 14px; color: var(--ink-3); line-height: 1.45; display: block; margin-top: 2px; }
+    .pf label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+    .pf input, .pf select { width: 100%; box-sizing: border-box; font: inherit; font-size: 15.5px; padding: 11px 12px; border: 1px solid #CFCDE6; border-radius: 10px; background: #fff; color: var(--ink); }
+    .pf input:focus-visible, .pf select:focus-visible, .pf button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+    .pf .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pf .consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 14px; line-height: 1.5; color: var(--ink-2); margin-top: 16px; }
+    .pf .consent input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+    .pf button { margin-top: 18px; width: 100%; font: inherit; font-weight: 700; font-size: 16px; padding: 13px; border: 0; border-radius: 12px; background: var(--indigo); color: #fff; cursor: pointer; }
+    .pf button[disabled] { opacity: .6; cursor: progress; }
+    .pf .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .pf-msg { margin-top: 14px; font-size: 15px; line-height: 1.5; }
+    .pf-msg.err { color: #B91C1C; }
+    .pf-done { text-align: left; }
+    .pf-done h3 { font-family: var(--font-display); font-size: 20px; margin: 0 0 8px; color: var(--ink); }
+    @media (max-width: 860px) { .pilot-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .pf .row2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="acct how">
+  <a href="#main-content" class="sr-only">Skip to content</a>
+  <header class="acct-top">
+    <a href="/" class="acct-brand"><span class="acct-logo mark"><img src="/static/brand/saarthi-mark.svg" alt=""></span> SAARTHI</a>
+    <nav class="acct-nav" aria-label="Main">
+      <a href="/">Check a form</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/for-institutes" aria-current="page">For institutes</a>
+      <a href="/me">My profile</a>
+    </nav>
+  </header>
+
+  <main class="how-main" id="main-content">
+    <section class="how-intro">
+      <h1>Zero rejected forms in your batch</h1>
+      <p>SAARTHI checks each student's application form against the official notification, with the page and quote, before they submit. We are starting a free pilot season with coaching institutes in Mumbai.</p>
+    </section>
+
+    <div class="pilot-grid">
+      <div>
+        <section class="how-block" aria-labelledby="get-title">
+          <h2 id="get-title">What your institute gets</h2>
+          <ol class="how-steps how-steps-3" style="grid-template-columns:1fr">
+            <li><span class="how-step-n">1</span><h3>A batch dashboard</h3><p>See who hasn't uploaded a valid photo, whose name doesn't match the marksheet, and who is close to a deadline. Export the list.</p></li>
+            <li><span class="how-step-n">2</span><h3>Students check and fill for free</h3><p>They ask in any of 11 Indian languages, fix the photo and signature, save a profile once, and the Chrome extension fills the official site. The student reviews and submits.</p></li>
+            <li><span class="how-step-n">3</span><h3>Student data stays protected</h3><p>Stored in India. Documents only with the student's consent, deleted on request. No Aadhaar images, ever.</p></li>
+          </ol>
+        </section>
+
+        <section class="how-block" aria-labelledby="terms-title">
+          <h2 id="terms-title">Pilot terms</h2>
+          <ul class="pilot-terms">
+            <li>Free for one exam season, for your whole batch.</li>
+            <li>In return: usage numbers and honest feedback, and a short quote if it helped.</li>
+            <li>No lock-in. Students never pay, now or later.</li>
+          </ul>
+          <div class="pilot-price">
+            <div><b>₹0</b><span>pilot season</span></div>
+            <div><b>₹49</b><span>per student per season afterwards (pilot price, open to discussion)</span></div>
+          </div>
+          <p class="how-fine">Exams covered today include JEE Main, NEET UG, CUET, CA, SSC, Railways and UPSC: 27 of 38 exams are ready.</p>
+        </section>
+      </div>
+
+      <section class="how-block" aria-labelledby="form-title" id="join">
+        <h2 id="form-title">Join the pilot</h2>
+        <form class="pf" id="pilot-form" novalidate>
+          <label for="pf-name">Your name</label>
+          <input id="pf-name" name="name" autocomplete="name" required minlength="2" maxlength="80">
+          <label for="pf-inst">Institute name</label>
+          <input id="pf-inst" name="institute" autocomplete="organization" required minlength="2" maxlength="120">
+          <div class="row2">
+            <div><label for="pf-city">City</label><input id="pf-city" name="city" required minlength="2" maxlength="60" value="Mumbai"></div>
+            <div><label for="pf-role">Your role</label>
+              <select id="pf-role" name="role"><option>Owner or director</option><option>Academic head</option><option>Counsellor</option><option>Teacher</option><option>Other</option></select></div>
+          </div>
+          <label for="pf-contact">Email or phone</label>
+          <input id="pf-contact" name="contact" autocomplete="email" required maxlength="120" placeholder="name@institute.in or 10-digit mobile">
+          <div class="row2">
+            <div><label for="pf-students">Students per season (approx.)</label><input id="pf-students" name="students" type="number" min="0" max="200000" inputmode="numeric"></div>
+            <div><label for="pf-exams">Exams you prepare for</label><input id="pf-exams" name="exams" maxlength="200" placeholder="JEE, NEET, CUET"></div>
+          </div>
+          <div class="hp" aria-hidden="true"><label for="pf-web">Website</label><input id="pf-web" name="website" tabindex="-1" autocomplete="off"></div>
+          <label class="consent"><input type="checkbox" id="pf-consent" name="consent" required> SAARTHI may contact me about the pilot. These details are stored in India, used only for the pilot, and deleted on request.</label>
+          <button type="submit" id="pf-btn">Join the pilot</button>
+          <div class="pf-msg" id="pf-msg" role="status" aria-live="polite"></div>
+        </form>
+        <div class="pf-done" id="pf-done" hidden>
+          <h3>Thanks, you're on the pilot list</h3>
+          <p class="how-lead">We'll get in touch about the pilot season. To see what students get, <a href="/">check a sample form</a>.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="acct-foot">Not an official NTA/ICAI/UPSC service. Always confirm on the official site. <a href="/privacy">Privacy and terms</a></footer>
+  <script>
+  (function () {
+    const f = document.getElementById('pilot-form'), msg = document.getElementById('pf-msg'), btn = document.getElementById('pf-btn');
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, phone = /^(\+?91[\s-]?)?[6-9]\d{9}$/;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'pf-msg'; msg.textContent = '';
+      const d = Object.fromEntries(new FormData(f));
+      d.consent = document.getElementById('pf-consent').checked;
+      d.students = d.students ? parseInt(d.students, 10) : 0;
+      const c = (d.contact || '').trim().replace(/\s+/g, '');
+      if ((d.name || '').trim().length < 2) return fail('Enter your name.', 'pf-name');
+      if ((d.institute || '').trim().length < 2) return fail('Enter your institute name.', 'pf-inst');
+      if ((d.city || '').trim().length < 2) return fail('Enter your city.', 'pf-city');
+      if (!email.test(c) && !phone.test(c)) return fail('Enter an email address or a 10-digit mobile number.', 'pf-contact');
+      if (!d.consent) return fail('Tick the box so we can contact you about the pilot.', 'pf-consent');
+      btn.disabled = true; btn.textContent = 'Sending…';
+      try {
+        const r = await fetch('/api/pilot-interest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+        if (r.ok) { f.hidden = true; document.getElementById('pf-done').hidden = false; return; }
+        const j = await r.json().catch(() => ({}));
+        fail(r.status === 429 ? 'Too many tries from this network. Try again in an hour.' : (typeof j.detail === 'string' ? j.detail : 'Check the details and try again.'));
+      } catch (_) { fail('No connection. Check your internet and try again.'); }
+      btn.disabled = false; btn.textContent = 'Join the pilot';
+    });
+    function fail(t, id) { msg.className = 'pf-msg err'; msg.textContent = t; if (id) document.getElementById(id).focus(); }
+  })();
+  </script>
+</body>
+</html>

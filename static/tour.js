@@ -164,6 +164,8 @@
     return runSample();
   }
   function openProof() {
+    // The check may finish after the presenter has moved on: open the proof only if its step is still showing.
+    if (idx < 0 || !STEPS[idx] || STEPS[idx].leave !== closeProof) return Promise.resolve();
     const btn = [...document.querySelectorAll("#readiness-card .btn-proof-link, .btn-proof-link")].find(visible)
       || document.querySelector(".btn-proof-link");
     if (btn) btn.click();

@@ -114,21 +114,21 @@
       body: "Exams ready, rules matched to a page, answers given and cost per answer, all live from the database. SAARTHI checks, fixes and fills exam forms with every rule traced to the official page. It is built for any exam that publishes a notification PDF, and it is not an official NTA, ICAI or UPSC service: the student always checks and submits.", last: true },
   ];
 
-  // Sneak peek: the crux in about a minute. Plays on its own (auto = ms to hold a step); Next, Pause and Esc still work.
+  // Sneak peek: the crux in about a minute. The presenter moves on with Next; each step runs its own action (check, proof, fixes).
   const PEEK = [
     { page: HOME, target: ["#pipeline-stepper", "#readiness-card"], title: "A live check: Rahul's JEE Main form",
       body: "A sample student applies for JEE Main 2027. SAARTHI checks his photo, signature, name, dates and eligibility against the official notification.",
-      enter: (s) => runSample(s), running: true, runText: "Checking against the notification", doneText: "Checked", auto: 1500 },
+      enter: (s) => runSample(s), running: true, runText: "Checking against the notification", doneText: "Checked. Press Next." },
     { page: HOME, target: ["#readiness-report-card", "#panel-output"], title: "3 things would get this form rejected",
       body: "Most serious first: a photo and a signature over the size limit, and a name that doesn't match the Class 10 marksheet.",
-      enter: () => ensureSample(), auto: 6000 },
+      enter: () => ensureSample() },
     { page: HOME, target: ["#proof-viewer-modal .proof-modal-card", "#proof-viewer-modal"], title: "Every rule, proved on the official page",
       body: "Tap any check and the notification page opens with the exact line highlighted. Nothing is taken on trust.",
-      enter: () => ensureSample().then(openProof), leave: closeProof, auto: 6500 },
+      enter: () => ensureSample().then(openProof), leave: closeProof },
     { page: HOME, target: ["#readiness-report-card", "#panel-output"], title: "Fixed in one tap",
       body: "SAARTHI resizes the photo and signature to the exact limit and matches the name to the marksheet. The form is ready to submit.",
-      enter: () => ensureSample().then(fixAll), running: true, runText: "Fixing", doneText: "Fixed", auto: 4500 },
-    { page: "/demo-portal", place: "topright", title: "Then it fills the official form", fill: true, autoFill: true,
+      enter: () => ensureSample().then(fixAll), running: true, runText: "Fixing", doneText: "Fixed. Press Next." },
+    { page: "/demo-portal", place: "topright", title: "Then it fills the official form", fill: true,
       body: "The student saves a profile once. On the exam portal, the SAARTHI Chrome extension fills every field it can and leaves OTP, captcha, payment and submit to the student. This page stands in for a real portal.",
       last: true },
   ];
@@ -138,7 +138,6 @@
   function stepsFor(m) { return m === "full" ? ALL : m === "peek" ? PEEK : ALL.filter((x) => x.core); }
   let mode = readMode();
   let STEPS = stepsFor(mode);
-  let autoT = 0, paused = false;
 
   // ---------- helpers that reach into the home page app ----------
   let samplePromise = null;
@@ -194,17 +193,7 @@
     if (nb && visible(nb) && !nb.disabled) { nb.click(); await wait(1500); }
     await wait(600);
   }
-  function autoNext(step, my, ms) {
-    clearTimeout(autoT);
-    if (mode !== "peek" || step.last || !ms) return;
-    autoT = setTimeout(() => { if (my === token && !paused) go(idx + 1); }, ms);
-  }
-  function togglePause() {
-    paused = !paused;
-    const b = card && card.querySelector(".st-pause");
-    if (b) b.textContent = paused ? "Play" : "Pause";
-    if (!paused && idx >= 0) autoNext(STEPS[idx], token, 1500);
-  }
+
 
   // ---------- page matching ----------
   function pathOf(p) { return p.split("?")[0]; }
@@ -273,11 +262,10 @@
       <div class="st-fill" hidden><button type="button" class="st-btn st-fill-btn">Fill this page with SAARTHI Autofill</button><ol class="st-log"></ol></div>
       <p class="st-more" hidden><button type="button" class="st-x st-full">See every feature (full tour)</button></p>
       <div class="st-nav"><span class="st-keys">Arrow keys or clicker</span><div class="st-btns">
-      <button type="button" class="st-btn st-pause" hidden>Pause</button><button type="button" class="st-btn st-back">Back</button><button type="button" class="st-btn st-next">Next</button></div></div>`;
+      <button type="button" class="st-btn st-back">Back</button><button type="button" class="st-btn st-next">Next</button></div></div>`;
     document.body.append(hole, card);
     card.querySelector(".st-top .st-x").onclick = end;
     card.querySelector(".st-full").onclick = () => start(mode === "peek" ? "core" : "full");
-    card.querySelector(".st-pause").onclick = togglePause;
     card.querySelector(".st-fill-btn").onclick = runExtensionFill;
     card.querySelector(".st-back").onclick = () => go(idx - 1);
     card.querySelector(".st-next").onclick = () => (STEPS[idx].last ? end() : go(idx + 1));
@@ -323,10 +311,8 @@
       pending.then(() => {
         if (my !== token) return;
         setRun(step.doneText || "Check finished. Next shows the results.", true);
-        autoNext(step, my, step.auto);
       });
     }
-    if (step.autoFill) setTimeout(() => { if (my === token && card) runExtensionFill(); }, 700);
     // Targets can appear a moment later (after a check or a modal opens); look for up to 3 s.
     const waitFor = step.running ? 600 : (pending && pending.then ? 8000 : 3000);
     const t0 = performance.now();
@@ -336,7 +322,6 @@
     if (my !== token) return;
     targetEl = el;
     render(step, el);
-    if (!step.running) autoNext(step, my, step.auto);
     if (el) {
       scrollToEl(el);
       // Late content (catalog, check results) can push the target away; re-centre unless the presenter scrolled.
@@ -373,8 +358,6 @@
     if (!step.fill) card.querySelector(".st-log").innerHTML = "";
     card.querySelector(".st-more").hidden = !(step.last && mode !== "full");
     card.querySelector(".st-full").textContent = mode === "peek" ? "Watch the full demo" : "See every feature (full tour)";
-    card.querySelector(".st-pause").hidden = mode !== "peek" || !!step.last;
-    card.querySelector(".st-keys").textContent = mode === "peek" ? "Plays on its own" : "Arrow keys or clicker";
     card.querySelector(".st-back").disabled = idx === 0;
     card.querySelector(".st-next").textContent = step.last ? "Finish" : "Next";
     targetEl = el;
@@ -438,10 +421,13 @@
     card.querySelector(".st-log").appendChild(li);
     return li;
   }
-  function runExtensionFill() {
+  async function runExtensionFill() {
     const btn = card.querySelector(".st-fill-btn");
     card.querySelector(".st-log").innerHTML = "";
     const root = document.documentElement.dataset;
+    // The extension marks the page a moment after it loads; give it up to 4 s before saying it is missing.
+    for (let i = 0; i < 27 && !(root.saarthiExt && root.saarthiExtFill); i++) await wait(150);
+    if (!card) return;
     if (!root.saarthiExt) { logLine("The SAARTHI Autofill extension is not installed in this browser. Install it from My profile, then reload this page.", "st-err"); return; }
     if (!root.saarthiExtFill) { logLine("This copy of the extension is older. Reload it on chrome://extensions, or click the SAARTHI icon in the toolbar and press Fill this page.", "st-err"); return; }
     btn.disabled = true;
@@ -479,7 +465,6 @@
     if (step && step.leave) { try { step.leave(); } catch (e) {} }
     try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(MODE_KEY); } catch (e) {}
     idx = -1; token++;
-    clearTimeout(autoT); paused = false;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
     document.documentElement.classList.remove("st-side");

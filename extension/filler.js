@@ -128,7 +128,7 @@
     el.style.outline = "2px solid #F59E0B";
     el.style.outlineOffset = "1px";
     el.style.backgroundColor = "#FFFBEB";
-    el.title = "Filled by SAARTHI from your profile (" + key + "). Check it.";
+    el.title = "Filled by SAARTHI from your saved details (" + key + "). Check it.";
   }
 
   function fill(fills, docs) {

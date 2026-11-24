@@ -22,9 +22,9 @@
   box.innerHTML = `<h3>How SAARTHI Autofill works</h3>
     <ol>
       <li>The student logs in to the portal and solves the captcha or OTP.</li>
-      <li>They click the SAARTHI icon in the Chrome toolbar and press Fill this page.</li>
-      <li>The extension reads the labels; SAARTHI matches each one to the profile and fills it in yellow.</li>
-      <li>The student checks each field, presses Save and Next, and fills again. Upload, payment and submit stay with them.</li>
+      <li>They click the SAARTHI icon in the Chrome toolbar, pick which exam this form is for, and press Fill this page.</li>
+      <li>The extension reads the labels; SAARTHI matches each one to the profile, plus the answers saved for that exam (exam city, paper), and fills it in yellow. Photo and signature are resized to the limit written on the form.</li>
+      <li>The student checks each field, presses Save and Next, and fills again. Payment and submit stay with them.</li>
     </ol>
     <p class="sa-st" id="sa-st">Looking for the extension…</p>
     <button type="button" id="sa-fill">Fill this page now</button>
@@ -49,7 +49,12 @@
       busy = false;
       $("sa-fill").disabled = false;
       $("sa-fill").textContent = "Fill this page again";
-      if (d.ok) line(`Filled ${d.result.filled}. ${d.result.skipped} skipped on purpose (captcha, OTP, password). ${d.result.left} left for the student.`, "ok");
+      if (d.ok) {
+        const r = d.result;
+        line(`Filled ${r.filled}${r.attached && r.attached.length ? ", attached " + r.attached.join(" and ") : ""}. ${r.skipped} skipped on purpose (captcha, OTP, password). ${r.left} left for the student.`, "ok");
+        line(r.examId ? "Used the answers saved for the exam picked in the extension." : "No exam picked in the extension, so only the shared profile was used.");
+        (r.notes || []).forEach((n) => line(n));
+      }
       else line("Could not fill: " + d.error, "err");
     }
   }

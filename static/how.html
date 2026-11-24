@@ -281,7 +281,7 @@
           <thead><tr><th scope="col">Google service</th><th scope="col">What it does in SAARTHI</th></tr></thead>
           <tbody>
             <tr><th scope="row">Gemini 3.1 Pro on Vertex AI</th><td>Reads a whole notification once and pulls out every rule and form field with its page and quote.</td></tr>
-            <tr><th scope="row">Gemini 3.8 Flash</th><td>Answers questions, reads photos and marksheets, and matches form labels for autofill.</td></tr>
+            <tr><th scope="row">Gemini 3.8 Flash</th><td>Answers questions, reads photos and marksheets, and matches form labels for autofill. If it is slow (no reply in about 10 seconds), Gemini 3.5 Flash answers the same request instead, with the same rules and checks.</td></tr>
             <tr><th scope="row">Gemini 4 Hydrogen</th><td>Deep check: re-reads the full PDFs for a hard question, on request.</td></tr>
             <tr><th scope="row">Gemini 3.8 Live</th><td>Spoken questions and answers in the student's language.</td></tr>
             <tr><th scope="row">Cloud Run</th><td>Runs the API and website; adds servers when traffic rises and scales down when it falls.</td></tr>

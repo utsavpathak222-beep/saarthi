@@ -22,6 +22,7 @@ from google.cloud import firestore
 from google.genai import types
 from pydantic import BaseModel, Field, field_validator
 
+import modelroute
 from ratelimit import limit, capped, check as ratelimit_check
 from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, today_ist, current_user, full_user, db, log_event, optional_user, consented
 from ingest import PROJECT_ID, download_gcs_pdf, extract_pages_from_pdf_bytes, verify_rule_quote
@@ -510,7 +511,7 @@ def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
     resp = None
     for attempt in range(2):  # one retry for transient network resets
         try:
-            resp = client().models.generate_content(model=MAP_MODEL, contents=[prompt], config=cfg)
+            resp, _ = modelroute.generate(client(), MAP_MODEL, [prompt], cfg, hedge_after=8.0)
             break
         except Exception as e:
             logger.warning(f"autofill map attempt {attempt + 1} failed: {e}")
@@ -648,11 +649,11 @@ def eligibility_check(exam_id: str, lang: str = "en", user: dict = Depends(full_
         resp = None
         for attempt in range(2):
             try:
-                resp = client().models.generate_content(
-                    model=MAP_MODEL, contents=[prompt],
-                    config=types.GenerateContentConfig(temperature=0, response_mime_type="application/json",
-                                                       response_schema=CHECK_SCHEMA,
-                                                       thinking_config=types.ThinkingConfig(thinking_level="LOW")))
+                resp, _ = modelroute.generate(
+                    client(), MAP_MODEL, [prompt],
+                    types.GenerateContentConfig(temperature=0, response_mime_type="application/json",
+                                                response_schema=CHECK_SCHEMA,
+                                                thinking_config=types.ThinkingConfig(thinking_level="LOW")), hedge_after=10.0)
                 break
             except Exception as e:
                 logger.warning(f"eligibility attempt {attempt + 1} failed: {e}")

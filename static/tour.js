@@ -79,7 +79,7 @@
     { core: true, page: "/demo-portal", place: "topright", title: "Watch the extension fill this form", fill: true,
       body: "This sample page stands in for an official portal; we never test on real government sites, and its labels are worded differently from the profile on purpose. On a real portal the student logs in, then clicks the SAARTHI icon in the Chrome toolbar and presses Fill this page. The button below sends the same command to the installed extension, so each step is visible." },
     { core: true, page: "/demo-portal", target: ['[title^="Filled by SAARTHI"]'], targetUp: "table", place: "topright", title: "Filled, and left for the student",
-      body: "Every yellow box came from the profile; hover one to see which value. OTP, captcha and password stay empty. On each page the student presses Save and Next and fills again. Uploads, payment and the declaration stay with the student, who checks every field and submits.",
+      body: "Every yellow box came from the profile; hover one to see which value. OTP, captcha and password stay empty. On each page the student presses Save and Next and fills again. On the upload page the photo and signature are attached, resized to the limit printed on that form. Payment and the declaration stay with the student, who checks every field and submits.",
       missing: "No yellow fields yet: press Back and use the fill button, or click the SAARTHI icon in the toolbar." },
     { core: true, page: "/institute", target: ["#view-batch", "#view-list", "#view-signin"], title: "For coaching institutes",
       // Open the first batch so the panel sees student rows, not just the list of batches.
@@ -95,7 +95,7 @@
       body: "This is who pays. An institute creates a batch and shares a join link. It sees each student's profile progress, documents ready and next deadline, and exports a CSV. One rejected form costs an institute a result, so it pays per student per season; students never pay.",
       missing: "Sign in to show this part live." },
     { core: true, page: "/how-it-works", side: true, target: ["#arch-title"], targetUp: "section", title: "Where the data comes from",
-      body: "The only source is the exam body's own notification PDF. When it is published, Gemini 3.1 Pro on Vertex AI reads every page once and saves each rule and form field to Firestore with its page and exact quote. Student checks then run against those rules on Cloud Run, with Gemini 3.8 Flash for answers, photos and form labels. Tap any box for detail." },
+      body: "The only source is the exam body's own notification PDF. When it is published, Gemini 3.1 Pro on Vertex AI reads every page once and saves each rule and form field to Firestore with its page and exact quote. Student checks then run against those rules on Cloud Run, with Gemini 3.8 Flash for answers, photos and form labels (and a backup Gemini model if it is slow). Tap any box for detail." },
     { core: true, page: "/how-it-works", side: true, target: ["#proof-title"], targetUp: "section", title: "Why not just ask a chatbot?",
       body: "A chatbot can summarise a PDF. It cannot measure a file, resize it to spec, check this student's documents, fill the form or prove where a rule came from. And we measure it: 47 to 49 of 53 graded questions right across three runs, 15 of 15 JEE answers on the right page, 5 of 5 out-of-scope questions refused, about ₹0.92 per answer." },
     { core: true, page: "/how-it-works", side: true, target: ["#scale-title"], targetUp: "section", title: "Built on Google Cloud",
@@ -406,7 +406,8 @@
       btn.textContent = "Fill this page again";
       if (!d.ok) { logLine("Could not fill: " + (d.error || "unknown error"), "st-err"); return; }
       const r = d.result;
-      logLine(`Filled ${r.filled} fields. ${r.skipped} skipped on purpose (captcha, OTP, password). ${r.left} left for the student.`, "st-ok");
+      logLine(`Filled ${r.filled} fields${r.attached && r.attached.length ? ", attached " + r.attached.join(" and ") : ""}. ${r.skipped} skipped on purpose (captcha, OTP, password). ${r.left} left for the student.`, "st-ok");
+      (r.notes || []).forEach((n) => logLine(n));
       setRun("Done. Press Next to see what was filled.", true);
     }
     timer = setTimeout(() => done({ ok: false, error: "no answer from the extension. Click the SAARTHI icon in the toolbar instead." }), 60000);

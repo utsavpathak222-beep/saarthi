@@ -14,6 +14,7 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
+import modelroute
 from google import genai
 from google.genai import types
 from google.cloud import firestore
@@ -282,11 +283,7 @@ def ask_exam(
                 system_instruction=sys_instruction,
                 thinking_config=types.ThinkingConfig(thinking_level="LOW"),
             )
-            response = genai_client.models.generate_content(
-                model=FAST_MODEL,
-                contents=contents,
-                config=cfg,
-            )
+            response, model_used = modelroute.generate(genai_client, FAST_MODEL, contents, cfg, hedge_after=20.0)
 
     else:
         # Fast path: gemini-3.8-flash with rules JSON only
@@ -300,17 +297,13 @@ def ask_exam(
             system_instruction=sys_instruction,
             thinking_config=types.ThinkingConfig(thinking_level="LOW"),
         )
-        response = genai_client.models.generate_content(
-            model=FAST_MODEL,
-            contents=contents,
-            config=cfg,
-        )
+        response, model_used = modelroute.generate(genai_client, FAST_MODEL, contents, cfg, hedge_after=10.0)
 
         first_verdict, _, _ = parse_answer_output(response.text or "", rules_dict)
 
         # Auto-fallback check: if NOT IN THE NOTIFICATION, re-ask with PDFs
         if "NOT IN THE NOTIFICATION" in first_verdict.upper() and source_files:
-            logger.info("Fast path returned NOT IN THE NOTIFICATION. Re-asking gemini-3.8-flash with PDFs...")
+            logger.info("Fast path returned NOT IN THE NOTIFICATION. Re-asking with PDFs...")
             op_tag = "ask_auto_fallback"
             fallback_contents = [types.Part.from_text(text=rules_text)]
             for path in source_files:
@@ -319,11 +312,7 @@ def ask_exam(
                 fallback_contents.append(types.Part.from_uri(file_uri=path, mime_type="application/pdf"))
             fallback_contents.append(types.Part.from_text(text=user_query))
 
-            response = genai_client.models.generate_content(
-                model=FAST_MODEL,
-                contents=fallback_contents,
-                config=cfg,
-            )
+            response, model_used = modelroute.generate(genai_client, FAST_MODEL, fallback_contents, cfg, hedge_after=20.0)
 
     latency_ms = int((time.time() - t0) * 1000)
     raw_text = response.text or ""

@@ -7,8 +7,12 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!SAARTHI_BASE.test(new URL(sender.tab.url).origin)) return;
   const tabId = sender.tab.id;
   const progress = (stage, detail) => chrome.tabs.sendMessage(tabId, { type: "progress", stage, detail }).catch(() => {});
-  saarthiFill(tabId, true, progress)
-    .then((result) => reply({ ok: true, result }))
-    .catch((e) => reply({ ok: false, error: e.message }));
+  // Use the exam the student picked in the popup for this site, so the demo button fills the same way.
+  chrome.storage.local.get("examByHost", ({ examByHost }) => {
+    const examId = (examByHost || {})[new URL(sender.tab.url).host] || "";
+    saarthiFill(tabId, true, progress, examId)
+      .then((result) => reply({ ok: true, result: Object.assign({ examId }, result) }))
+      .catch((e) => reply({ ok: false, error: e.message }));
+  });
   return true; // reply comes later
 });

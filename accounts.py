@@ -365,7 +365,8 @@ async def get_doc(doc_type: str, exam_id: Optional[str] = Query(None, max_length
     if lo and hi and lo >= hi:
         lo = None
     if lo or hi:
-        headers["X-Saarthi-Limit"] = f"{lo or ''}-{hi or ''} KB"
+        n = lambda x: "" if not x else (f"{x:g}" if isinstance(x, (int, float)) else str(x))
+        headers["X-Saarthi-Limit"] = f"{n(lo)}-{n(hi)} KB"
     if doc_type in ("photo", "signature") and ctype in ("image/jpeg", "image/png"):
         wants_jpeg = jpeg_only or ("jp" in fmt and "png" not in fmt)
         too_big = bool(hi) and len(data) > hi * 1000

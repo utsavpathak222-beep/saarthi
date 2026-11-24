@@ -14,6 +14,7 @@ import os
 import re
 from typing import Any, Optional
 
+import modelroute
 from google import genai
 from google.genai import types
 from google.cloud import firestore
@@ -355,17 +356,18 @@ def check_photo_or_signature(
         try:
             client = get_genai_client(timeout_ms=25000)
             mime_type = "image/jpeg" if img_format in ("JPEG", "JPG") else f"image/{img_format.lower()}"
-            response = client.models.generate_content(
-                model=VISION_MODEL,
-                contents=[
+            response, _ = modelroute.generate(
+                client, VISION_MODEL,
+                [
                     types.Part.from_bytes(data=file_bytes, mime_type=mime_type),
                     types.Part.from_text(text=f"Check this {doc_type} against the official visual rules."),
                 ],
-                config=types.GenerateContentConfig(
+                types.GenerateContentConfig(
                     temperature=0,
                     system_instruction=system_instruction,
                     response_mime_type="application/json",
                 ),
+                hedge_after=10.0,
             )
 
             raw_json = response.text.strip()
@@ -532,17 +534,18 @@ def check_marksheet(
 
     try:
         client = get_genai_client(timeout_ms=25000)
-        response = client.models.generate_content(
-            model=VISION_MODEL,
-            contents=[
+        response, _ = modelroute.generate(
+            client, VISION_MODEL,
+            [
                 types.Part.from_bytes(data=file_bytes, mime_type=mime_type),
                 types.Part.from_text(text="Extract candidate name and date of birth from marksheet."),
             ],
-            config=types.GenerateContentConfig(
+            types.GenerateContentConfig(
                 temperature=0,
                 system_instruction=system_instruction,
                 response_mime_type="application/json",
             ),
+            hedge_after=10.0,
         )
 
         extracted = json.loads(response.text.strip())

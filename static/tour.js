@@ -467,7 +467,7 @@
       const r = d.result;
       logLine(`Filled ${r.filled} fields${r.attached && r.attached.length ? ", attached " + r.attached.join(" and ") : ""}. ${r.skipped} skipped on purpose (captcha, OTP, password). ${r.left} left for the student.`, "st-ok");
       (r.notes || []).forEach((n) => logLine(n));
-      setRun("Done. Press Next to see what was filled.", true);
+      setRun(STEPS[idx] && STEPS[idx].last ? "Done. Every yellow field came from the profile." : "Done. Press Next to see what was filled.", true);
     }
     timer = setTimeout(() => done({ ok: false, error: "no answer from the extension. Click the SAARTHI icon in the toolbar instead." }), 60000);
     window.addEventListener("message", onMsg);

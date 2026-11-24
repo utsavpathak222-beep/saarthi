@@ -13,7 +13,7 @@ window.addEventListener("message", (e) => {
     chrome.storage.local.set({ key: e.data.key, base: location.origin, email: e.data.email || "" }, () => toPage({ type: "connected" }));
   }
   if (e.data.type === "disconnect") {
-    chrome.storage.local.remove(["key", "base", "email"], () => toPage({ type: "disconnected" }));
+    chrome.storage.local.remove(["key", "base", "email", "examByHost"], () => toPage({ type: "disconnected" }));
   }
   if (e.data.type === "status") {
     chrome.storage.local.get(["key", "email"], (c) => toPage({ type: "status", connected: !!c.key, email: c.email || "" }));

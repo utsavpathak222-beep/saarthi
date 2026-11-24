@@ -156,19 +156,18 @@
 
     const attached = [];
     if (docs) {
+      // docs is keyed by file-box index: each box gets the file fitted to its own size limit.
       document.querySelectorAll("[data-saarthi-file]").forEach((input) => {
-        const label = labelFor(input).toLowerCase();
-        const which = /sign/.test(label) ? "signature" : /photo|picture|image of (the )?candidate/.test(label) ? "photo" : /mark ?sheet|10th|class x\b|matric/.test(label) ? "marksheet" : null;
-        const d = which && docs[which];
+        const d = docs[input.dataset.saarthiFile];
         if (!d) return;
-        if (input.accept && !input.accept.split(",").some((a) => { a = a.trim(); return a === d.type || (a.endsWith("/*") && d.type.startsWith(a.slice(0, -1))) || d.name.toLowerCase().endsWith(a); })) return;
+        if (input.accept && !input.accept.split(",").some((a) => { a = a.trim().toLowerCase(); return a === d.type || (a === "image/jpg" && d.type === "image/jpeg") || (a.endsWith("/*") && d.type.startsWith(a.slice(0, -1))) || d.name.toLowerCase().endsWith(a); })) return;
         const bytes = Uint8Array.from(atob(d.b64), (c) => c.charCodeAt(0));
         const dt = new DataTransfer();
         dt.items.add(new File([bytes], d.name, { type: d.type }));
         input.files = dt.files;
         input.dispatchEvent(new Event("change", { bubbles: true }));
-        mark(input, which);
-        attached.push(which);
+        mark(input, d.which);
+        attached.push(d.which);
       });
     }
 

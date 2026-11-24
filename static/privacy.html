@@ -28,7 +28,7 @@
   <main class="acct-main" id="main-content">
     <article class="acct-card acct-legal">
       <h1>Privacy notice and terms</h1>
-      <p class="acct-fine">Version 2026-11-23. Written for the Digital Personal Data Protection Act, 2023.</p>
+      <p class="acct-fine">Version 2026-11-24. Written for the Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025. Not yet reviewed by a lawyer; that review comes before SAARTHI opens to the public.</p>
 
       <h2>What SAARTHI is</h2>
       <p>SAARTHI reads official exam and job notifications and helps you check and fill your application. It is not an official service of NTA, ICAI, UPSC, SSC or any exam body. Always confirm on the official site before you submit or pay.</p>
@@ -36,7 +36,7 @@
       <h2>What we collect, and why</h2>
       <ul class="acct-list">
         <li><b>Without signing in:</b> the question you ask and the document you check are sent to the AI model to answer you. Photos and signatures you check are not saved. We keep counts and cost logs with no name attached.</li>
-        <li><b>When you sign in:</b> your email, the profile you type (name, date of birth, category, address, school and college details), the exams you track, and your consent choices.</li>
+        <li><b>When you sign in:</b> your email, the profile you type (name, date of birth, category, address, school and college details), the exams you track, and your consent choices. If you save an answer for one exam only (for example its exam city or paper), we keep it under that exam.</li>
         <li><b>Only if you turn it on:</b> your photo, signature and marksheet, so forms can be filled in one tap. They are kept in a private store that only your signed-in account can open.</li>
         <li><b>Never:</b> your Aadhaar number or Aadhaar image, your passwords, OTPs or payment details. For a photo ID we keep only the last 4 digits.</li>
       </ul>
@@ -45,7 +45,7 @@
       <h2>Who else sees it</h2>
       <ul class="acct-list">
         <li><b>Your institute, only if you join its batch:</b> your name, email, how complete your profile is, whether your documents are saved, and your next deadline. Never your marks, ID digits or document images. You can leave a batch at any time.</li>
-        <li><b>Google Cloud</b> stores the data (Firestore and Cloud Storage in Mumbai, asia-south1) and runs the Gemini models that read notifications and answer questions.</li>
+        <li><b>Google Cloud</b> stores the data (Firestore and Cloud Storage in Mumbai, asia-south1). The Gemini models that read notifications, answer questions and match form labels run on Google Vertex AI through its global endpoint, so a request may be processed outside India. Each request carries only what that step needs: your question and the exam's rules, the field labels of the page you are filling, or the one document being checked.</li>
       </ul>
 
       <h2>Your rights</h2>
@@ -54,19 +54,28 @@
         <li><b>Correct</b> any detail by editing your profile.</li>
         <li><b>Delete</b> everything: My profile, then "Delete my data". This removes your profile, saved documents, batch memberships, activity records and your sign-in.</li>
         <li><b>Withdraw consent</b> for saved documents at any time; they are deleted when you do.</li>
+        <li><b>How long we keep it:</b> until you delete it. Deleting removes it from the service at once. Google Cloud keeps short-term recovery copies (up to 7 days) for disaster recovery; after that it is gone.</li>
       </ul>
 
       <h2>Under 18</h2>
       <p>If you are under 18, a parent or guardian must agree before you save a profile. SAARTHI asks for their email and their agreement, and refuses to save a date of birth under 18 without it.</p>
 
       <h2>The browser extension</h2>
-      <p>SAARTHI Autofill fills fields on the official site only when you click "Fill this page". It never fills passwords, OTPs, captchas, payment fields or declaration boxes, and it never clicks submit or pay. You review every field and submit the form yourself.</p>
+      <p>SAARTHI Autofill fills fields on the official site only when you click "Fill this page". It sends the field labels of that page to SAARTHI to match them to your profile, never the values already typed on it. It never fills passwords, OTPs, captchas, payment fields or declaration boxes, and it never clicks submit or pay. When you attach a saved photo or signature, SAARTHI resizes a copy to the size limit that form asks for; your saved original does not change. You review every field and submit the form yourself.</p>
+
+      <h2>If something goes wrong</h2>
+      <p>If personal data is exposed in a breach, we will tell each affected person and the Data Protection Board of India without delay, as the DPDP Rules require, with what happened, what data was involved and what we are doing about it.</p>
 
       <h2>Terms of use</h2>
       <ul class="acct-list">
-        <li>SAARTHI shows each rule with the page of the official notification it came from. The notification is the authority; if they differ, follow the notification.</li>
-        <li>You are responsible for what you submit on the official site.</li>
-        <li>Do not use SAARTHI to fill forms for someone else without their permission.</li>
+        <li><b>Not an official service.</b> SAARTHI is not run by or linked to NTA, ICAI, UPSC, SSC or any exam body. The official notification and website are the authority; if SAARTHI differs from them, follow the official source.</li>
+        <li><b>A helper, not a guarantee.</b> SAARTHI shows each rule with the page it came from so you can check it. It can be wrong or out of date, and it does not promise that a form will be accepted or that you are eligible.</li>
+        <li><b>You submit, you are responsible.</b> You check every field, pay and submit on the official site. SAARTHI never submits a form for you.</li>
+        <li><b>Fair use.</b> Use SAARTHI only for your own forms, or for someone who has asked you to help and agreed. Do not try to break, overload or copy the service. Daily limits apply to the paid AI steps.</li>
+        <li><b>Institutes.</b> An institute sees only what this page lists under "Who else sees it", and only for students who joined its batch.</li>
+        <li><b>Free for students.</b> Students never pay SAARTHI.</li>
+        <li><b>Changes.</b> If these terms change, the version date above changes. We will ask for your agreement again before collecting a new kind of data.</li>
+        <li><b>Law.</b> These terms follow the laws of India.</li>
       </ul>
 
       <h2>Contact and grievances</h2>

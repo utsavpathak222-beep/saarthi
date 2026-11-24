@@ -147,3 +147,9 @@ body.acct { margin: 0; background: #F6F7FB; color: var(--ink, #0B1020); font-fam
 .acct-activity li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(55,48,163,.1);font-size:14px}
 .acct-activity li:last-child{border-bottom:0}
 .acct-activity time{flex:none;color:#6B6894;font-size:12.5px;white-space:nowrap}
+
+.pf-answer { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-family: inherit; }
+.pf-answer input { flex: 1 1 180px; min-width: 0; padding: 6px 8px; border: 1px solid #D1D5DB; border-radius: 8px; font: inherit; font-size: 14px; }
+.pf-answer .btn { padding: 5px 12px; font-size: 13px; }
+.pf-saved { font-size: 12.5px; color: #047857; }
+.pf-tag { font-family: inherit; font-size: 11px; vertical-align: middle; margin-left: 6px; }

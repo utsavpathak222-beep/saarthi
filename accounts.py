@@ -21,7 +21,7 @@ def today_ist() -> date:
     return datetime.now(IST).date()
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 from google.auth.transport import requests as ga_requests
 from google.cloud import firestore, storage
@@ -339,15 +339,45 @@ async def upload_doc(doc_type: str, file: UploadFile = File(...), user: dict = D
 
 
 @router.get("/api/me/docs/{doc_type}")
-async def get_doc(doc_type: str, user: dict = Depends(current_user)):
+async def get_doc(doc_type: str, exam_id: Optional[str] = Query(None, max_length=80),
+                  min_kb: Optional[float] = Query(None, gt=0, le=5000), max_kb: Optional[float] = Query(None, gt=0, le=5000),
+                  jpeg_only: bool = False, user: dict = Depends(current_user)):
+    """The saved file. With an exam or a size range (the extension reads it from the portal's own label),
+    a photo or signature is re-encoded to fit that form's limits; the saved original never changes."""
     if doc_type not in DOC_TYPES:
         raise HTTPException(status_code=400, detail="Unknown document type.")
     blob = bucket().blob(f"vault/{user['uid']}/{doc_type}")
     if not blob.exists():
         raise HTTPException(status_code=404, detail="Not saved.")
     data = blob.download_as_bytes()
-    return Response(content=data, media_type=blob.content_type or "application/octet-stream",
-                    headers={"Cache-Control": "no-store"})
+    ctype = blob.content_type or "application/octet-stream"
+    headers = {"Cache-Control": "no-store"}
+    lo, hi, fmt, w, h = min_kb, max_kb, "", None, None
+    if exam_id and not (lo or hi):
+        try:
+            from checker import find_doc_spec
+            from status import get_exam_data
+            spec = find_doc_spec(get_exam_data(exam_id).get("documents", []), doc_type) or {}
+            if spec.get("doc") == doc_type:  # a live-photo or other spec says nothing about this file
+                lo, hi, fmt, w, h = spec.get("min_kb"), spec.get("max_kb"), (spec.get("format") or "").lower(), spec.get("width"), spec.get("height")
+        except Exception as e:
+            logger.info(f"no document spec for {exam_id}/{doc_type}: {e}")
+    if lo and hi and lo >= hi:
+        lo = None
+    if lo or hi:
+        headers["X-Saarthi-Limit"] = f"{lo or ''}-{hi or ''} KB"
+    if doc_type in ("photo", "signature") and ctype in ("image/jpeg", "image/png"):
+        wants_jpeg = jpeg_only or ("jp" in fmt and "png" not in fmt)
+        too_big = bool(hi) and len(data) > hi * 1000
+        too_small = bool(lo) and len(data) < lo * 1024
+        if too_big or too_small or (wants_jpeg and ctype == "image/png"):
+            import asyncio
+            from checker import fit_image
+            before = len(data)
+            data = await asyncio.to_thread(fit_image, data, doc_type, lo, hi, w, h)
+            ctype = "image/jpeg"
+            headers["X-Saarthi-Fit"] = f"{round(before / 1024)} KB to {round(len(data) / 1024)} KB"
+    return Response(content=data, media_type=ctype, headers=headers)
 
 
 @router.delete("/api/me/docs/{doc_type}")

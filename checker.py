@@ -717,6 +717,57 @@ def prewarm_samples(db: Optional[firestore.Client] = None):
             logger.warning(f"Error in prewarm for {path}: {e}")
 
 
+def fit_image(file_bytes: bytes, doc_type: str, min_kb=None, max_kb=None, width=None, height=None) -> bytes:
+    """JPEG inside [min_kb, max_kb] without cropping or changing content.
+    Lands at most 90% of max and at least 110% of min, counting 1 KB as 1000 bytes for the max and
+    1024 for the min, so both portal conventions pass. Scales down for a max, up for a min."""
+    from PIL import ImageOps
+    min_kb = float(min_kb) if min_kb else 10.0
+    max_kb = float(max_kb) if max_kb else (200.0 if doc_type == "photo" else 100.0)
+    if min_kb >= max_kb:
+        min_kb = max_kb / 4
+    hi_b = int(max_kb * 0.90 * 1000)
+    lo_b = min(int(min_kb * 1.10 * 1024), int(hi_b * 0.8))
+
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(file_bytes)))
+    if img.mode != "RGB":
+        img = img.convert("RGB")
+    try:
+        if width and height and (img.width > int(width) or img.height > int(height)):
+            img.thumbnail((int(width), int(height)), Image.Resampling.LANCZOS)
+        elif img.width > 1600 or img.height > 1600:
+            img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+    except (ValueError, TypeError):
+        pass
+
+    def best_under(im):
+        """Highest-quality JPEG of im at or under hi_b, or None."""
+        lo_q, hi_q, best = 30, 95, None
+        while lo_q <= hi_q:
+            q = (lo_q + hi_q) // 2
+            buf = io.BytesIO(); im.save(buf, format="JPEG", quality=q, optimize=True)
+            if len(buf.getvalue()) <= hi_b:
+                best, lo_q = buf.getvalue(), q + 1
+            else:
+                hi_q = q - 1
+        return best
+
+    out = None
+    for _ in range(15):  # too big even at quality 30: shrink 10% and retry
+        out = best_under(img)
+        if out:
+            break
+        img = img.resize((max(100, int(img.width * 0.9)), max(100, int(img.height * 0.9))), Image.Resampling.LANCZOS)
+    if out is None:
+        buf = io.BytesIO(); img.save(buf, format="JPEG", quality=30, optimize=True); out = buf.getvalue()
+    for _ in range(14):  # too small for the portal's minimum: enlarge 25% (no cropping) and re-encode
+        if len(out) >= lo_b or max(img.size) >= 2400:
+            break
+        img = img.resize((int(img.width * 1.25), int(img.height * 1.25)), Image.Resampling.LANCZOS)
+        out = best_under(img) or out
+    return out
+
+
 def fix_document(file_bytes: bytes, filename: str, doc_type: str, exam_id: str) -> dict:
     """
     Code-only automatic fixer for photo and signature size/format issues.
@@ -734,79 +785,10 @@ def fix_document(file_bytes: bytes, filename: str, doc_type: str, exam_id: str) 
 
     exam_data = get_exam_data(exam_id)
     doc_spec = find_doc_spec(exam_data.get("documents", []), doc_type_clean) or {}
-
-    min_kb = doc_spec.get("min_kb") or 10
     max_kb = doc_spec.get("max_kb") or (200 if doc_type_clean == "photo" else 100)
-
-    # Never land on the limit: target at most 90% of max_kb and at least min_kb + 10%
-    # Measuring KB as 1000 bytes (portals differ on 1000 vs 1024; the stricter 1000 bytes must pass)
-    target_max_kb = max_kb * 0.90
-    target_min_kb = min_kb * 1.10
-    target_max_bytes = int(target_max_kb * 1000)
-    target_min_bytes = int(target_min_kb * 1000)
-
     before_kb = round(len(file_bytes) / 1024.0, 1)
-
-    img = Image.open(io.BytesIO(file_bytes))
-    from PIL import ImageOps
-    img = ImageOps.exif_transpose(img)
-
-    if img.mode != "RGB":
-        img = img.convert("RGB")
-
-    # If spec has width/height limits, or image is huge (> 1600px on any side), scale down proportionally
-    max_dim = 1600
-    if doc_spec.get("width") and doc_spec.get("height"):
-        try:
-            req_w = int(doc_spec["width"])
-            req_h = int(doc_spec["height"])
-            if img.width > req_w or img.height > req_h:
-                img.thumbnail((req_w, req_h), Image.Resampling.LANCZOS)
-        except (ValueError, TypeError):
-            pass
-    elif img.width > max_dim or img.height > max_dim:
-        img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
-
-    best_buf = None
-    # Up to 15 scale-down steps if quality alone isn't enough
-    for step in range(15):
-        low_q, high_q = 30, 95
-        best_q_buf = None
-
-        while low_q <= high_q:
-            mid_q = (low_q + high_q) // 2
-            buf = io.BytesIO()
-            img.save(buf, format="JPEG", quality=mid_q, optimize=True)
-            nbytes = len(buf.getvalue())
-
-            if nbytes <= target_max_bytes:
-                best_q_buf = buf
-                if nbytes >= target_min_bytes:
-                    # Good! Try for higher quality if possible
-                    low_q = mid_q + 1
-                else:
-                    break
-            else:
-                high_q = mid_q - 1
-
-        if best_q_buf:
-            nbytes = len(best_q_buf.getvalue())
-            if nbytes <= target_max_bytes:
-                best_buf = best_q_buf
-                break
-
-        # If still too large at quality 30, scale down 10%
-        w, h = img.size
-        new_w = max(100, int(w * 0.9))
-        new_h = max(100, int(h * 0.9))
-        img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
-
-    if not best_buf:
-        # Fallback: scale down and save at quality 40
-        best_buf = io.BytesIO()
-        img.save(best_buf, format="JPEG", quality=40, optimize=True)
-
-    fixed_bytes = best_buf.getvalue()
+    fixed_bytes = fit_image(file_bytes, doc_type_clean, doc_spec.get("min_kb"), doc_spec.get("max_kb"),
+                            doc_spec.get("width"), doc_spec.get("height"))
     after_kb = round(len(fixed_bytes) / 1024.0, 1)
 
     import base64

@@ -23,7 +23,7 @@ from google.genai import types
 from pydantic import BaseModel, Field, field_validator
 
 from ratelimit import limit, capped, check as ratelimit_check
-from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, today_ist, current_user, full_user, db, log_event, optional_user
+from accounts import PROFILE_FIELDS, PROFILE_KEYS, age_on, today_ist, current_user, full_user, db, log_event, optional_user, consented
 from ingest import PROJECT_ID, download_gcs_pdf, extract_pages_from_pdf_bytes, verify_rule_quote
 
 logger = logging.getLogger("saarthi.forms")
@@ -169,6 +169,82 @@ def extract_form_schema(exam_id: str) -> dict:
     return schema
 
 
+# ---------- Answers that change from form to form ----------
+# Exam city, paper, post or programme choices differ per exam, so they are saved per exam, never in the
+# shared profile. Only labels from that exam's own field list (or the preference keys) are accepted, and
+# nothing sensitive (password, Aadhaar number, bank details, declarations) can be stored.
+
+PER_EXAM_KEYS = {"exam_city_1", "exam_city_2", "paper_language"}
+_NO_STORE = re.compile(r"password|passcode|captcha|otp|security (question|answer)|aadhaa?r|bank|account|ifsc|"
+                       r"upi|card|declar|i agree|undertak|hereby|consent|certify|username|user ?id|registration (no|number)|"
+                       r"otr|roll (no|number)|application (no|number)", re.I)
+
+
+def _answer_key(label: str) -> str:
+    return "x_" + re.sub(r"[^a-z0-9]+", "_", (label or "").lower()).strip("_")[:60]
+
+
+def _answerable(field: dict) -> bool:
+    """A field the student may save an answer for, for this exam only."""
+    key = field.get("profile_key")
+    if key in PER_EXAM_KEYS:
+        return True
+    return key == "none" and not _NO_STORE.search(field.get("label") or "") and not _NOT_A_VALUE.search(field.get("label") or "")
+
+
+def _schema_answer_slots(schema: dict) -> dict:
+    """answer key -> label, for every answerable field in this exam's form."""
+    out = {}
+    for sec in (schema or {}).get("sections", []):
+        for f in sec.get("fields", []):
+            f = _fix_field(f)
+            if not _answerable(f):
+                continue
+            k = f["profile_key"] if f.get("profile_key") in PER_EXAM_KEYS else _answer_key(f.get("label"))
+            out.setdefault(k, f.get("label") or k)
+    for k in PER_EXAM_KEYS:  # every exam can override the shared city and language choices
+        out.setdefault(k, next(x["label"] for x in PROFILE_FIELDS if x["key"] == k))
+    return out
+
+
+def _exam_answers(user_doc: dict, exam_id: str) -> dict:
+    return ((user_doc or {}).get("exam_answers") or {}).get(exam_id) or {}
+
+
+class AnswersUpdate(BaseModel):
+    answers: dict[str, str] = Field(max_length=60)
+
+
+@router.put("/api/me/exam-answers/{exam_id}")
+def put_exam_answers(exam_id: str, req: AnswersUpdate, user: dict = Depends(full_user)):
+    if len(exam_id) > 80:
+        raise HTTPException(status_code=400, detail="Unknown exam.")
+    snap = db().collection("exams").document(exam_id).get()
+    if not snap.exists:
+        raise HTTPException(status_code=404, detail="Exam not found.")
+    slots = _schema_answer_slots((snap.to_dict() or {}).get("form_schema") or {})
+    ref = db().collection("users").document(user["uid"])
+    us = ref.get()
+    if not consented(us):
+        raise HTTPException(status_code=409, detail="Accept the data notice first.")
+    u = us.to_dict() or {}
+    age = age_on((u.get("profile") or {}).get("dob", ""))
+    consent = u.get("consent") or {}
+    if age is not None and age < 18 and not (consent.get("parent_consent") and consent.get("parent_email")):
+        raise HTTPException(status_code=409, detail="Under 18: a parent or guardian must agree first, on My profile.")
+    current = _exam_answers(u, exam_id)
+    for k, v in req.answers.items():
+        if k not in slots:
+            raise HTTPException(status_code=400, detail=f"'{k}' is not a field of this form.")
+        v = str(v or "").strip()[:120]
+        if v:
+            current[k] = v
+        else:
+            current.pop(k, None)
+    ref.set({"exam_answers": {exam_id: current}, "updated_at": firestore.SERVER_TIMESTAMP}, merge=True)
+    return {"exam_id": exam_id, "answers": current}
+
+
 # ---------- Pre-filled form with code checks ----------
 
 def _checks(key: str, value: str, profile: dict) -> list[str]:
@@ -240,21 +316,24 @@ def get_prefilled_form(exam_id: str, user: Optional[dict] = Depends(optional_use
     schema = exam.get("form_schema")
     if not schema:
         raise HTTPException(status_code=404, detail="Form fields for this exam are not read yet.")
-    profile, docs = {}, {}
+    profile, docs, answers = {}, {}, {}
     if user:
         us = db().collection("users").document(user["uid"]).get()
         if us.exists:
             u = us.to_dict()
-            profile, docs = u.get("profile") or {}, u.get("docs") or {}
+            profile, docs, answers = u.get("profile") or {}, u.get("docs") or {}, _exam_answers(u, exam_id)
     sections, filled, missing, problems = [], 0, 0, 0
     for s in schema.get("sections", []):
         rows = []
         for f in s.get("fields", []):
             f = _fix_field(f)
             key = f.get("profile_key")
-            value = profile.get(key, "") if key and key != "none" else ""
-            issues = _checks(key, value, profile) if key else []
+            akey = (key if key in PER_EXAM_KEYS else _answer_key(f.get("label"))) if _answerable(f) else None
+            answer = answers.get(akey, "") if akey else ""
+            value = answer or (profile.get(key, "") if key and key != "none" else "")
+            issues = _checks(key, value, profile) if key and key != "none" else []
             status = "filled" if value else ("manual" if key == "none" else "missing")
+            f = {**f, "answer_key": akey, "per_exam": bool(answer)}
             filled += status == "filled"
             missing += status == "missing"
             problems += bool(issues)
@@ -393,15 +472,28 @@ def _pick_option(value: str, options: list[str]) -> Optional[str]:
 def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
     ratelimit_check(f"autofill-uid:{user['uid']}", 120, 3600)
     us = db().collection("users").document(user["uid"]).get()
-    profile = (us.to_dict() or {}).get("profile", {}) if us.exists else {}
+    udoc = (us.to_dict() or {}) if us.exists else {}
+    profile = dict(udoc.get("profile") or {})
     if not profile:
         raise HTTPException(status_code=409, detail="Fill your SAARTHI profile first.")
+    # This exam's own answers (exam city, paper, post choice) win over the shared profile for this form only.
+    extras: dict[str, tuple[str, str]] = {}
+    if req.exam_id:
+        esnap = db().collection("exams").document(req.exam_id).get()
+        slots = _schema_answer_slots(((esnap.to_dict() or {}).get("form_schema") or {}) if esnap.exists else {})
+        for k, v in _exam_answers(udoc, req.exam_id).items():
+            if k in PER_EXAM_KEYS:
+                profile[k] = v
+            elif k in slots:
+                extras[k] = (slots[k], v)
     fields = [f for f in req.fields[:120] if not _is_sensitive(f)
               and f.type not in ("password", "file", "submit", "button", "hidden", "checkbox", "reset", "image")]
     skipped = len(req.fields) - len(fields)
     if not fields:
         return {"fills": [], "skipped": skipped}
     keys = "\n".join(f"- {f['key']}: {f['label']}" for f in PROFILE_FIELDS)
+    if extras:
+        keys += "\n" + "\n".join(f"- {k}: {lab} (the student's answer for this exam)" for k, (lab, _) in extras.items())
     page = "\n".join(
         f"[{f.index}] label={f.label!r} name={f.name!r} type={f.type} placeholder={f.placeholder!r}"
         + (f" options={f.options[:12]}" if f.options else "") for f in fields)
@@ -409,7 +501,11 @@ def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
               f"or you are unsure. Never map a field to a key with a different meaning (father's name is not the "
               f"candidate's name).\nProfile keys:\n{keys}\n\nPage fields:\n{page}")
     t0 = time.time()
-    cfg = types.GenerateContentConfig(temperature=0, response_mime_type="application/json", response_schema=MAP_SCHEMA,
+    schema = MAP_SCHEMA
+    if extras:
+        schema = json.loads(json.dumps(MAP_SCHEMA))
+        schema["properties"]["mappings"]["items"]["properties"]["profile_key"]["enum"] = KEY_ENUM + sorted(extras)
+    cfg = types.GenerateContentConfig(temperature=0, response_mime_type="application/json", response_schema=schema,
                                       thinking_config=types.ThinkingConfig(thinking_level="LOW"))
     resp = None
     for attempt in range(2):  # one retry for transient network resets
@@ -430,9 +526,9 @@ def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
     for m in mappings:
         f = by_index.get(m.get("index"))
         key = m.get("profile_key")
-        if not f or key not in PROFILE_KEYS:
+        if not f or (key not in PROFILE_KEYS and key not in extras):
             continue
-        value = str(profile.get(key) or "")
+        value = str(extras[key][1] if key in extras else profile.get(key) or "")
         if not value:
             continue
         if key == "dob":
@@ -447,6 +543,28 @@ def autofill_map(req: MapRequest, user: dict = Depends(current_user)):
               portal=req.portal.strip().lower()[:80], page_title=req.page_title.strip()[:120])
     return {"fills": fills, "skipped": skipped, "seconds": round(time.time() - t0, 2)}
 
+
+@router.get("/api/me/autofill-context")
+def autofill_context(portal: str = "", user: dict = Depends(current_user)):
+    """Exams the extension can fill for: the ones the student tracks or saved answers for.
+    Suggests the exam whose official site matches the portal the student has open."""
+    us = db().collection("users").document(user["uid"]).get()
+    u = (us.to_dict() or {}) if us.exists else {}
+    ids = list(dict.fromkeys(list(u.get("tracked") or []) + list((u.get("exam_answers") or {}).keys())))[:40]
+    host = re.sub(r"^www\.", "", (portal or "").strip().lower())[:120]
+    exams, suggested = [], None
+    snaps = db().get_all([db().collection("exams").document(x) for x in ids]) if ids else []
+    for snap in snaps:
+        if not snap.exists:
+            continue
+        e = snap.to_dict() or {}
+        site = re.sub(r"^https?://", "", (e.get("official_site") or "").lower()).split("/")[0]
+        site = re.sub(r"^www\.", "", site)
+        exams.append({"id": snap.id, "name": e.get("display_name") or e.get("exam") or snap.id})
+        if host and site and suggested is None and (host == site or host.endswith("." + site) or site.endswith("." + host)):
+            suggested = snap.id
+    exams.sort(key=lambda x: x["name"])
+    return {"exams": exams, "suggested": suggested}
 
 # ---------- Eligibility, fee and deadline check (cited) ----------
 

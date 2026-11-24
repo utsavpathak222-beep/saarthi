@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SAARTHI Autofill",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Fills exam application forms from your SAARTHI profile. You review and submit. Never touches captcha, OTP, payment or declarations.",
   "action": {
     "default_popup": "popup.html",

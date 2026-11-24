@@ -12,12 +12,24 @@
     return ` <a class="pf-proof" href="${url}" target="_blank" rel="noopener">${tag}: p.${item.page}</a>`;
   }
 
+  let signedIn = false;
+
+  // Choices that change from form to form (exam city, paper, post) are saved for this exam only.
+  function answerBox(f) {
+    if (!signedIn || !f.answer_key) return "";
+    return `<form class="pf-answer pf-noprint" data-key="${esc(f.answer_key)}">
+      <input type="text" maxlength="120" value="${esc(f.per_exam ? f.value : "")}" aria-label="Your answer for ${esc(f.label)}, this exam only"
+        placeholder="${f.status === "filled" && !f.per_exam ? "Different for this exam? Type it" : "Your answer for this exam"}">
+      <button class="btn btn-outline" type="submit">Save</button><span class="pf-saved" aria-live="polite"></span></form>`;
+  }
+
   function row(f) {
+    const tag = f.per_exam ? ' <span class="acct-pill ok pf-tag">this exam only</span>' : "";
     const valueHtml = f.status === "filled"
-      ? `<div class="pf-value">${esc(f.display || f.value)}${(f.issues || []).map((i) => `<span class="pf-issue">${esc(i)}</span>`).join("")}</div>`
+      ? `<div class="pf-value">${esc(f.display || f.value)}${tag}${(f.issues || []).map((i) => `<span class="pf-issue">${esc(i)}</span>`).join("")}${answerBox(f)}</div>`
       : f.status === "manual"
-        ? `<div class="pf-value manual">Fill on the site</div>`
-        : `<div class="pf-value missing">Missing in your profile <a class="acct-link pf-noprint" href="/me">Add it</a></div>`;
+        ? `<div class="pf-value manual">${f.answer_key && signedIn ? "Not in your profile: save your answer for this exam, and Autofill will use it" : "Fill on the site"}${answerBox(f)}</div>`
+        : `<div class="pf-value missing">Missing in your profile <a class="acct-link pf-noprint" href="/me">Add it</a>${answerBox(f)}</div>`;
     const tools = f.status === "filled" ? `<div class="pf-tools"><button class="btn btn-outline pf-copy" type="button" data-copy="${esc(f.display || f.value)}">Copy</button></div>` : "<div></div>";
     return `<div class="pf-row">
       <div class="pf-label">${esc(f.label)}${f.required ? " *" : ""}
@@ -34,6 +46,7 @@
       $("pf-sections").innerHTML = `<div class="acct-card"><p class="acct-err">${esc(err.message)}</p></div>`;
       return;
     }
+    signedIn = !!data.signed_in;
     document.title = (data.exam || examId) + " form, pre-filled | SAARTHI";
     $("pf-body").textContent = data.body || "";
     $("pf-title").textContent = (data.exam || examId) + ": your form, pre-filled";
@@ -101,6 +114,20 @@
     const t = b.textContent;
     b.textContent = "Copied";
     setTimeout(() => (b.textContent = t), 1200);
+  });
+  document.addEventListener("submit", async (e) => {
+    const f = e.target.closest(".pf-answer");
+    if (!f) return;
+    e.preventDefault();
+    const btn = f.querySelector("button"), note = f.querySelector(".pf-saved");
+    btn.disabled = true; note.textContent = "Saving…";
+    try {
+      await SA.api("/api/me/exam-answers/" + encodeURIComponent(examId), { method: "PUT", json: { answers: { [f.dataset.key]: f.querySelector("input").value } } });
+      note.textContent = "Saved for this exam";
+      setTimeout(render, 700);
+    } catch (err) {
+      note.textContent = err.message;
+    } finally { btn.disabled = false; }
   });
   $("btn-print").addEventListener("click", () => window.print());
 

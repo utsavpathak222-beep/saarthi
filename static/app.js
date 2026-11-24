@@ -504,6 +504,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name_placeholder: "Your name (e.g. Rahul)",
       btn_save_name: "Save",
       hero_btn_sample: "Watch a demo",
+      hero_btn_peek: "Sneak peek (100a0min)",
       hero_btn_check: "Check my own form",
       hero_btn_ask: "Ask SAARTHI",
       hero_step_1: "Your documents and details",
@@ -840,6 +841,7 @@ document.addEventListener("DOMContentLoaded", () => {
       name_label: "मैं आपको किस नाम से बुलाऊँ?",
       btn_save_name: "सहेजें",
       hero_btn_sample: "डेमो देखें",
+      hero_btn_peek: "झलक देखें (100a0मिनट)",
       hero_btn_check: "अपना फ़ॉर्म जाँचें",
       hero_btn_ask: "सारथी से पूछें",
       hero_step_1: "आपके दस्तावेज़ और विवरण",
@@ -1079,6 +1081,7 @@ document.addEventListener("DOMContentLoaded", () => {
       "hero-sub": "hero_sub",
       "hero-tag-text": "hero_tag_text",
       "hero-btn-sample": "hero_btn_sample",
+      "hero-btn-peek": "hero_btn_peek",
       "hero-btn-catalog": "hero_btn_catalog",
       "hero-btn-voice": "hero_btn_voice",
       // Scan modal
@@ -3721,6 +3724,8 @@ document.addEventListener("DOMContentLoaded", () => {
       else runSampleStudentFlow();
     });
   }
+  const btnHeroPeek = document.getElementById("btn-hero-peek");
+  if (btnHeroPeek) btnHeroPeek.addEventListener("click", () => { if (window.SaarthiTour) window.SaarthiTour.start("peek"); });
   // Hooks for the guided tour (static/tour.js).
   window.SaarthiApp = { runSample: runSampleStudentFlow, openExam: openExamChecklistView, closeProof: closeProofViewer };
 

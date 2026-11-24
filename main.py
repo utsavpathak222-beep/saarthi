@@ -417,8 +417,24 @@ async def startup_event():
     asyncio.create_task(asyncio.to_thread(modelroute.check_at_start))
 
 
-@app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600))])
+# The demo's own sample files (Rahul's photo, signature, marksheet). Their results are cached by the checker, so
+# repeat runs cost nothing; they skip the per-IP limit so rehearsals or a shared venue Wi-Fi IP never block the demo.
+import hashlib as _hashlib
+_SAMPLE_DIR = os.path.join(os.path.dirname(__file__), "static", "samples")
+SAMPLE_HASHES = set()
+if os.path.isdir(_SAMPLE_DIR):
+    for _n in os.listdir(_SAMPLE_DIR):
+        with open(os.path.join(_SAMPLE_DIR, _n), "rb") as _f:
+            SAMPLE_HASHES.add(_hashlib.sha256(_f.read()).hexdigest())
+
+
+def _is_sample(content: bytes) -> bool:
+    return _hashlib.sha256(content).hexdigest() in SAMPLE_HASHES
+
+
+@app.post("/api/check-doc")
 async def check_document_endpoint(
+    request: Request,
     file: UploadFile = File(...),
     doc_type: str = Form(...),
     exam_id: str = Form(...),
@@ -436,11 +452,14 @@ async def check_document_endpoint(
     """
     try:
         content = await read_capped(file, MAX_IMAGE_BYTES)
+        sample = _is_sample(content)
+        if not sample:
+            ratelimit.check(f"checkdoc:{ratelimit.client_ip(request)}", 40, 600)
 
         doc_type_clean = doc_type.strip().lower()
         if doc_type_clean not in ("photo", "signature", "marksheet"):
             raise HTTPException(status_code=400, detail="Unsupported doc_type. Expected photo, signature or marksheet.")
-        if stage != "code":  # only the Gemini stage counts against the daily cap; Pillow checks are free
+        if stage != "code" and not sample:  # only the Gemini stage counts against the daily cap; Pillow checks are free
             ratelimit.daily_cap("checkdoc")
         if doc_type_clean in ("photo", "signature"):
             result = await asyncio.to_thread(
@@ -476,8 +495,9 @@ async def check_document_endpoint(
         raise HTTPException(status_code=500, detail="Something went wrong. Please try again.")
 
 
-@app.post("/api/fix-doc", dependencies=[Depends(limit("fixdoc", 40, 600))])
+@app.post("/api/fix-doc")
 async def fix_document_endpoint(
+    request: Request,
     file: UploadFile = File(...),
     doc_type: str = Form(...),
     exam_id: str = Form(...),
@@ -490,6 +510,8 @@ async def fix_document_endpoint(
     """
     try:
         content = await read_capped(file, MAX_IMAGE_BYTES)
+        if not _is_sample(content):  # Pillow only, but still limited for anything that isn't the demo sample
+            ratelimit.check(f"fixdoc:{ratelimit.client_ip(request)}", 40, 600)
 
         doc_type_clean = doc_type.strip().lower()
         if doc_type_clean not in ("photo", "signature"):

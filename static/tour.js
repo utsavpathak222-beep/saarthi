@@ -278,7 +278,13 @@
     const typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
     if (e.key === "Escape") { e.preventDefault(); end(); return; }
     if (typing) return;
-    if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); STEPS[idx].last ? end() : go(idx + 1); }
+    if (e.key === "ArrowRight" || e.key === "PageDown") {
+      e.preventDefault();
+      if (!STEPS[idx].last) { go(idx + 1); return; }
+      // Last step: a clicker press never closes the card (Finish or Esc does). On the fill step it runs the fill once.
+      const fb = card && card.querySelector(".st-fill-btn");
+      if (STEPS[idx].fill && fb && !fb.disabled && !fillStarted) runExtensionFill();
+    }
     else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(idx - 1); }
   }
 
@@ -421,15 +427,17 @@
     card.querySelector(".st-log").appendChild(li);
     return li;
   }
+  let fillStarted = false;
   async function runExtensionFill() {
     const btn = card.querySelector(".st-fill-btn");
+    fillStarted = true;
     card.querySelector(".st-log").innerHTML = "";
     const root = document.documentElement.dataset;
     // The extension marks the page a moment after it loads; give it up to 4 s before saying it is missing.
     for (let i = 0; i < 27 && !(root.saarthiExt && root.saarthiExtFill); i++) await wait(150);
     if (!card) return;
-    if (!root.saarthiExt) { logLine("The SAARTHI Autofill extension is not installed in this browser. Install it from My profile, then reload this page.", "st-err"); return; }
-    if (!root.saarthiExtFill) { logLine("This copy of the extension is older. Reload it on chrome://extensions, or click the SAARTHI icon in the toolbar and press Fill this page.", "st-err"); return; }
+    if (!root.saarthiExt) { fillStarted = false; logLine("The SAARTHI Autofill extension is not installed in this browser. Install it from My profile, then reload this page.", "st-err"); return; }
+    if (!root.saarthiExtFill) { fillStarted = false; logLine("This copy of the extension is older. Reload it on chrome://extensions, or click the SAARTHI icon in the toolbar and press Fill this page.", "st-err"); return; }
     btn.disabled = true;
     btn.textContent = "Filling…";
     const lines = {};

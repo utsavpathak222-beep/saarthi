@@ -27,6 +27,7 @@ from ratelimit import limit
 SAARTHI_ORIGIN = re.compile(r"https://([a-z0-9-]+---)?(saarthi-tzmkvprbra-el\.a\.run\.app|saarthi-321232997426\.asia-south1\.run\.app)|http://(localhost|127\.0\.0\.1):8090")
 VOICE_MAX_SECONDS = 300
 
+import modelroute
 from ingest import PROJECT_ID, ingest_exam
 from answer import ask_exam
 from status import build_status_summary
@@ -413,6 +414,7 @@ async def favicon_ico():
 async def startup_event():
     logger.info("Application starting up: prewarming sample doc check cache in background...")
     asyncio.create_task(asyncio.to_thread(prewarm_samples))
+    asyncio.create_task(asyncio.to_thread(modelroute.check_at_start))
 
 
 @app.post("/api/check-doc", dependencies=[Depends(limit("checkdoc", 40, 600))])
@@ -671,7 +673,7 @@ async def websocket_voice_endpoint(websocket: WebSocket, exam_id: Optional[str] 
 
 @app.get("/api/health")
 async def health_check():
-    return {"status": "ok", "app": "saarthi", "time": time.time()}
+    return {"status": "ok", "app": "saarthi", "time": time.time(), "on_backup": sorted(modelroute.status())}
 
 
 class PilotInterest(BaseModel):

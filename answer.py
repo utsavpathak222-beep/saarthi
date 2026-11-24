@@ -283,7 +283,7 @@ def ask_exam(
                 system_instruction=sys_instruction,
                 thinking_config=types.ThinkingConfig(thinking_level="LOW"),
             )
-            response, model_used = modelroute.generate(genai_client, FAST_MODEL, contents, cfg, hedge_after=20.0)
+            response, model_used = modelroute.generate(genai_client, FAST_MODEL, contents, cfg, hedge_after=12.0)
 
     else:
         # Fast path: gemini-3.8-flash with rules JSON only
@@ -312,7 +312,7 @@ def ask_exam(
                 fallback_contents.append(types.Part.from_uri(file_uri=path, mime_type="application/pdf"))
             fallback_contents.append(types.Part.from_text(text=user_query))
 
-            response, model_used = modelroute.generate(genai_client, FAST_MODEL, fallback_contents, cfg, hedge_after=20.0)
+            response, model_used = modelroute.generate(genai_client, FAST_MODEL, fallback_contents, cfg, hedge_after=12.0)
 
     latency_ms = int((time.time() - t0) * 1000)
     raw_text = response.text or ""

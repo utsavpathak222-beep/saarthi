@@ -2258,7 +2258,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="input-doc-name">${escapeHtml(d.name)}</span>
           <span class="input-doc-size">
             ${escapeHtml(d.file)} &bull; ${escapeHtml(d.size)}
-            ${d.isFixed ? ` <span class="badge-fixed-mini" style="color: var(--success); font-weight: 700;">✓ ${t("res_fixed", { size: d.size })}</span>` : ''}
+            ${d.isFixed ? ` <span class="badge-fixed-mini" style="color: var(--success); font-weight: 700;">✓ ${t("res_fixed", { size: String(d.size).replace(/\s*KB$/i, "") })}</span>` : ''}
           </span>
         </div>
       </div>
@@ -3420,7 +3420,9 @@ document.addEventListener("DOMContentLoaded", () => {
           pipelineProcessState.window_status.file = data.source_files[0].split("/").pop();
         }
         pipelineProcessState.window_status.status = "done";
-        pipelineProcessState.window_status.pass = (st.status === "OPEN");
+        // Same rule as the report card: only a closed or passed window fails (the late-fee window is still open)
+        pipelineProcessState.window_status.pass = !(st.status === "CLOSED" || st.status === "PASSED");
+        if (st.tag) pipelineProcessState.window_status.result = st.tag;
         pipelineProcessState.window_status.time = dur;
         sampleFlowState.done++;
         renderPipelineProcessPanel((performance.now() - tFlowStart) / 1000);

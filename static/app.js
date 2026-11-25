@@ -1889,7 +1889,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <p class="chat-citation-quote">"${escapeHtml(citation.quote)}"</p>
           <div class="chat-citation-source">
             <span>${escapeHtml(fileName)} · p.${pageNum}</span>
-            <button type="button" class="btn-chat-proof" data-file="${escapeHtml(fileName)}" data-page="${pageNum}" data-quote="${escapeHtml(citation.quote)}">
+            <button type="button" class="btn-chat-proof" data-exam="${escapeHtml(currentExamId || "nta_jeemain2027")}" data-file="${escapeHtml(fileName)}" data-page="${pageNum}" data-quote="${escapeHtml(citation.quote)}">
               ${escapeHtml(t("see_official_page"))}
             </button>
           </div>
@@ -1906,7 +1906,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const file = proofBtn.getAttribute("data-file");
         const page = parseInt(proofBtn.getAttribute("data-page"), 10) || 1;
         const quote = proofBtn.getAttribute("data-quote") || "";
-        openProofViewer(file, page, quote);
+        openProofViewer(proofBtn.getAttribute("data-exam"), file, page, quote);
       });
     }
   }

@@ -57,7 +57,7 @@
             <li>Their details: name as on the Class 10 marksheet, date of birth, category, gender, Class 10 and 12 marks, contact.</li>
             <li>Their photo, signature and marksheet, if they want them checked.</li>
             <li>Questions, typed or spoken.</li>
-            <li>Behind the scenes: the exam's official notification PDF, read once when the exam is added.</li>
+            <li>Behind the scenes: the exam's official notification PDF, read once when the exam is added, and read again when we add a new notice or corrigendum.</li>
           </ul>
         </div>
         <div class="ipo-col">
@@ -163,7 +163,7 @@
             <rect x="250" y="110" width="190" height="110" rx="16"/>
             <text class="n-title" x="270" y="148">SAARTHI website</text>
             <text class="n-sub" x="270" y="172">HTML, CSS, JavaScript</text>
-            <text class="n-sub" x="270" y="192">11 Indian languages</text>
+            <text class="n-sub" x="270" y="192">English + 10 Indian</text>
           </g>
           <g class="node" data-k="extension" tabindex="0" role="button" aria-label="Chrome extension">
             <rect x="20" y="285" width="170" height="100" rx="16"/>
@@ -274,7 +274,7 @@
     <section class="how-block" aria-labelledby="scale-title">
       <div class="how-block-head">
         <h2 id="scale-title">Built on Google Cloud, built to scale</h2>
-        <p>The app, the database and every stored file run in Google Cloud's Mumbai region (asia-south1). Gemini is called through Vertex AI.</p>
+        <p>The app, the database and every student file and notification PDF run in Google Cloud's Mumbai region (asia-south1). Gemini is called through Vertex AI.</p>
       </div>
       <div class="stack-table-wrap">
         <table class="stack-table plain-table">
@@ -287,8 +287,8 @@
             <tr><th scope="row">Cloud Run</th><td>Runs the API and website; adds servers when traffic rises and scales down when it falls.</td></tr>
             <tr><th scope="row">Firestore</th><td>Rules, form fields, profiles, batches and the usage log.</td></tr>
             <tr><th scope="row">Cloud Storage</th><td>Notification PDFs, page images for proof, and opt-in student documents in a private folder.</td></tr>
-            <tr><th scope="row">Firebase Authentication</th><td>Google sign-in; the server checks every token and a verified email.</td></tr>
-            <tr><th scope="row">Cloud Build and Cloud Scheduler</th><td>Builds each release from source; keeps a server warm before a live demo.</td></tr>
+            <tr><th scope="row">Firebase Authentication</th><td>Google sign-in or a sign-in link by email; the server checks every token and a verified email.</td></tr>
+            <tr><th scope="row">Cloud Build and Cloud Scheduler</th><td>Builds each release from source; Cloud Scheduler warmed a server ahead of the live demo.</td></tr>
           </tbody>
         </table>
       </div>
@@ -312,7 +312,7 @@
             <tr><th scope="row">0. Add an exam</th><td>Once per notification, the official PDF is uploaded. Gemini reads every page and saves each rule and form field with its page and quote.</td><td>Gemini 3.1 Pro on Vertex AI, Cloud Storage, Firestore</td><td><span class="cost paid">Paid</span> once per notification, not per student</td></tr>
             <tr><th scope="row">1. Open the site</th><td>The website loads on a phone or laptop.</td><td>HTML, CSS, JavaScript served by FastAPI on Cloud Run (Mumbai)</td><td><span class="cost free">Free</span> per visit. Keeping a server always warm is billed even when idle, so it is switched on only for live demos.</td></tr>
             <tr><th scope="row">2. Pick an exam</th><td>Catalog grouped by field. The "find exams for me" questions run on the student's own device.</td><td>Firestore, JavaScript in the browser</td><td><span class="cost free">Free</span></td></tr>
-            <tr><th scope="row">3. Sign in (optional)</th><td>Google sign-in so the profile is saved. Checks also work as a guest.</td><td>Firebase Authentication</td><td><span class="cost free">Free</span></td></tr>
+            <tr><th scope="row">3. Sign in (optional)</th><td>Google sign-in or an email link, so the profile is saved. Checks also work as a guest.</td><td>Firebase Authentication</td><td><span class="cost free">Free</span></td></tr>
             <tr><th scope="row">4. Save the profile</th><td>Details saved once and reused for every form. Documents only with consent.</td><td>Firestore, Cloud Storage (private folder)</td><td><span class="cost free">Free</span></td></tr>
             <tr><th scope="row">5. Check size and format</th><td>Photo and signature file size, dimensions and format measured against the rule.</td><td>Python code with Pillow</td><td><span class="cost free">Free</span></td></tr>
             <tr><th scope="row">6. Check what a photo shows</th><td>Face visible, plain background, and the name on the marksheet matches the form.</td><td>Gemini 3.8 Flash (vision)</td><td><span class="cost paid">Paid</span> per document checked</td></tr>
@@ -382,6 +382,7 @@
             <li>Pay fees or touch payment details.</li>
             <li>Decide eligibility. The exam body decides; SAARTHI shows what the notification says.</li>
             <li>Guarantee that a form will be accepted.</li>
+            <li>Watch official sites for changes on its own, yet. A new notice or corrigendum is read when we add it; a daily check of each exam's official page is planned.</li>
             <li>Act for any exam body. It is not an official service.</li>
           </ul>
         </div>
